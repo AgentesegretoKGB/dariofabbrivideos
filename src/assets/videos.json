@@ -8414,10 +8414,12 @@
         "Incontro"
       ],
       "argomento": [
-        "USA"
+        "USA",
+        "Consigliato"
       ],
-      "categoria": []
-    },
-    "pending": true
+      "categoria": [
+        "teoria"
+      ]
+    }
   }
 ]
