@@ -33,8 +33,20 @@ Mentre lavora il Mac non va in stop, ma tienilo collegato alla corrente.
 
 **Quanto ci mette:** dipende dal Mac. Con un Mac con chip Apple (M1, M2, M3…) servono circa 3-10 minuti per ogni ora di video. Con un Mac Intel è molto più lento.
 
+## Se le trascrizioni non arrivano sul sito
+
+Ogni trascrizione viene salvata anche sul Mac, in `~/Trascrittore/trascrizioni`. A ogni avvio il programma invia per prima cosa quelle che non sono ancora sul sito.
+Per inviarle subito, senza trascrivere altro, incolla nel Terminale:
+
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/AgentesegretoKGB/dariofabbrivideos/main/tools/trascrittore/importa.sh)"
+```
+
+Recupera anche le trascrizioni fatte con la prima versione del programma, che a volte restavano solo sul Mac.
+
 ## Se qualcosa non va
 
 - **«YouTube non ha dato l'audio»:** riprova più tardi. Il programma aggiorna yt-dlp da solo a ogni avvio. Se il video è privato o rimosso, non si può trascrivere.
+- **«GitHub non ha accettato l'invio»:** nel Terminale scrivi `gh auth login`, poi `gh auth setup-git`, e rilancia il programma.
 - **«Manca …»:** rilancia l'installazione con la stessa riga del punto 2. Rifà solo i passi che mancano.
 - **Il testo ha qualche errore:** Whisper è molto preciso ma non perfetto, soprattutto con i nomi propri.
