@@ -544,3 +544,10 @@ a { text-decoration-color: var(--rv-violet); }
 .fc-social { background: transparent; border-color: rgba(201, 197, 245, .5); color: var(--rv-lilac); }
 .fc-social svg { fill: currentColor !important; }
 .fc-social:hover { background: var(--rv-lilac); color: var(--rv-black); }
+
+/* Pulsante «torna indietro»: solo la freccia, in un cerchio */
+.app-backbtn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-top: var(--space-2);
+  border: 1px solid var(--rv-line, var(--border)); border-radius: 50%; background: var(--card-bg, #fff); color: var(--rv-red, #e2523e);
+  box-shadow: 0 2px 8px rgba(20, 12, 10, .08); cursor: pointer; text-decoration: none; transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease; }
+.app-backbtn:hover { transform: translateX(-2px); box-shadow: 0 4px 14px rgba(20, 12, 10, .14); }
+.app-backbtn:focus-visible { outline: 3px solid var(--rv-red, #e2523e); outline-offset: 2px; }

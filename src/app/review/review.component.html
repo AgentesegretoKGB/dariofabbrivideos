@@ -31,7 +31,7 @@
   }
 
   @if (unlocked && tab === 'minigiochi') {
-    @if (mgFocus) { <button type="button" class="mg-back" (click)="backToVideos()">← Torna ai video da revisionare</button> }
+    @if (mgFocus) { <button type="button" class="app-backbtn" (click)="backToVideos()" aria-label="Torna ai video da revisionare" title="Torna ai video da revisionare"><app-icon name="indietro" [size]="22" [stroke]="2.4" /></button> }
     <app-admin-minigames [focusId]="mgFocus" />
   }
 

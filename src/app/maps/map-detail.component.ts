@@ -3,13 +3,14 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { FeedbackPanelComponent } from '../feedback/feedback-panel.component';
 import { MapItem, MapsService, editorLink } from './maps.service';
+import { BackButtonComponent } from '../shared/back-button.component';
 
 @Component({
   selector: 'app-map-detail',
   standalone: true,
-  imports: [RouterLink, FeedbackPanelComponent],
+  imports: [FeedbackPanelComponent, BackButtonComponent],
   template: `
-    <a class="app-md-back" routerLink="/mappe">← Tutte le mappe</a>
+    <app-back to="/mappe" label="Torna a tutte le mappe" />
     @if (loading()) {
       <p class="app-md-note">Un momento…</p>
     } @else if (map(); as m) {

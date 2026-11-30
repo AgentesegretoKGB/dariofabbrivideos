@@ -23,6 +23,7 @@ const ICONS: { [name: string]: string } = {
   email: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6l8.5 7 8.5-7"/>',
   piu: '<path d="M12 5v14M5 12h14"/>',
   sinistra: '<path d="M15 5l-7 7 7 7"/>',
+  indietro: '<path d="M20 12H5"/><path d="M11 5.5L4.5 12l6.5 6.5"/>',
   destra: '<path d="M9 5l7 7-7 7"/>',
   chiudi: '<path d="M6 6l12 12M18 6L6 18"/>',
   modifica: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',

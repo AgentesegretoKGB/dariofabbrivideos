@@ -2,13 +2,15 @@ import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
-import { MAX_PICKS, MgEvent, MinigameService, Phrase, RVM_POINTS, RVM_TVS, Score, fold, rvmLabel } from './minigame.service';
+import { MAX_PICKS, MgEvent, MinigameService, PHRASE_CATEGORIES, Phrase, RVM_POINTS, RVM_TVS, Score, fold, phraseCategory, rvmLabel } from './minigame.service';
 import { countdown, whenLabel, youtubeUrl } from './format';
+import { BackButtonComponent } from '../shared/back-button.component';
+import { IconComponent } from '../shared/icon.component';
 
 @Component({
   selector: 'app-prediction-event',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, BackButtonComponent, IconComponent],
   templateUrl: './prediction-event.component.html',
   styleUrls: ['./prediction-event.component.css']
 })
@@ -56,8 +58,16 @@ export class PredictionEventComponent implements OnInit, OnDestroy {
   readonly myScore = computed(() => this.scores().find(s => s.user_id === this.auth.user()?.id) || null);
   readonly saidPhrases = computed(() => (this.ev()?.said_ids || []).map(id => this.byId().get(id)).filter((p): p is Phrase => !!p).sort((a, b) => b.points - a.points));
 
-  sort: 'alpha' | 'points' = 'alpha';
-  sorted(list: Phrase[]) { return this.sort === 'points' ? [...list].sort((a, b) => b.points - a.points || a.text.localeCompare(b.text)) : list; }
+  /** Ordine «sparso» delle formule: cambia a ogni visita, ma resta fermo mentre giochi. */
+  private shuffle = new Map<number, number>();
+  /** Formule divise per categoria, ognuna in una fila da scorrere in orizzontale. */
+  readonly groups = computed(() => {
+    const rank = (p: Phrase) => { if (!this.shuffle.has(p.id)) this.shuffle.set(p.id, Math.random()); return this.shuffle.get(p.id)!; };
+    return PHRASE_CATEGORIES
+      .map(c => ({ ...c, items: this.filtered().filter(p => phraseCategory(p) === c.key).sort((a, b) => rank(a) - rank(b)) }))
+      .filter(g => g.items.length);
+  });
+  scrollRow(row: HTMLElement, dir: number) { row.scrollBy({ left: dir * Math.max(200, row.clientWidth * 0.8), behavior: 'smooth' }); }
 
   ngOnInit() {
     this.timer = setInterval(() => this.now.set(Date.now()), 1000);

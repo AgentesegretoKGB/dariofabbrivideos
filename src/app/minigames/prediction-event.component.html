@@ -1,4 +1,4 @@
-<a class="app-back" routerLink="/minigiochi/previsioni">← Polymarket: tutti gli eventi</a>
+<app-back to="/minigiochi/previsioni" label="Torna a tutti gli eventi di Polymarket" />
 
 @if (error()) {
   <p class="app-note">{{ error() }}</p>
@@ -87,7 +87,54 @@
   } @else if (auth.profileLoaded() && !auth.username()) {
     <section class="app-card"><p class="app-note">Per giocare <a routerLink="/account">scegli uno username</a>.</p></section>
   } @else {
-    <section class="app-card app-slip" aria-labelledby="schedina">
+    @if (e.has_rvm) {
+    <section class="app-card" aria-labelledby="rvm-title">
+      <h2 class="app-card__title" id="rvm-title">Da quale TV arriveranno gli RVM?</h2>
+      <p class="app-note app-rvm-note">Scegline una: se è tra quelle da cui arrivano gli RVM della puntata, guadagni {{ RVM_POINTS }} punti.</p>
+      <div class="app-tvs" role="radiogroup" aria-labelledby="rvm-title">
+        @for (tv of TVS; track tv.id) {
+          <button type="button" role="radio" class="app-tv" [class.is-on]="rvm() === tv.id" [attr.aria-checked]="rvm() === tv.id" (click)="pickTv(tv.id)">
+            <span class="app-tv__dot" aria-hidden="true"></span>{{ tv.label }}
+          </button>
+        }
+      </div>
+    </section>
+    }
+
+    <section class="app-card app-formulas" aria-labelledby="formule-title">
+      <h2 class="app-card__title" id="formule-title">Le formule</h2>
+      <div class="fc-search app-list-search">
+        <svg class="fc-search__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="search" placeholder="Cerca una formula…" aria-label="Cerca una formula" [ngModel]="query()" (ngModelChange)="query.set($event)" />
+      </div>
+      @for (g of groups(); track g.key) {
+        <div class="app-cat" role="group" [attr.aria-labelledby]="'cat-' + g.key">
+          <div class="app-cat__head">
+            <h3 class="app-cat__title" [id]="'cat-' + g.key">{{ g.label }} <span>{{ g.items.length }}</span></h3>
+            <div class="app-cat__arrows">
+              <button type="button" class="app-cat__arrow" (click)="scrollRow(row, -1)" [attr.aria-label]="'Scorri ' + g.label + ' a sinistra'"><app-icon name="sinistra" [size]="18" [stroke]="2.4" /></button>
+              <button type="button" class="app-cat__arrow" (click)="scrollRow(row, 1)" [attr.aria-label]="'Scorri ' + g.label + ' a destra'"><app-icon name="destra" [size]="18" [stroke]="2.4" /></button>
+            </div>
+          </div>
+          <ul class="app-cat__row" #row>
+            @for (p of g.items; track p.id) {
+              <li>
+                <button type="button" class="app-pcard" [class.is-on]="isPicked(p)" [attr.aria-pressed]="isPicked(p)"
+                        [disabled]="!isPicked(p) && picks().length >= MAX" (click)="toggle(p)">
+                  <span class="app-pcard__check" aria-hidden="true">@if (isPicked(p)) { <app-icon name="spunta" [size]="16" [stroke]="3" /> } @else { <app-icon name="piu" [size]="16" [stroke]="2.6" /> }</span>
+                  <span class="app-pcard__text">{{ p.text }}</span>
+                  <span class="app-pcard__pts">{{ p.points }} pt</span>
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+      } @empty {
+        <p class="app-note">Nessuna formula trovata.</p>
+      }
+    </section>
+
+    <section class="app-card app-slip" [class.is-sticky]="picks().length || rvm() || dirty()" aria-labelledby="schedina">
       <div class="app-slip__head">
         <h2 class="app-card__title" id="schedina">La tua schedina</h2>
         <span class="app-slip__count">{{ picks().length }}/{{ MAX }} · fino a {{ potential() }} pt</span>
@@ -109,46 +156,6 @@
         @if (hasEntry()) { <button type="button" class="app-link" (click)="withdraw()">Ritira la schedina</button> }
       </div>
       @if (msg()) { <p class="app-msg" [class.is-error]="msgError()" role="status">{{ msg() }}</p> }
-    </section>
-
-    @if (e.has_rvm) {
-    <section class="app-card" aria-labelledby="rvm-title">
-      <h2 class="app-card__title" id="rvm-title">Da quale TV arriveranno gli RVM?</h2>
-      <p class="app-note app-rvm-note">Scegline una: se è tra quelle da cui arrivano gli RVM della puntata, guadagni {{ RVM_POINTS }} punti.</p>
-      <div class="app-tvs" role="radiogroup" aria-labelledby="rvm-title">
-        @for (tv of TVS; track tv.id) {
-          <button type="button" role="radio" class="app-tv" [class.is-on]="rvm() === tv.id" [attr.aria-checked]="rvm() === tv.id" (click)="pickTv(tv.id)">
-            <span class="app-tv__dot" aria-hidden="true"></span>{{ tv.label }}
-          </button>
-        }
-      </div>
-    </section>
-    }
-
-    <section class="app-card" aria-label="Elenco delle formule">
-      <h2 class="app-card__title">Le formule</h2>
-      <div class="app-list-tools">
-        <div class="fc-search app-list-search">
-          <svg class="fc-search__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <input type="search" placeholder="Cerca una formula…" aria-label="Cerca una formula" [ngModel]="query()" (ngModelChange)="query.set($event)" />
-        </div>
-        <label class="app-sort">Ordina
-          <select [(ngModel)]="sort"><option value="alpha">A-Z</option><option value="points">Punti</option></select>
-        </label>
-      </div>
-      <p class="app-note app-list-count">{{ filtered().length }} formule</p>
-      <ul class="app-plist">
-        @for (p of sorted(filtered()); track p.id) {
-          <li>
-            <button type="button" class="app-pitem" [class.is-on]="isPicked(p)" [attr.aria-pressed]="isPicked(p)"
-                    [disabled]="!isPicked(p) && picks().length >= MAX" (click)="toggle(p)">
-              <span class="app-pitem__check" aria-hidden="true">{{ isPicked(p) ? '✓' : '+' }}</span>
-              <span class="app-pitem__text">{{ p.text }}</span>
-              <span class="app-pitem__pts">{{ p.points }} pt</span>
-            </button>
-          </li>
-        }
-      </ul>
     </section>
   }
 } @else {

@@ -1,8 +1,8 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MinigameService, Phrase, fold } from '../minigames/minigame.service';
+import { MinigameService, PHRASE_CATEGORIES, Phrase, fold, phraseCategory } from '../minigames/minigame.service';
 
-interface Row { p: Phrase; text: string; points: number; variants: string; active: boolean; open: boolean; saving: boolean; msg: string; error: boolean; }
+interface Row { p: Phrase; text: string; points: number; variants: string; active: boolean; category: string; open: boolean; saving: boolean; msg: string; error: boolean; }
 
 const MIN = 1, MAX = 50;
 const clamp = (n: number) => Math.max(MIN, Math.min(MAX, Math.round(Number(n) || MIN)));
@@ -28,7 +28,8 @@ export class PhraseEditorComponent implements OnInit {
   topMsg = signal('');
   tick = signal(0);   // forza il ricalcolo dopo modifiche dentro le righe
 
-  nf = { text: '', points: 3, variants: '' };
+  nf = { text: '', points: 3, variants: '', category: 'altre' };
+  readonly CATS = PHRASE_CATEGORIES;
   adding = signal(false);
   addMsg = signal('');
 
@@ -48,12 +49,12 @@ export class PhraseEditorComponent implements OnInit {
     try {
       const list = await this.mg.phrases(true);
       const old = new Map(this.rows().map(r => [r.p.id, r]));
-      this.rows.set(list.map(p => ({ p, text: p.text, points: p.points, variants: variantsText(p), active: p.active, open: old.get(p.id)?.open ?? false, saving: false, msg: '', error: false })));
+      this.rows.set(list.map(p => ({ p, text: p.text, points: p.points, variants: variantsText(p), active: p.active, category: phraseCategory(p), open: old.get(p.id)?.open ?? false, saving: false, msg: '', error: false })));
     } catch (e: any) { this.error.set(e.message); }
     this.loaded.set(true);
   }
 
-  dirty(r: Row) { return r.text.trim() !== r.p.text || clamp(r.points) !== r.p.points || r.variants.trim() !== variantsText(r.p) || r.active !== r.p.active; }
+  dirty(r: Row) { return r.text.trim() !== r.p.text || clamp(r.points) !== r.p.points || r.variants.trim() !== variantsText(r.p) || r.active !== r.p.active || r.category !== phraseCategory(r.p); }
   changed() { this.tick.update(n => n + 1); }
 
   step(r: Row, d: number) { r.points = clamp(r.points + d); this.changed(); }
@@ -65,8 +66,8 @@ export class PhraseEditorComponent implements OnInit {
     if (!r.text.trim()) { r.msg = 'Il testo non può essere vuoto.'; r.error = true; this.changed(); return; }
     r.saving = true; r.msg = ''; this.changed();
     try {
-      await this.mg.savePhrase({ id: r.p.id, text: r.text, points: clamp(r.points), variants: this.parseVariants(r.variants), active: r.active });
-      r.p = { ...r.p, text: r.text.trim(), points: clamp(r.points), variants: this.parseVariants(r.variants).map(v => v.toLowerCase()), active: r.active };
+      await this.mg.savePhrase({ id: r.p.id, text: r.text, points: clamp(r.points), variants: this.parseVariants(r.variants), active: r.active, category: r.category });
+      r.p = { ...r.p, text: r.text.trim(), points: clamp(r.points), variants: this.parseVariants(r.variants).map(v => v.toLowerCase()), active: r.active, category: r.category === 'altre' ? null : r.category };
       r.points = r.p.points; r.text = r.p.text; r.variants = variantsText(r.p);
       r.msg = 'Salvata'; r.error = false;
       setTimeout(() => { if (r.msg === 'Salvata') { r.msg = ''; this.changed(); } }, 2000);
@@ -74,7 +75,7 @@ export class PhraseEditorComponent implements OnInit {
     r.saving = false; this.changed();
   }
 
-  undo(r: Row) { r.text = r.p.text; r.points = r.p.points; r.variants = variantsText(r.p); r.active = r.p.active; r.msg = ''; this.changed(); }
+  undo(r: Row) { r.text = r.p.text; r.points = r.p.points; r.variants = variantsText(r.p); r.active = r.p.active; r.category = phraseCategory(r.p); r.msg = ''; this.changed(); }
 
   async toggleActive(r: Row) { r.active = !r.active; this.changed(); await this.save(r); }
 
@@ -97,9 +98,9 @@ export class PhraseEditorComponent implements OnInit {
     if (!this.nf.text.trim()) { this.addMsg.set('Scrivi la formula.'); return; }
     this.adding.set(true); this.addMsg.set('');
     try {
-      await this.mg.savePhrase({ text: this.nf.text, points: clamp(this.nf.points), variants: this.parseVariants(this.nf.variants) });
+      await this.mg.savePhrase({ text: this.nf.text, points: clamp(this.nf.points), variants: this.parseVariants(this.nf.variants), category: this.nf.category });
       this.addMsg.set(`"${this.nf.text.trim()}" aggiunta.`);
-      this.nf = { text: '', points: 3, variants: '' };
+      this.nf = { text: '', points: 3, variants: '', category: this.nf.category };
       await this.load();
     } catch (e: any) { this.addMsg.set(e.message); }
     this.adding.set(false);
