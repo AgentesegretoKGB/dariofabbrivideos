@@ -8,15 +8,15 @@ export const PHRASE_CATEGORIES: { key: string; label: string }[] = [
   { key: 'modi', label: 'Modi di dire' },
   { key: 'verbali', label: 'Espressioni verbali' },
   { key: 'sostantivi', label: 'Sostantivi' },
-  { key: 'luoghi', label: 'Luoghi e potenze' },
-  { key: 'storia', label: 'Storia' },
-  { key: 'tormentoni', label: 'Tormentoni' },
+  { key: 'luoghi', label: 'Luoghi' },
+  { key: 'tormentoni', label: 'Termini specifici' },
   { key: 'altre', label: 'Altre' },
 ];
 /** Categoria di partenza delle formule già esistenti, usata finché nel database non c'è la colonna «category». */
-const DEFAULT_CATEGORY: Record<number, string> = {17: 'avverbi', 26: 'avverbi', 39: 'avverbi', 15: 'avverbi', 50: 'avverbi', 87: 'avverbi', 104: 'avverbi', 61: 'avverbi', 93: 'modi', 98: 'modi', 99: 'modi', 100: 'modi', 102: 'modi', 107: 'modi', 76: 'modi', 21: 'modi', 24: 'modi', 14: 'verbali', 53: 'verbali', 64: 'verbali', 72: 'verbali', 75: 'verbali', 77: 'verbali', 78: 'verbali', 84: 'verbali', 88: 'verbali', 91: 'verbali', 25: 'sostantivi', 27: 'sostantivi', 35: 'sostantivi', 36: 'sostantivi', 37: 'sostantivi', 41: 'sostantivi', 44: 'sostantivi', 46: 'sostantivi', 48: 'sostantivi', 55: 'sostantivi', 59: 'sostantivi', 60: 'sostantivi', 69: 'sostantivi', 81: 'sostantivi', 74: 'sostantivi', 45: 'sostantivi', 85: 'sostantivi', 73: 'sostantivi', 33: 'sostantivi', 106: 'sostantivi', 66: 'luoghi', 83: 'luoghi', 92: 'luoghi', 101: 'luoghi', 103: 'luoghi', 109: 'luoghi', 113: 'luoghi', 114: 'luoghi', 65: 'storia', 82: 'storia', 111: 'storia', 112: 'storia', 110: 'tormentoni', 52: 'tormentoni', 105: 'tormentoni', 108: 'tormentoni', 115: 'tormentoni', 116: 'tormentoni', 117: 'tormentoni'};
+const DEFAULT_CATEGORY: Record<number, string> = {17: 'avverbi', 26: 'avverbi', 39: 'avverbi', 15: 'avverbi', 50: 'avverbi', 87: 'avverbi', 104: 'avverbi', 61: 'avverbi', 93: 'modi', 98: 'modi', 99: 'modi', 100: 'modi', 102: 'modi', 107: 'modi', 76: 'modi', 21: 'modi', 24: 'modi', 14: 'verbali', 53: 'verbali', 64: 'verbali', 72: 'verbali', 75: 'verbali', 77: 'verbali', 78: 'verbali', 84: 'verbali', 88: 'verbali', 91: 'verbali', 25: 'sostantivi', 27: 'sostantivi', 35: 'sostantivi', 36: 'sostantivi', 37: 'sostantivi', 41: 'sostantivi', 44: 'sostantivi', 46: 'sostantivi', 48: 'sostantivi', 55: 'sostantivi', 59: 'sostantivi', 60: 'sostantivi', 69: 'sostantivi', 81: 'sostantivi', 74: 'tormentoni', 45: 'tormentoni', 85: 'tormentoni', 73: 'tormentoni', 33: 'sostantivi', 106: 'sostantivi', 66: 'luoghi', 83: 'luoghi', 92: 'luoghi', 101: 'luoghi', 103: 'luoghi', 109: 'luoghi', 113: 'luoghi', 114: 'luoghi', 65: 'tormentoni', 82: 'tormentoni', 111: 'tormentoni', 112: 'tormentoni', 110: 'tormentoni', 52: 'tormentoni', 105: 'tormentoni', 108: 'tormentoni', 115: 'tormentoni', 116: 'tormentoni', 117: 'tormentoni'};
 export function phraseCategory(p: Phrase): string {
-  const c = p.category || DEFAULT_CATEGORY[p.id];
+  let c = p.category || DEFAULT_CATEGORY[p.id];
+  if (c === 'storia') c = 'tormentoni';   // «Storia» è stata unita a «Termini specifici»
   return c && PHRASE_CATEGORIES.some(x => x.key === c) ? c : 'altre';
 }
 
