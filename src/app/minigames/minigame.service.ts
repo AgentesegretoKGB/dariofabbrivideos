@@ -1,7 +1,25 @@
 import { Injectable, inject } from '@angular/core';
 import { AuthService } from '../auth/auth.service';
 
-export interface Phrase { id: number; text: string; variants: string[]; points: number; active: boolean; }
+export interface Phrase { id: number; text: string; variants: string[]; points: number; active: boolean; category?: string | null; }
+/** Categorie delle formule di Polymarket, nell'ordine in cui compaiono nella pagina. */
+export const PHRASE_CATEGORIES: { key: string; label: string }[] = [
+  { key: 'avverbi', label: 'Avverbi e locuzioni' },
+  { key: 'modi', label: 'Modi di dire' },
+  { key: 'verbali', label: 'Espressioni verbali' },
+  { key: 'sostantivi', label: 'Sostantivi' },
+  { key: 'luoghi', label: 'Luoghi e potenze' },
+  { key: 'storia', label: 'Storia' },
+  { key: 'tormentoni', label: 'Tormentoni' },
+  { key: 'altre', label: 'Altre' },
+];
+/** Categoria di partenza delle formule già esistenti, usata finché nel database non c'è la colonna «category». */
+const DEFAULT_CATEGORY: Record<number, string> = {17: 'avverbi', 26: 'avverbi', 39: 'avverbi', 15: 'avverbi', 50: 'avverbi', 87: 'avverbi', 104: 'avverbi', 61: 'avverbi', 93: 'modi', 98: 'modi', 99: 'modi', 100: 'modi', 102: 'modi', 107: 'modi', 76: 'modi', 21: 'modi', 24: 'modi', 14: 'verbali', 53: 'verbali', 64: 'verbali', 72: 'verbali', 75: 'verbali', 77: 'verbali', 78: 'verbali', 84: 'verbali', 88: 'verbali', 91: 'verbali', 25: 'sostantivi', 27: 'sostantivi', 35: 'sostantivi', 36: 'sostantivi', 37: 'sostantivi', 41: 'sostantivi', 44: 'sostantivi', 46: 'sostantivi', 48: 'sostantivi', 55: 'sostantivi', 59: 'sostantivi', 60: 'sostantivi', 69: 'sostantivi', 81: 'sostantivi', 74: 'sostantivi', 45: 'sostantivi', 85: 'sostantivi', 73: 'sostantivi', 33: 'sostantivi', 106: 'sostantivi', 66: 'luoghi', 83: 'luoghi', 92: 'luoghi', 101: 'luoghi', 103: 'luoghi', 109: 'luoghi', 113: 'luoghi', 114: 'luoghi', 65: 'storia', 82: 'storia', 111: 'storia', 112: 'storia', 110: 'tormentoni', 52: 'tormentoni', 105: 'tormentoni', 108: 'tormentoni', 115: 'tormentoni', 116: 'tormentoni', 117: 'tormentoni'};
+export function phraseCategory(p: Phrase): string {
+  const c = p.category || DEFAULT_CATEGORY[p.id];
+  return c && PHRASE_CATEGORIES.some(x => x.key === c) ? c : 'altre';
+}
+
 
 export type EventStatus = 'open' | 'to_review' | 'confirmed';
 
@@ -125,7 +143,7 @@ export class MinigameService {
 
   async phrases(includeInactive = false): Promise<Phrase[]> {
     const c = await this.db();
-    let q = c.from('mg_phrases').select('id,text,variants,points,active').order('text');
+    let q = c.from('mg_phrases').select('*').order('text');   // «*»: funziona anche prima che esista la colonna category
     if (!includeInactive) q = q.eq('active', true);
     const { data, error } = await q;
     if (error) this.err(error);
@@ -298,11 +316,16 @@ export class MinigameService {
     if (error) this.err(error);
   }
 
-  async savePhrase(p: { id?: number; text: string; points: number; variants?: string[]; active?: boolean }) {
+  async savePhrase(p: { id?: number; text: string; points: number; variants?: string[]; active?: boolean; category?: string | null }) {
     const c = await this.db();
     const row: any = { text: p.text.trim(), points: p.points, variants: p.variants ?? [], active: p.active ?? true };
+    if (p.category !== undefined) row.category = p.category === 'altre' ? null : p.category;
     const { error } = p.id ? await c.from('mg_phrases').update(row).eq('id', p.id) : await c.from('mg_phrases').insert(row);
-    if (error) { if (error.code === '23505') throw new Error('Questa formula esiste già.'); this.err(error); }
+    if (error) {
+      if (error.code === '23505') throw new Error('Questa formula esiste già.');
+      if (error.code === 'PGRST204' && /category/.test(error.message || '')) throw new Error('Per salvare le categorie esegui prima supabase/polymarket-categorie.sql in Supabase.');
+      this.err(error);
+    }
   }
 
   /**

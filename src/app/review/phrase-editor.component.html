@@ -12,6 +12,9 @@
         <input name="p" type="number" [min]="1" [max]="50" [(ngModel)]="nf.points" aria-label="Punti" />
         <button type="button" (click)="addStep(1)" aria-label="Più un punto">+</button>
       </div>
+      <select name="c" class="pe-cat" [(ngModel)]="nf.category" aria-label="Categoria della nuova formula">
+        @for (c of CATS; track c.key) { <option [value]="c.key">{{ c.label }}</option> }
+      </select>
       <button type="submit" class="pe-btn pe-btn--dark" [disabled]="adding()">Aggiungi</button>
     </div>
     <input class="pe-add__variants" name="v" [(ngModel)]="nf.variants" placeholder="Varianti facoltative, separate da virgola (es. al di là delle chiacchere, oltre le chiacchiere)" aria-label="Varianti" />
@@ -46,6 +49,9 @@
             <input type="number" [min]="1" [max]="50" [ngModel]="r.points" (ngModelChange)="setPoints(r, $event)" aria-label="Punti" />
             <button type="button" (click)="step(r, 1)" [disabled]="r.points >= 50" aria-label="Più un punto">+</button>
           </div>
+          <select class="pe-cat" [(ngModel)]="r.category" (ngModelChange)="changed()" [attr.aria-label]="'Categoria di ' + r.p.text">
+            @for (c of CATS; track c.key) { <option [value]="c.key">{{ c.label }}</option> }
+          </select>
           <button type="button" class="pe-switch" [class.is-on]="r.active" role="switch" [attr.aria-checked]="r.active" (click)="toggleActive(r)" [attr.aria-label]="(r.active ? 'Disattiva ' : 'Attiva ') + r.p.text">
             <span></span>{{ r.active ? 'Attiva' : 'Spenta' }}
           </button>

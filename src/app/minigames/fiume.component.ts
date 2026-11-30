@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { FIUME_ROUND, FIUME_WORDS, FiumeWord, SECONDS_PER_WORD } from './fiume-words';
 import { AuthService } from '../auth/auth.service';
 import { FiumeAnswerRecord, MinigameService } from './minigame.service';
+import { BackButtonComponent } from '../shared/back-button.component';
 
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -29,7 +30,7 @@ const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i
 @Component({
   selector: 'app-fiume',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, BackButtonComponent],
   templateUrl: './fiume.component.html',
   styleUrls: ['./fiume.component.css']
 })

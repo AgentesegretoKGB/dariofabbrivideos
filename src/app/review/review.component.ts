@@ -7,6 +7,7 @@ import { AdminMinigamesComponent } from './admin-minigames.component';
 import { AdminCalendarComponent } from './admin-calendar.component';
 import { MgEvent, MinigameService } from '../minigames/minigame.service';
 import { shortLabel } from '../minigames/format';
+import { IconComponent } from '../shared/icon.component';
 
 interface Video {
   id: number;
@@ -25,7 +26,7 @@ const REVIEW_PASSWORD = 'R3visione';
 @Component({
   selector: 'app-review',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, SafeUrlPipe, AdminMinigamesComponent, AdminCalendarComponent],
+  imports: [CommonModule, FormsModule, HttpClientModule, SafeUrlPipe, AdminMinigamesComponent, AdminCalendarComponent, IconComponent],
   templateUrl: './review.component.html',
   styleUrls: ['./review.component.css']
 })

@@ -3,13 +3,14 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { MgEvent, MinigameService } from './minigame.service';
 import { countdown, whenLabel } from './format';
+import { BackButtonComponent } from '../shared/back-button.component';
 
 @Component({
   selector: 'app-predictions',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, BackButtonComponent],
   template: `
-    <a class="app-back" routerLink="/minigiochi">← Minigiochi</a>
+    <app-back to="/minigiochi" label="Torna ai minigiochi" />
     <header class="app-pr-head">
       <h1 class="app-pr-title">Polymarket</h1>
       <p class="app-pr-desc">Prevedi cosa dirà Fabbri: scegli un evento e compila la tua schedina con fino a 5 formule. Si chiude all'orario d'inizio.</p>
