@@ -8504,5 +8504,107 @@
       "categoria": []
     },
     "pending": true
+  },
+  {
+    "id": 520,
+    "title": "Grosso guaio nel Mediterraneo (con Dario Fabbri) - Il Grande Gioco",
+    "url": "https://www.youtube.com/embed/5IkguifJE7A",
+    "channel": "San Marino RTV",
+    "date": "2026-12-01",
+    "tags": {
+      "format": [
+        "Il Grande Gioco"
+      ],
+      "argomento": [
+        "AI"
+      ],
+      "categoria": []
+    },
+    "pending": true
+  },
+  {
+    "id": 521,
+    "title": "«E SE HAMAS SPARISSE?» | Il problema che resterebbe a Israele #shorts",
+    "url": "https://www.youtube.com/embed/C-Xfvb9mBm8",
+    "channel": "I Grandi della Geopolitica",
+    "date": "2026-12-01",
+    "tags": {
+      "format": [
+        "Incontro"
+      ],
+      "argomento": [
+        "Israele"
+      ],
+      "categoria": []
+    },
+    "pending": true
+  },
+  {
+    "id": 522,
+    "title": "Accordi di Abramo: chi li ha firmati con Israele?",
+    "url": "https://www.youtube.com/embed/D5XNI61hK4U",
+    "channel": "I Grandi della Geopolitica",
+    "date": "2026-11-29",
+    "tags": {
+      "format": [
+        "Incontro"
+      ],
+      "argomento": [
+        "Israele"
+      ],
+      "categoria": []
+    },
+    "pending": true
+  },
+  {
+    "id": 523,
+    "title": "quanta propaganda c&#39;è nella narrazione della sfida Usa-Cina per il primato nell&#39;AI?",
+    "url": "https://www.youtube.com/embed/PG9Hv33BeCs",
+    "channel": "Class CNBC",
+    "date": "2026-11-27",
+    "tags": {
+      "format": [
+        "Incontro"
+      ],
+      "argomento": [
+        "Cina"
+      ],
+      "categoria": []
+    },
+    "pending": true
+  },
+  {
+    "id": 524,
+    "title": "La Cina è intrappolata? La strategia di Xi Jinping e la sfida agli USA / Dario Fabbri",
+    "url": "https://www.youtube.com/embed/QKm9_m9qqtg",
+    "channel": "Festival del Sarà - Geopolitica e futuro",
+    "date": "2026-11-26",
+    "tags": {
+      "format": [
+        "Incontro"
+      ],
+      "argomento": [
+        "Cina"
+      ],
+      "categoria": []
+    },
+    "pending": true
+  },
+  {
+    "id": 525,
+    "title": "Perché Trump rischia di perdere le elezioni: le debolezze del Presidente analizzate da Dario Fabbri",
+    "url": "https://www.youtube.com/embed/KjrC4JTF4Yg",
+    "channel": "TG La7",
+    "date": "2026-11-04",
+    "tags": {
+      "format": [
+        "TV"
+      ],
+      "argomento": [
+        "Trump"
+      ],
+      "categoria": []
+    },
+    "pending": true
   }
 ]
