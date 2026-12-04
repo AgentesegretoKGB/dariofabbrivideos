@@ -8640,5 +8640,37 @@
       "categoria": []
     },
     "pending": true
+  },
+  {
+    "id": 528,
+    "title": "Perché gli USA non temono più la Russia (e l&#39;Europa sì) #politica #russia",
+    "url": "https://www.youtube.com/embed/gBWjLjhlSb0",
+    "channel": "I Grandi della Geopolitica",
+    "date": "2026-12-03",
+    "tags": {
+      "format": [
+        "Incontro"
+      ],
+      "argomento": [
+        "Russia"
+      ],
+      "categoria": []
+    },
+    "pending": true
+  },
+  {
+    "id": 529,
+    "title": "DARIO FABBRI E LA PSICOLOGIA DEI POPOLI: FUNZIONA? - Shy dice la sua",
+    "url": "https://www.youtube.com/embed/4SBtAzxSx3g",
+    "channel": "Breaking Italy Clips",
+    "date": "2026-12-03",
+    "tags": {
+      "format": [
+        "Incontro"
+      ],
+      "argomento": [],
+      "categoria": []
+    },
+    "pending": true
   }
 ]
