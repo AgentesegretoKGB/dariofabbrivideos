@@ -8672,5 +8672,35 @@
       "categoria": []
     },
     "pending": true
+  },
+  {
+    "id": 530,
+    "title": "Dario Fabbri, Direttore di Domino",
+    "url": "https://www.youtube.com/embed/s5xvawT7Xto",
+    "channel": "énordest",
+    "date": "2026-12-05",
+    "tags": {
+      "format": [
+        "Incontro"
+      ],
+      "argomento": [],
+      "categoria": []
+    },
+    "pending": true
+  },
+  {
+    "id": 531,
+    "title": "Dario Fabbri, lectio magistralis - &quot;Oltre i leader: i popoli e la falsa fine della storia&quot;",
+    "url": "https://www.youtube.com/embed/0WyInA4UtaY",
+    "channel": "Il mondo tra le righe",
+    "date": "2026-12-05",
+    "tags": {
+      "format": [
+        "Incontro"
+      ],
+      "argomento": [],
+      "categoria": []
+    },
+    "pending": true
   }
 ]
