@@ -8702,5 +8702,37 @@
       "categoria": []
     },
     "pending": true
+  },
+  {
+    "id": 532,
+    "title": "Perché il 29% degli americani è depresso (e cosa c&#39;entra Trump) | Dario Fabbri #política",
+    "url": "https://www.youtube.com/embed/V7yuR8uJNNg",
+    "channel": "I Grandi della Geopolitica",
+    "date": "2026-12-07",
+    "tags": {
+      "format": [
+        "Incontro"
+      ],
+      "argomento": [
+        "Trump"
+      ],
+      "categoria": []
+    },
+    "pending": true
+  },
+  {
+    "id": 533,
+    "title": "Geopolitica umana Audiolibro di Dario Fabbri",
+    "url": "https://www.youtube.com/embed/fDGTcFTDrhY",
+    "channel": "Free Audiobook",
+    "date": "2026-12-07",
+    "tags": {
+      "format": [
+        "Incontro"
+      ],
+      "argomento": [],
+      "categoria": []
+    },
+    "pending": true
   }
 ]
