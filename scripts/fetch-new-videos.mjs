@@ -19,7 +19,8 @@ const CHANNEL_BLACKLIST = [
   'pensierolibero',
   'l analista del potere',
   'polemos',
-  'mondi in movimento'
+  'mondi in movimento',
+  'i grandi della geopolitica'
 ];
 
 // Canali su cui vogliamo scorrere TUTTO l'archivio di upload (in ordine cronologico

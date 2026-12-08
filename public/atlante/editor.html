@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Atlante – crea mappe geopolitiche</title>
+<title>Creatore mappe – crea mappe geopolitiche</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/polygon-clipping@0.15.7/dist/polygon-clipping.umd.min.js"></script>
@@ -130,7 +130,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 <body>
 <div id="app">
 <aside id="side">
-  <header><h1>Atlante</h1></header>
+  <header><h1>Creatore mappe</h1></header>
 
   <details open><summary>Carta</summary><div class="sec">
     <label class="f">Titolo<input type="text" id="title"></label>
@@ -226,7 +226,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     <div id="cats"></div>
     <div class="icrow">
       <button id="addCat" class="ib" data-ic="plus" data-tip="Nuova categoria"></button>
-      <button id="noBrush" class="ib" data-ic="erase" data-tip="Cancella colore (gomma)"></button>
+      <button id="noBrush" class="ib" data-ic="erase" data-tip="Rimuovi paese"></button>
     </div>
   </div></details>
 
@@ -492,6 +492,7 @@ const IC={
   text:'<path d="M5 7V4h14v3M12 4v16M9 20h6"/>',
   sym:'<path d="M12 3l2.7 5.6 6 .9-4.4 4.3 1 6.1L12 17l-5.3 2.9 1-6.1L3.3 9.5l6-.9z"/>',
   erase:'<path d="M20 20H10M6 15.5l8.5-8.5a2 2 0 0 1 2.8 0l1.7 1.7a2 2 0 0 1 0 2.8L11.8 18.5H8.2z"/>',
+  download:'<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>',
   img:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M3 17l5-4.5 4 3.5 3-2.5 6 5"/>',
   undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h9a6 6 0 0 1 0 12h-3"/>',
   redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9h-9a6 6 0 0 0 0 12h3"/>',
@@ -517,7 +518,7 @@ const IC={
 };
 const icon=n=>'<svg viewBox="0 0 24 24">'+(IC[n]||"")+'</svg>';
 document.querySelectorAll("[data-ic]").forEach(b=>{b.innerHTML=icon(b.dataset.ic)});
-$("#expPngIc").innerHTML=IC.img;
+$("#expPngIc").innerHTML=IC.download;
 
 /* tooltip a icona */
 const tip2=$("#tip2");
@@ -663,7 +664,7 @@ function applyTx(sel_,st,o){
 const txu=(st,s)=>st.up?String(s).toUpperCase():s;
 
 /* ================= stato ================= */
-let nextCat=7;
+let nextCat=3;
 function emptyFills(){const o={};LAYERS.forEach(l=>{o[l]={}});return o}
 function freshState(){
   return {
@@ -671,7 +672,7 @@ function freshState(){
     view:"europa", proj:"conic", format:"fit", layoutv:2, font:"Georgia",
     colors:Object.assign({},TH.atlante), theme:"atlante",
     layer:"countries", whole:false, gs:{mount:{},plain:{},lakes:{},rivers:{},seas:{}},
-    cats:PALETTE.map((c,i)=>({id:"k"+(i+1),name:"Categoria "+(i+1),color:c,hatch:false})),
+    cats:PALETTE.slice(0,2).map((c,i)=>({id:"k"+(i+1),name:"Categoria "+(i+1),color:c,hatch:false})), catv:2,
     nav:"auto", tx:cloneTX(), active:"k1", fills:emptyFills(), ann:[], nid:1, images:{}, custom:[], iconv:2,
     legend:{show:true,title:"Legenda",pos:"bl",scale:100,hidden:{},labels:{},order:[],custom:[]},
     show:{cl:true,rl:false,pl:false,gn:false,rb:false,pb:false,ca:false,nm:{mount:false,plain:false,lakes:false,rivers:false,seas:false},cb:true,co:true,lk:true,rv:false,mt:false,pn:false,sa:false,gr:true,fr:true,ti:true,tb:true,tbx:true},
@@ -1339,7 +1340,7 @@ function mergeState(o){
     else if(k==="tx"){const base=cloneTX();Object.keys(base).forEach(g=>{base[g]=Object.assign(base[g],(o.tx||{})[g])});d.tx=base}
     else d[k]=o[k];
   });
-  let mx=6;d.cats.forEach(c=>{const m=/^k(\d+)$/.exec(c.id);if(m)mx=Math.max(mx,+m[1])});nextCat=mx+1;
+  let mx=0;d.cats.forEach(c=>{const m=/^k(\d+)$/.exec(c.id);if(m)mx=Math.max(mx,+m[1])});nextCat=mx+1;
   if(!o.iconv){
     const mig={capital:"star",navalbase:"harbor",airbase:"airport",airport:"plane"};
     (d.ann||[]).forEach(a=>{if(a.t==="sym"&&mig[a.k])a.k=mig[a.k]});
@@ -1349,6 +1350,13 @@ function mergeState(o){
   if(![d.T.k,d.T.x,d.T.y].every(Number.isFinite)||d.T.k<.004||d.T.k>400)d.T={k:1,x:0,y:0};
   if(!o.layoutv){if(d.format==="16:10")d.format="fit";d.layoutv=2}
   d.iconv=2;
+  if(!o.catv){
+    // le carte salvate prima avevano 6 categorie predefinite: tolgo quelle mai toccate né usate (dalla 3 in poi)
+    const used=new Set();LAYERS.forEach(l=>{for(const id in (d.fills[l]||{}))used.add(d.fills[l][id])});
+    d.cats=d.cats.filter(c=>{const m=/^k(\d+)$/.exec(c.id),n=m?+m[1]:0;
+      return !(n>=3&&n<=6&&c.name==="Categoria "+n&&c.color===PALETTE[n-1]&&!c.hatch&&!used.has(c.id)&&d.active!==c.id)});
+  }
+  d.catv=2;
   let nid=d.nid||1;d.ann.forEach(a=>{if(!a.id)a.id=nid++;else nid=Math.max(nid,a.id+1)});d.nid=nid;
   return d;
 }
@@ -1356,6 +1364,7 @@ function mergeState(o){
 /* ================= pannello: categorie ================= */
 function renderCats(){
   const box=$("#cats");box.innerHTML="";
+  if(!S.cats.length){const n=document.createElement("div");n.className="note";n.textContent="Nessuna categoria: premi + per crearne una, oppure clicca sulla mappa e ne creo una io.";box.appendChild(n)}
   S.cats.forEach(c=>{
     const row=document.createElement("div");row.className="cat"+(S.active===c.id?" on":"");
     const pick=document.createElement("button");pick.className="pick";pick.style.background=c.color;pick.setAttribute("data-tip","Usa questa categoria");
@@ -1380,7 +1389,9 @@ function renderCats(){
 }
 $("#addCat").onclick=()=>{
   pushH();const id="k"+(nextCat++);
-  S.cats.push({id,name:"Categoria "+(S.cats.length+1),color:PALETTE[S.cats.length%PALETTE.length],hatch:false});
+  let n=1;while(S.cats.some(c=>c.name==="Categoria "+n))n++;
+  const color=PALETTE.find(c=>!S.cats.some(k=>k.color===c))||PALETTE[S.cats.length%PALETTE.length];
+  S.cats.push({id,name:"Categoria "+n,color,hatch:false});
   S.active=id;drawDefs();renderCats();save();
 };
 $("#noBrush").onclick=()=>{S.active=null;renderCats();save()};
@@ -1924,6 +1935,7 @@ svg.on("click",e=>{
   if(!layer||layer!==S.layer)return;
   const f=el.__data__,id=f.properties.id,tgt=S.fills[layer];
   pushH();
+  if(!S.cats.length){const nid="k"+(nextCat++);S.cats.push({id:nid,name:"Categoria 1",color:PALETTE[0],hatch:false});S.active=nid;drawDefs();renderCats()}
   let ids=[id];
   if((layer==="provinces"||layer==="regions")&&S.whole)ids=DATA[layer].filter(p=>p.properties.c===f.properties.c).map(p=>p.properties.id);
   if(S.active===null||tgt[id]===S.active)ids.forEach(i=>{delete tgt[i]});else ids.forEach(i=>{tgt[i]=S.active});
