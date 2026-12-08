@@ -8417,12 +8417,11 @@
       "format": [
         "TV"
       ],
-      "argomento": [
-        "Europa"
-      ],
-      "categoria": []
-    },
-    "pending": true
+      "argomento": [],
+      "categoria": [
+        "attualità"
+      ]
+    }
   },
   {
     "id": 520,
