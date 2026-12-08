@@ -8493,18 +8493,19 @@
   },
   {
     "id": 530,
-    "title": "Dario Fabbri, Direttore di Domino",
+    "title": "Come sarà il 2027?",
     "url": "https://www.youtube.com/embed/s5xvawT7Xto",
     "channel": "énordest",
     "date": "2026-12-05",
     "tags": {
       "format": [
-        "Incontro"
+        "Intervista"
       ],
       "argomento": [],
-      "categoria": []
-    },
-    "pending": true
+      "categoria": [
+        "attualità"
+      ]
+    }
   },
   {
     "id": 531,
