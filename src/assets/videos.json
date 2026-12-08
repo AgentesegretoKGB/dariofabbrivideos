@@ -8431,7 +8431,6 @@
       ]
     }
   },
- 
   {
     "id": 530,
     "title": "Come sarà il 2027?",
@@ -8447,5 +8446,20 @@
         "attualità"
       ]
     }
+  },
+  {
+    "id": 531,
+    "title": "Dario Fabbri sulla fine delle certezze dopo il 1989: come abitare un tempo incerto",
+    "url": "https://www.youtube.com/embed/p6Szf1tQIMc",
+    "channel": "Il mondo tra le righe",
+    "date": "2026-12-08",
+    "tags": {
+      "format": [
+        "Incontro"
+      ],
+      "argomento": [],
+      "categoria": []
+    },
+    "pending": true
   }
 ]
