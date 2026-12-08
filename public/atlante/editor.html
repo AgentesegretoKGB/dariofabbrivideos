@@ -226,7 +226,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     <div id="cats"></div>
     <div class="icrow">
       <button id="addCat" class="ib" data-ic="plus" data-tip="Nuova categoria"></button>
-      <button id="noBrush" class="ib" data-ic="erase" data-tip="Cancella colore (gomma)"></button>
+      <button id="noBrush" class="ib" data-ic="erase" data-tip="Rimuovi paese"></button>
     </div>
   </div></details>
 
@@ -664,7 +664,7 @@ function applyTx(sel_,st,o){
 const txu=(st,s)=>st.up?String(s).toUpperCase():s;
 
 /* ================= stato ================= */
-let nextCat=1;
+let nextCat=3;
 function emptyFills(){const o={};LAYERS.forEach(l=>{o[l]={}});return o}
 function freshState(){
   return {
@@ -672,8 +672,8 @@ function freshState(){
     view:"europa", proj:"conic", format:"fit", layoutv:2, font:"Georgia",
     colors:Object.assign({},TH.atlante), theme:"atlante",
     layer:"countries", whole:false, gs:{mount:{},plain:{},lakes:{},rivers:{},seas:{}},
-    cats:[],
-    nav:"auto", tx:cloneTX(), active:null, fills:emptyFills(), ann:[], nid:1, images:{}, custom:[], iconv:2,
+    cats:PALETTE.slice(0,2).map((c,i)=>({id:"k"+(i+1),name:"Categoria "+(i+1),color:c,hatch:false})), catv:2,
+    nav:"auto", tx:cloneTX(), active:"k1", fills:emptyFills(), ann:[], nid:1, images:{}, custom:[], iconv:2,
     legend:{show:true,title:"Legenda",pos:"bl",scale:100,hidden:{},labels:{},order:[],custom:[]},
     show:{cl:true,rl:false,pl:false,gn:false,rb:false,pb:false,ca:false,nm:{mount:false,plain:false,lakes:false,rivers:false,seas:false},cb:true,co:true,lk:true,rv:false,mt:false,pn:false,sa:false,gr:true,fr:true,ti:true,tb:true,tbx:true},
     opt:{c:"#9e2b25",w:4,dash:false,arrow:"end",curve:false,fo:25,fc:"",fs:"solid",ns:false,mask:{type:"none",ids:[]},k:"star",ss:30,ts:18,font:"",up:true,bold:true,op:100,it:false,ul:false,sc:false,ls:0,lh:1.15,al:"center",bw:0,rot:0,arc:0,op2:100,hw:3,hc:"",sh:false,shc:"#000000",shb:2,shd:2,bx:false,bxc:"#ffffff",bxo:85,bxb:"",bxp:6,bxr:3},
@@ -1350,6 +1350,13 @@ function mergeState(o){
   if(![d.T.k,d.T.x,d.T.y].every(Number.isFinite)||d.T.k<.004||d.T.k>400)d.T={k:1,x:0,y:0};
   if(!o.layoutv){if(d.format==="16:10")d.format="fit";d.layoutv=2}
   d.iconv=2;
+  if(!o.catv){
+    // le carte salvate prima avevano 6 categorie predefinite: tolgo quelle mai toccate né usate (dalla 3 in poi)
+    const used=new Set();LAYERS.forEach(l=>{for(const id in (d.fills[l]||{}))used.add(d.fills[l][id])});
+    d.cats=d.cats.filter(c=>{const m=/^k(\d+)$/.exec(c.id),n=m?+m[1]:0;
+      return !(n>=3&&n<=6&&c.name==="Categoria "+n&&c.color===PALETTE[n-1]&&!c.hatch&&!used.has(c.id)&&d.active!==c.id)});
+  }
+  d.catv=2;
   let nid=d.nid||1;d.ann.forEach(a=>{if(!a.id)a.id=nid++;else nid=Math.max(nid,a.id+1)});d.nid=nid;
   return d;
 }
@@ -1382,7 +1389,9 @@ function renderCats(){
 }
 $("#addCat").onclick=()=>{
   pushH();const id="k"+(nextCat++);
-  S.cats.push({id,name:"Categoria "+(S.cats.length+1),color:PALETTE[S.cats.length%PALETTE.length],hatch:false});
+  let n=1;while(S.cats.some(c=>c.name==="Categoria "+n))n++;
+  const color=PALETTE.find(c=>!S.cats.some(k=>k.color===c))||PALETTE[S.cats.length%PALETTE.length];
+  S.cats.push({id,name:"Categoria "+n,color,hatch:false});
   S.active=id;drawDefs();renderCats();save();
 };
 $("#noBrush").onclick=()=>{S.active=null;renderCats();save()};
