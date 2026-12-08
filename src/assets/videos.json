@@ -8367,9 +8367,10 @@
         "Incontro"
       ],
       "argomento": [],
-      "categoria": []
-    },
-    "pending": true
+      "categoria": [
+        "teoria"
+      ]
+    }
   },
   {
     "id": 514,
