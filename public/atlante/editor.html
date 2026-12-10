@@ -155,6 +155,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 #shRes .sr .k{color:var(--mute);font-size:11.5px;white-space:nowrap}
 #shRes .sr button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
 #shRes .note{padding:4px 2px}
+#ocRes{display:grid;gap:1px;max-height:220px;overflow:auto}
+#ocRes .ocr{all:unset;box-sizing:border-box;cursor:pointer;padding:5px 8px;border-radius:6px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ocRes .ocr:hover,#ocRes .ocr:focus-visible{background:var(--accent-soft)}
+#ocRes .note{padding:4px 2px;font-size:12px;color:var(--mute)}
 #animGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:4px}
 #animGrid button{padding:3px;height:40px;display:flex;align-items:center;justify-content:center;position:relative}
 #animGrid svg,#animGrid img{width:28px;height:28px;object-fit:contain}
@@ -512,7 +516,8 @@ body.cam-rec #props{visibility:hidden;pointer-events:none}
         <option value="country">Maschera un paese (tieni solo l’interno)</option>
       </select>
       <div id="rowCountry" style="display:none;gap:6px;display:none">
-        <select id="ocountry"></select>
+        <div class="shsearch"><input type="search" id="ocSearch" placeholder="Cerca un paese…" aria-label="Cerca un paese da usare come maschera" autocomplete="off"></div>
+        <div id="ocRes"></div>
         <div id="chips"></div>
       </div>
       <div class="note">Le parti dell’area fuori dalla zona scelta vengono tagliate lungo la costa o il confine.</div>
@@ -764,8 +769,6 @@ body.cam-rec #props{visibility:hidden;pointer-events:none}
   </div></section>
 
   <section class="psec" id="pMostra"><h3>Mostra</h3><div class="sec">
-    <div class="shsearch"><input type="search" id="shSearch" placeholder="Cerca uno Stato, una regione, un mare, un fiume…" aria-label="Cerca un nome da mostrare sulla carta" autocomplete="off"></div>
-    <div id="shRes"></div>
     <h4 class="sh4">Nomi sulla carta</h4>
     <label class="chk"><input type="checkbox" id="sCl"> Nomi degli Stati</label>
     <label class="chk"><input type="checkbox" id="sRl"> Nomi delle regioni</label>
@@ -2023,11 +2026,24 @@ function curMask(){const o=sel();return (o&&o.t==="area"&&o.mask)?o.mask:S.opt.m
 $("#omask").onchange=function(){
   const m=JSON.parse(JSON.stringify(curMask()));m.type=this.value;setProp("mask",m);syncOpt();
 };
-$("#ocountry").onchange=function(){
-  const v=this.value;if(!v)return;
+function addMaskCountry(v){
+  if(!v)return;
   const m=JSON.parse(JSON.stringify(curMask()));if(m.ids.indexOf(v)<0)m.ids.push(v);m.type="country";
-  setProp("mask",m);this.value="";syncOpt();
-};
+  setProp("mask",m);$("#ocSearch").value="";renderOcRes();syncOpt();
+}
+function renderOcRes(){
+  const box=$("#ocRes");box.innerHTML="";const nz=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const q=nz($("#ocSearch").value.trim());if(!q)return;
+  const have=curMask().ids;
+  const sc=n=>{const t=nz(n);return t.indexOf(q)===0?0:((" "+t).indexOf(" "+q)>=0||t.indexOf("-"+q)>=0||t.indexOf("'"+q)>=0)?1:t.indexOf(q)>=0?2:-1};
+  const list=countries.map(f=>[f.properties.id,f.properties.n,sc(f.properties.n)]).filter(x=>x[1]&&x[2]>=0&&have.indexOf(x[0])<0)
+    .sort((a,b)=>a[2]-b[2]||a[1].localeCompare(b[1],"it")).slice(0,12);
+  if(!list.length){const n=document.createElement("div");n.className="note";n.textContent="Nessun paese trovato.";box.appendChild(n);return}
+  list.forEach(x=>{const b=document.createElement("button");b.type="button";b.className="ocr";b.textContent=x[1];
+    b.onmousedown=e=>e.preventDefault();b.onclick=()=>addMaskCountry(x[0]);box.appendChild(b)});
+}
+$("#ocSearch").oninput=renderOcRes;
+$("#ocSearch").onkeydown=e=>{if(e.key==="Enter"){const f=$("#ocRes .ocr");if(f){e.preventDefault();f.click()}}else if(e.key==="Escape"){e.target.value="";renderOcRes()}};
 function renderChips(){
   const box=$("#chips");box.innerHTML="";
   curMask().ids.forEach(id=>{
@@ -2638,8 +2654,6 @@ Object.keys(SHOWMAP).forEach(id=>{$("#"+id).onchange=function(){S.show[SHOWMAP[i
 function fillSelects(){
   const mk=(sel_,list,blank)=>{const el=$(sel_);el.innerHTML="";if(blank){const o=document.createElement("option");o.value="";o.textContent=blank;el.appendChild(o)}list.forEach(f=>{const o=document.createElement("option");o.value=f[0];o.textContent=f[1]||f[0];el.appendChild(o)})};
   mk("#font",FONTS.map(f=>[f[0]]));
-  const cl=countries.map(f=>[f.properties.id,f.properties.n]).sort((a,b)=>a[1].localeCompare(b[1],"it"));
-  mk("#ocountry",cl,"Aggiungi un paese…");
 }
 function syncUI(){
   $("#title").value=S.title;$("#subtitle").value=S.subtitle;$("#source").value=S.source;
@@ -3791,7 +3805,7 @@ function renderSearch(){
     r.append(n,k,b);box.appendChild(r);
   });
 }
-$("#shSearch").oninput=renderSearch;
+if($("#shSearch"))$("#shSearch").oninput=renderSearch;
 /* ================= mappe esterne ================= */
 const NE_SRC="Fonte: Natural Earth (dati di pubblico dominio)";
 const DEFACTO=[
