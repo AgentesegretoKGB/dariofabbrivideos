@@ -239,7 +239,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     <button id="txReset" class="pbtn">Ripristina questo stile</button>
   </div></details>
 
-  <details><summary>Colora</summary><div class="sec">
+  <details id="secColora"><summary>Colora</summary><div class="sec">
     <label class="f">Cosa vuoi colorare
       <select id="layerSel">
         <option value="" hidden>Elemento geografico (sezione sotto)</option>
@@ -699,7 +699,7 @@ function emptyFills(){const o={};LAYERS.forEach(l=>{o[l]={}});return o}
 function freshState(){
   return {
     title:"Titolo della carta", subtitle:"Sottotitolo o data", source:"",
-    view:"europa", proj:"conic", format:"fit", layoutv:2, font:"Georgia",
+    view:"europa", proj:"conic", format:"fit", layoutv:3, font:"Georgia",
     colors:Object.assign({},TH.atlante), theme:"atlante",
     layer:"countries", whole:false, gs:{mount:{},plain:{},lakes:{},rivers:{},seas:{}},
     cats:PALETTE.slice(0,2).map((c,i)=>({id:"k"+(i+1),name:"Categoria "+(i+1),color:c,hatch:false})), catv:2,
@@ -758,10 +758,10 @@ function setProj(){
   let f=FORMATS[S.format];
   if(S.format==="fit"||!f){const a=availAspect();f=[1600,Math.round(1600/a)]}
   W=f[0]; H=f[1];
-  const m=makeProj(S.view,S.proj,W,H,40);
+  const m=makeProj(S.view,S.proj,W,H,40,S.layoutv>=3);
   proj=m.p; path=d3.geoPath(m.p); ver++; S._pk=m.pk; maskCache.clear();
 }
-function makeProj(view,pk0,W,H,pad){
+function makeProj(view,pk0,W,H,pad,frame){
   const b=VIEWS[view], w=b[0],s=b[1],e=b[2],n=b[3], cx=(w+e)/2, cy=(s+n)/2;
   let pk=pk0; if(view==="mondo"&&pk==="conic")pk="natural";
   let p;
@@ -771,7 +771,13 @@ function makeProj(view,pk0,W,H,pad){
   else if(pk==="azim")p=d3.geoAzimuthalEqualArea().rotate([-cx,-cy]);
   else p=d3.geoOrthographic().rotate([-cx,-cy]);
   const ext=[[pad,pad],[W-pad,H-pad]];
-  if(pk==="ortho"||(view==="mondo"&&pk==="azim")){p.fitExtent(ext,{type:"Sphere"})}
+  if(pk==="ortho"&&frame&&view!=="mondo"){
+    /* globo: la zona riempie il foglio, ma mai più piccolo della sfera intera */
+    p.fitExtent(ext,{type:"Sphere"});const s0=p.scale();
+    const pts=[];for(let i=0;i<=8;i++){const t=i/8,lon=w+(e-w)*t,lat=s+(n-s)*t;pts.push([lon,s],[lon,n],[w,lat],[e,lat])}
+    p.fitExtent(ext,{type:"MultiPoint",coordinates:pts});if(!(p.scale()>s0))p.fitExtent(ext,{type:"Sphere"});
+  }
+  else if(pk==="ortho"||(view==="mondo"&&pk==="azim")){p.fitExtent(ext,{type:"Sphere"})}
   else{
     const pts=[];
     for(let i=0;i<=8;i++){const t=i/8,lon=w+(e-w)*t,lat=s+(n-s)*t;pts.push([lon,s],[lon,n],[w,lat],[e,lat])}
@@ -1407,7 +1413,7 @@ function renderCats(){
     const ht=document.createElement("label");ht.className="ht";const hc=document.createElement("input");hc.type="checkbox";hc.checked=!!c.hatch;ht.appendChild(hc);ht.appendChild(document.createTextNode("tratt."));ht.setAttribute("data-tip","Riempimento tratteggiato");
     const x=document.createElement("button");x.className="x";x.textContent="×";x.setAttribute("data-tip","Elimina la categoria");
     row.append(pick,col,nm,ht,x);box.appendChild(row);
-    pick.onclick=()=>{S.active=c.id;renderCats();save()};
+    pick.onclick=()=>{S.active=c.id;if(tool!=="paint")setTool("paint");renderCats();save()};
     col.oninput=()=>{c.color=col.value;pick.style.background=c.color;drawDefs();refreshPaint();renderLegendUI(true)};
     nm.oninput=()=>{c.name=nm.value;drawOverlay();save()};
     nm.onfocus=()=>{S.active=c.id;box.querySelectorAll(".cat").forEach(r=>r.classList.remove("on"));row.classList.add("on")};
@@ -1419,6 +1425,7 @@ function renderCats(){
       drawDefs();renderCats();drawBase();drawLabels();afterChange();
     };
   });
+  if(svgNode)svgNode.style.cursor=toolCursor();
   const nb=$("#noBrush");nb.classList.toggle("on",S.active===null);nb.style.borderColor=S.active===null?"var(--accent)":"";
 }
 $("#addCat").onclick=()=>{
@@ -1428,7 +1435,8 @@ $("#addCat").onclick=()=>{
   S.cats.push({id,name:"Categoria "+n,color,hatch:false});
   S.active=id;drawDefs();renderCats();save();
 };
-$("#noBrush").onclick=()=>{S.active=null;renderCats();save()};
+$("#secColora").addEventListener("toggle",function(){if(this.open&&tool!=="paint")setTool("paint")});
+$("#noBrush").onclick=()=>{S.active=null;if(tool!=="paint")setTool("paint");renderCats();save()};
 
 const GEOKEY={mount:["mt","#sMt"],plain:["pn","#sPn"],lakes:["lk","#sLk"],rivers:["rv","#sRv"],seas:["sa","#sSa"]};
 function markBuckets(){document.querySelectorAll("[data-colora]").forEach(b=>b.classList.toggle("on",tool==="paint"&&S.layer===b.dataset.colora))}
@@ -1443,11 +1451,37 @@ $("#layerSel").onchange=function(){setLayer(this.value);if(tool!=="paint")setToo
 $("#whole").onchange=function(){S.whole=this.checked;save()};
 
 /* ================= strumenti ================= */
+/* puntatori: un'icona per ogni strumento */
+const CUR_INK="#1d2225";
+function curSvg(inner,hx,hy,fb){
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">${inner}</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}") ${hx} ${hy}, ${fb}`;
+}
+function outlined(ic,fill){return `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#fff" stroke-width="4.2">${ic}</g><g stroke="${CUR_INK}" stroke-width="1.9">${ic}</g></g>${fill||""}`}
+function curIcon(ic,hx,hy,fill,fb){/* icona 24x24 ingrandita a 32x32 */
+  return curSvg(`<g transform="translate(2 2) scale(1.18)">${outlined(ic,fill)}</g>`,Math.round(2+hx*1.18),Math.round(2+hy*1.18),fb||"crosshair")}
+function curCross(ic){/* mirino con la piccola icona dello strumento */
+  const c=10,a='<path d="M10 1v6M10 13v6M1 10h6M13 10h6"/>';
+  return curSvg(`<g fill="none" stroke-linecap="round"><g stroke="#fff" stroke-width="4">${a}</g><g stroke="${CUR_INK}" stroke-width="1.7">${a}</g></g><g transform="translate(15 15) scale(.66)"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#fff" stroke-width="5">${ic}</g><g stroke="${CUR_INK}" stroke-width="2.4">${ic}</g></g></g>`,c,c,"crosshair")}
+const PENCIL='<path d="M4 20l1.2-4.6L16 4.6a2.1 2.1 0 0 1 3 3L8.2 18.4z"/><path d="M14 6.6l3 3"/>';
+const BUCKET='<path d="M4.5 12.5l7.5-8 7 7.5-8 7.5z"/>';
+function toolCursor(){
+  if(spaceDown)return "grab";
+  if(tool==="paint"){
+    if(S.active===null)return curIcon(IC.erase,6.5,17);
+    const c=(catById(S.active)||{}).color||CUR_INK;
+    return curIcon(BUCKET,19.2,21.2,`<path d="M19.2 14.8s2.4 2.6 2.4 4.3a2.4 2.4 0 0 1-4.8 0c0-1.7 2.4-4.3 2.4-4.3z" fill="${c}" stroke="${CUR_INK}" stroke-width="1.2"/>`);
+  }
+  if(tool==="erase")return curIcon(IC.erase,6.5,17);
+  if(tool==="free")return curIcon(PENCIL,4,20);
+  if(tool==="line"||tool==="area"||tool==="text"||tool==="sym")return curCross(IC[tool]);
+  return "default";
+}
 function setTool(t){
   cancelDraft();markSnap(null);tool=t;
   document.querySelectorAll("#tools button[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
   $("#hint").textContent=HINTS[t];
-  svgNode.style.cursor=t==="paint"?"pointer":(t==="erase"?"not-allowed":(t==="select"?"default":"crosshair"));
+  svgNode.style.cursor=toolCursor();
   closeText();
   if(t!=="select"){selId=null;selFeat=null}
   updateGeoHit();markBuckets();drawAnn();drawHandles();syncOpt();renderObjList();
@@ -2063,7 +2097,7 @@ window.addEventListener("keydown",e=>{
   }
 });
 window.addEventListener("keyup",e=>{
-  if(e.key===" "&&spaceDown){spaceDown=false;svgNode.style.cursor=tool==="paint"?"pointer":(tool==="erase"?"not-allowed":(tool==="select"?"default":"crosshair"))}
+  if(e.key===" "&&spaceDown){spaceDown=false;svgNode.style.cursor=toolCursor()}
 });
 
 /* ================= pannello: mappa e stile ================= */
@@ -2307,7 +2341,7 @@ const PREV_FILL={ITA:0,UKR:1,TUR:1,POL:0};
 function wizPreview(cv,o){
   const dpr=Math.min(2,window.devicePixelRatio||1),w=320,h=200;cv.width=w*dpr;cv.height=h*dpr;
   const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
-  const th=TH[o.st.theme],m=makeProj(o.view,o.proj,w,h,10),p=m.p,g=d3.geoPath(p,ctx);
+  const th=TH[o.st.theme],m=makeProj(o.view,o.proj,w,h,10,true),p=m.p,g=d3.geoPath(p,ctx);
   const sphere=m.pk==="ortho"||m.pk==="azim"&&o.view==="mondo"||m.pk==="natural";
   if(sphere){ctx.fillStyle=getComputedStyle(cv).backgroundColor;ctx.fillRect(0,0,w,h);ctx.beginPath();g({type:"Sphere"});ctx.fillStyle=th.sea;ctx.fill()}
   else{ctx.fillStyle=th.sea;ctx.fillRect(0,0,w,h)}
@@ -2336,7 +2370,7 @@ function openWizard(fromNew){
     {t:"Scegli il tipo di mappa",sub:"Il modo in cui la superficie della Terra viene stesa sul foglio.",
      items:()=>PROJS.map(pr=>({k:pr.k,name:pr.name,desc:pr.desc,on:choice.proj===pr.k,
        draw:cv=>wizPreview(cv,{st:choice.st,view:pr.k==="conic"?"europa":"eurasia",proj:pr.k}),pick:()=>{choice.proj=pr.k}}))},
-    {t:"Scegli la zona",sub:"La parte del mondo da cui parte la carta: potrai sempre spostarti e ingrandire.",
+    {t:"Scegli la zona",get sub(){return "Le anteprime usano il tipo di mappa scelto: "+PROJS.find(x=>x.k===choice.proj).name+". Potrai sempre spostarti e ingrandire."},
      items:()=>ZONES.map(([k,n])=>({k,name:n,on:choice.view===k,desc:(k==="mondo"&&choice.proj==="conic")?"Per il mondo intero la conica diventa naturale.":"",
        draw:cv=>wizPreview(cv,{st:choice.st,view:k,proj:choice.proj}),pick:()=>{choice.view=k}}))}
   ];
