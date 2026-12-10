@@ -367,8 +367,8 @@ body.cam-rec #props{visibility:hidden;pointer-events:none}
 <main id="stage">
   <div id="bar">
     <div class="g" id="tools">
-      <button class="ib" data-t="select" data-ic="select" data-tip="Seleziona, sposta e modifica (V)"></button>
-      <button class="ib on" data-t="paint" data-ic="paint" data-tip="Colora Stati, regioni, province e altro (C)"></button>
+      <button class="ib on" data-t="select" data-ic="select" data-tip="Seleziona, sposta e modifica (V)"></button>
+      <button class="ib" data-t="paint" data-ic="paint" data-tip="Colora Stati, regioni, province e altro (C)"></button>
       <button class="ib" data-t="free" data-ic="free" data-tip="Mano libera"></button>
       <button class="ib" data-t="line" data-ic="line" data-tip="Linea o freccia, anche curva"></button>
       <button class="ib" data-t="area" data-ic="area" data-tip="Area, anche curva e con maschera"></button>
@@ -2862,7 +2862,7 @@ window.addEventListener("unhandledrejection",e=>{const m=String(e.reason&&e.reas
 if(/[?&]reset\b/.test(location.search)){try{localStorage.removeItem("atlante-geo-v2")}catch(e){}}
 fillSelects();
 try{const raw=localStorage.getItem("atlante-geo-v2");if(raw)S=mergeState(JSON.parse(raw))}catch(e){}
-syncUI();setTool("paint");fullRender();
+syncUI();setTool("select");fullRender();
 if(S.T.k!==1||S.T.x||S.T.y)setTransform(S.T);
 window.__atlante={get S(){return S},select,setTool,setLayer,afterChange,applyTime:(t,o)=>applyTime(t,o)};
 
@@ -4212,7 +4212,7 @@ function openWizard(fromNew){
     S=freshState();S.theme=st.theme;S.colors=Object.assign({},TH[st.theme]);S.font=st.font;
     S.cats.forEach((c,i)=>{c.color=st.cats[i]||c.color});S.relief=!!st.relief;if(S.relief)S.show.co=false;S.proj=choice.proj;S.view=choice.view;
     nextCat=3;hist.length=0;redo.length=0;selId=null;
-    syncUI();setTool("paint");fullRender();svg.call(zoom.transform,d3.zoomIdentity);save();close();
+    syncUI();setTool("select");fullRender();svg.call(zoom.transform,d3.zoomIdentity);save();close();
   }
   render();
 }
