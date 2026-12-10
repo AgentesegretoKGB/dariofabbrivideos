@@ -115,6 +115,34 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 #tip{position:absolute;pointer-events:none;background:#1d2225;color:#fff;font-size:12.5px;padding:4px 8px;border-radius:4px;white-space:nowrap;display:none;z-index:5}
 #tip2{position:fixed;pointer-events:none;background:#1d2225;color:#fff;font-size:12px;padding:4px 8px;border-radius:4px;white-space:nowrap;display:none;z-index:60}
 #txtin{position:absolute;display:none;z-index:6;padding:5px 8px;border:2px solid var(--accent);border-radius:4px;font:16px/1.3 Georgia,serif;width:160px;min-height:0;resize:none;overflow:auto;background:#fff;color:#111}
+/* procedura guidata iniziale */
+#wiz{position:fixed;inset:0;z-index:60;background:var(--panel);overflow:auto;padding:calc(28px + env(safe-area-inset-top,0px)) 20px calc(28px + env(safe-area-inset-bottom,0px))}
+#wiz .wz-in{max-width:1040px;margin:0 auto}
+#wiz .wz-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#wiz .wz-brand{font:700 22px Georgia,"Times New Roman",serif}
+#wiz .wz-steps{display:flex;gap:6px;list-style:none;margin:18px 0 6px;padding:0;flex-wrap:wrap}
+#wiz .wz-steps li{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mute);padding:5px 12px 5px 6px;border-radius:999px;border:1px solid var(--line);background:var(--panel2)}
+#wiz .wz-steps li b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--panel);font-size:12px}
+#wiz .wz-steps li.on{color:var(--ink);border-color:var(--accent)}
+#wiz .wz-steps li.on b,#wiz .wz-steps li.done b{background:var(--accent);color:var(--accent-ink)}
+#wiz h2{font:700 30px/1.15 Georgia,"Times New Roman",serif;margin:18px 0 4px}
+#wiz .wz-sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+#wiz .wz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+#wiz .wz-card{display:flex;flex-direction:column;text-align:left;padding:0;height:auto;border:2px solid var(--line);border-radius:14px;background:var(--panel2);overflow:hidden;cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s}
+#wiz .wz-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.12)}
+#wiz .wz-card.on{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+#wiz .wz-card canvas{display:block;width:100%;aspect-ratio:16/10;background:var(--stage)}
+#wiz .wz-card .wz-t{display:block;padding:11px 14px 2px;font-weight:700;font-size:15px}
+#wiz .wz-card .wz-d{display:block;padding:0 14px 13px;color:var(--mute);font-size:13px;line-height:1.35}
+#wiz .wz-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:600;vertical-align:2px}
+#wiz .wz-sw{display:flex;gap:5px;padding:0 14px 12px}
+#wiz .wz-sw{align-items:center;margin-top:auto}
+#wiz .wz-font{margin-left:auto;font-size:15px;color:var(--ink)}
+#wiz .wz-sw i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+#wiz .wz-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px}
+#wiz .wz-note{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;margin:0}
+#wiz .wz-note svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+@media (max-width:640px){#wiz h2{font-size:24px}#wiz .wz-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}#wiz .wz-card .wz-d{display:none}}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:8px 14px;border-radius:6px;font-size:13px;display:none;z-index:70}
 #meas{position:absolute;width:0;height:0;visibility:hidden;overflow:hidden}
 @media (max-width:860px){
@@ -132,7 +160,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 <aside id="side">
   <header><h1>Creatore mappe</h1></header>
 
-  <details open><summary>Carta</summary><div class="sec">
+  <details><summary>Carta</summary><div class="sec">
     <label class="f">Titolo<input type="text" id="title"></label>
     <label class="f">Sottotitolo<input type="text" id="subtitle"></label>
     <label class="f">Fonte (in basso a destra, vuoto = nessuna scritta)<input type="text" id="source" placeholder="Nessuna"></label>
@@ -173,7 +201,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
       </select></label>
     <label class="f">Tavolozza di partenza
       <select id="theme">
-        <option value="atlante">Atlante (mare chiaro)</option>
+        <option value="atlante">Roman</option>
+        <option value="minimal">Minimalista</option>
         <option value="carta">Carta antica</option>
         <option value="bianco">Bianco e grigio</option>
         <option value="notte">Notte</option>
@@ -210,7 +239,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     <button id="txReset" class="pbtn">Ripristina questo stile</button>
   </div></details>
 
-  <details open><summary>Colora</summary><div class="sec">
+  <details><summary>Colora</summary><div class="sec">
     <label class="f">Cosa vuoi colorare
       <select id="layerSel">
         <option value="" hidden>Elemento geografico (sezione sotto)</option>
@@ -230,7 +259,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     </div>
   </div></details>
 
-  <details open><summary>Elementi geografici</summary><div class="sec">
+  <details><summary>Elementi geografici</summary><div class="sec">
     <div class="note">Scegli cosa mostrare. Spunta per mostrare o nascondere gli elementi. “Aa” mostra i nomi, indipendentemente dagli elementi. Il secchiello attiva la colorazione; con lo strumento Seleziona li modifichi uno a uno.</div>
     <div class="georow"><label class="chk"><input type="checkbox" id="sMt"> Catene montuose</label><span class="gb"><button class="ib sm" data-nm="mount" data-tip="Mostra i nomi: le catene montuose"><b>Aa</b></button><button class="ib sm" data-colora="mount" data-ic="paint" data-tip="Colora le catene montuose"></button></span></div>
     <div class="georow"><label class="chk"><input type="checkbox" id="sPn"> Pianure, altopiani e deserti</label><span class="gb"><button class="ib sm" data-nm="plain" data-tip="Mostra i nomi: pianure, altopiani e deserti"><b>Aa</b></button><button class="ib sm" data-colora="plain" data-ic="paint" data-tip="Colora pianure, altopiani e deserti"></button></span></div>
@@ -239,7 +268,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     <div class="georow"><label class="chk"><input type="checkbox" id="sSa"> Mari, golfi e stretti</label><span class="gb"><button class="ib sm" data-nm="seas" data-tip="Mostra i nomi: mari, golfi e stretti"><b>Aa</b></button><button class="ib sm" data-colora="seas" data-ic="paint" data-tip="Colora mari, golfi e stretti"></button></span></div>
   </div></details>
 
-  <details open><summary>Oggetti e disegno</summary><div class="sec">
+  <details><summary>Oggetti e disegno</summary><div class="sec">
     <div class="note" id="ctxNote"></div>
 
     <div class="grp" id="gFeat">
@@ -370,7 +399,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     <label class="chk"><input type="checkbox" id="sTbx"> Riquadro dietro il titolo</label>
   </div></details>
 
-  <details open><summary>Esporta e salva</summary><div class="sec">
+  <details><summary>Esporta e salva</summary><div class="sec">
     <label class="f">Risoluzione dell’immagine
       <select id="scale">
         <option value="1">Normale</option>
@@ -589,6 +618,7 @@ const ICON_BY={}; ICONS.forEach(i=>{ICON_BY[i.id]=i});
 /* ================= costanti ================= */
 const TH={
   atlante:{sea:"#cfdde4",land:"#f2eee3",border:"#4f4e48",text:"#2a2926"},
+  minimal:{sea:"#a8d4f2",land:"#ffffff",border:"#8b939a",text:"#2b3034"},
   carta:{sea:"#f4eedc",land:"#e5dcc2",border:"#5a4636",text:"#3a2d22"},
   bianco:{sea:"#ffffff",land:"#e4e4df",border:"#3d3d3b",text:"#1d1d1c"},
   notte:{sea:"#16222c",land:"#2c3a45",border:"#7f93a1",text:"#dfe7ec"}
@@ -728,22 +758,26 @@ function setProj(){
   let f=FORMATS[S.format];
   if(S.format==="fit"||!f){const a=availAspect();f=[1600,Math.round(1600/a)]}
   W=f[0]; H=f[1];
-  const b=VIEWS[S.view], w=b[0],s=b[1],e=b[2],n=b[3], cx=(w+e)/2, cy=(s+n)/2;
-  let pk=S.proj; if(S.view==="mondo"&&pk==="conic")pk="natural";
+  const m=makeProj(S.view,S.proj,W,H,40);
+  proj=m.p; path=d3.geoPath(m.p); ver++; S._pk=m.pk; maskCache.clear();
+}
+function makeProj(view,pk0,W,H,pad){
+  const b=VIEWS[view], w=b[0],s=b[1],e=b[2],n=b[3], cx=(w+e)/2, cy=(s+n)/2;
+  let pk=pk0; if(view==="mondo"&&pk==="conic")pk="natural";
   let p;
   if(pk==="merc")p=d3.geoMercator().rotate([-cx,0]);
   else if(pk==="natural")p=d3.geoNaturalEarth1().rotate([-cx,0]);
   else if(pk==="conic")p=d3.geoConicConformal().rotate([-cx,0]).parallels([s+(n-s)*.25,s+(n-s)*.75]);
   else if(pk==="azim")p=d3.geoAzimuthalEqualArea().rotate([-cx,-cy]);
   else p=d3.geoOrthographic().rotate([-cx,-cy]);
-  const pad=40, ext=[[pad,pad],[W-pad,H-pad]];
-  if(pk==="ortho"||(S.view==="mondo"&&pk==="azim")){p.fitExtent(ext,{type:"Sphere"})}
+  const ext=[[pad,pad],[W-pad,H-pad]];
+  if(pk==="ortho"||(view==="mondo"&&pk==="azim")){p.fitExtent(ext,{type:"Sphere"})}
   else{
     const pts=[];
     for(let i=0;i<=8;i++){const t=i/8,lon=w+(e-w)*t,lat=s+(n-s)*t;pts.push([lon,s],[lon,n],[w,lat],[e,lat])}
     p.fitExtent(ext,{type:"MultiPoint",coordinates:pts});
   }
-  proj=p; path=d3.geoPath(p); ver++; S._pk=pk; maskCache.clear();
+  return {p,pk};
 }
 
 /* ================= pattern ================= */
@@ -2131,7 +2165,7 @@ $("#fileIn").onchange=function(){
 let newArmed=0;
 $("#newMap").onclick=()=>{
   if(Date.now()-newArmed>4000){newArmed=Date.now();toast("Clicca di nuovo per iniziare una nuova carta: il lavoro attuale andrà perso se non l’hai salvato");return}
-  newArmed=0;S=freshState();nextCat=7;hist.length=0;redo.length=0;selId=null;syncUI();setTool("paint");fullRender();svg.call(zoom.transform,d3.zoomIdentity);save();
+  newArmed=0;openWizard(true);
 };
 
 
@@ -2252,6 +2286,99 @@ try{const raw=localStorage.getItem("atlante-geo-v2");if(raw)S=mergeState(JSON.pa
 syncUI();setTool("paint");fullRender();
 if(S.T.k!==1||S.T.x||S.T.y)setTransform(S.T);
 window.__atlante={get S(){return S},select,setTool,setLayer};
+
+/* ================= procedura guidata: stile, tipo di mappa, zona ================= */
+const STYLES=[
+  {k:"roman",name:"Roman",tag:"Consigliato",desc:"Il classico da atlante: mare chiaro, terre color carta e carattere con grazie.",theme:"atlante",font:"Georgia",cats:["#b04a3c","#d9a441"]},
+  {k:"minimal",name:"Minimalista",desc:"Terra bianca, mare di un azzurro classico e carattere Arial: pulito e moderno.",theme:"minimal",font:"Arial",cats:["#e4572e","#f3a712"]},
+  {k:"antica",name:"Carta antica",desc:"Toni caldi da pergamena e carattere Palatino, per le carte storiche.",theme:"carta",font:"Palatino",cats:["#8c3b2a","#5b7046"]},
+  {k:"stampa",name:"Bianco e grigio",desc:"Sobrio e ad alto contrasto, perfetto per la stampa e i documenti.",theme:"bianco",font:"Helvetica",cats:["#c0392b","#2f4b6e"]},
+  {k:"notte",name:"Notte",desc:"Fondo scuro e colori accesi, ideale per i video e i social.",theme:"notte",font:"Trebuchet",cats:["#ef6f3c","#f2c14e"]}
+];
+const PROJS=[
+  {k:"conic",name:"Conica conforme",desc:"Mantiene le forme di Stati e regioni: la scelta migliore per l’Europa e le aree medie."},
+  {k:"merc",name:"Mercatore",desc:"La carta più conosciuta, con i meridiani dritti. Ingrandisce le terre vicino ai poli."},
+  {k:"natural",name:"Naturale",desc:"Un buon compromesso per il mondo intero: forme e superfici poco deformate."},
+  {k:"azim",name:"Azimutale equivalente",desc:"Rispetta le superfici attorno al centro della carta: utile per confrontare le aree."},
+  {k:"ortho",name:"Globo",desc:"La Terra vista dallo spazio, come una sfera."}
+];
+const ZONES=[["europa","Europa"],["italia","Italia"],["mediterraneo","Mediterraneo allargato"],["mareneroucraina","Ucraina e Mar Nero"],["mo","Medio Oriente"],["eurasia","Eurasia"],["asiaor","Asia orientale e Pacifico"],["africa","Africa"],["americhe","Americhe"],["mondo","Mondo"]];
+const PREV_FILL={ITA:0,UKR:1,TUR:1,POL:0};
+function wizPreview(cv,o){
+  const dpr=Math.min(2,window.devicePixelRatio||1),w=320,h=200;cv.width=w*dpr;cv.height=h*dpr;
+  const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+  const th=TH[o.st.theme],m=makeProj(o.view,o.proj,w,h,10),p=m.p,g=d3.geoPath(p,ctx);
+  const sphere=m.pk==="ortho"||m.pk==="azim"&&o.view==="mondo"||m.pk==="natural";
+  if(sphere){ctx.fillStyle=getComputedStyle(cv).backgroundColor;ctx.fillRect(0,0,w,h);ctx.beginPath();g({type:"Sphere"});ctx.fillStyle=th.sea;ctx.fill()}
+  else{ctx.fillStyle=th.sea;ctx.fillRect(0,0,w,h)}
+  ctx.save();if(sphere){ctx.beginPath();g({type:"Sphere"});ctx.clip()}
+  ctx.beginPath();g(d3.geoGraticule10());ctx.strokeStyle=th.border;ctx.globalAlpha=.12;ctx.lineWidth=.6;ctx.stroke();ctx.globalAlpha=1;
+  ctx.lineWidth=.5;ctx.strokeStyle=th.border;ctx.lineJoin="round";
+  DATA.countries.forEach(f=>{const i=o.fill?PREV_FILL[f.properties.id]:undefined;
+    ctx.beginPath();g(f);ctx.fillStyle=i===undefined?th.land:o.st.cats[i];ctx.fill();ctx.stroke()});
+  ctx.restore();
+}
+let wiz=null;
+function hasWork(){return S.ann.length>0||LAYERS.some(l=>Object.keys(S.fills[l]||{}).length)}
+function openWizard(fromNew){
+  const choice={st:STYLES[0],proj:"conic",view:"europa"};
+  const prevTheme=STYLES.find(x=>x.theme===S.theme);
+  if(prevTheme&&fromNew){choice.st=prevTheme;choice.proj=S.proj;choice.view=S.view}
+  if(wiz)wiz.remove();
+  wiz=document.createElement("div");wiz.id="wiz";wiz.setAttribute("role","dialog");wiz.setAttribute("aria-modal","true");wiz.setAttribute("aria-label","Nuovo foglio di lavoro");
+  document.body.appendChild(wiz);
+  const canBack=fromNew||hasWork();
+  let step=0,queue=[],raf=0;
+  const steps=[
+    {t:"Scegli lo stile",sub:"Colori del mare e delle terre, carattere dei testi e colori delle prime due categorie.",
+     items:()=>STYLES.map(st=>({k:st.k,name:st.name,tag:st.tag,desc:st.desc,sw:[st.cats[0],st.cats[1]],font:st.font,on:choice.st===st,
+       draw:cv=>wizPreview(cv,{st,view:"europa",proj:"conic",fill:true}),pick:()=>{choice.st=st}}))},
+    {t:"Scegli il tipo di mappa",sub:"Il modo in cui la superficie della Terra viene stesa sul foglio.",
+     items:()=>PROJS.map(pr=>({k:pr.k,name:pr.name,desc:pr.desc,on:choice.proj===pr.k,
+       draw:cv=>wizPreview(cv,{st:choice.st,view:pr.k==="conic"?"europa":"eurasia",proj:pr.k}),pick:()=>{choice.proj=pr.k}}))},
+    {t:"Scegli la zona",sub:"La parte del mondo da cui parte la carta: potrai sempre spostarti e ingrandire.",
+     items:()=>ZONES.map(([k,n])=>({k,name:n,on:choice.view===k,desc:(k==="mondo"&&choice.proj==="conic")?"Per il mondo intero la conica diventa naturale.":"",
+       draw:cv=>wizPreview(cv,{st:choice.st,view:k,proj:choice.proj}),pick:()=>{choice.view=k}}))}
+  ];
+  function render(){
+    cancelAnimationFrame(raf);queue=[];
+    const s=steps[step];
+    wiz.innerHTML=`<div class="wz-in">
+      <div class="wz-top"><div class="wz-brand">Nuovo foglio di lavoro</div>${canBack?'<button class="pbtn" id="wzResume">'+(fromNew?"Annulla":"Riprendi l’ultimo lavoro")+'</button>':""}</div>
+      <ol class="wz-steps">${steps.map((x,i)=>`<li class="${i===step?"on":i<step?"done":""}"><b>${i+1}</b>${["Stile","Tipo di mappa","Zona"][i]}</li>`).join("")}</ol>
+      <h2>${s.t}</h2><p class="wz-sub">${s.sub}</p>
+      <div class="wz-grid"></div>
+      <div class="wz-foot"><p class="wz-note"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.2v.1"/></svg>Queste impostazioni saranno poi modificabili in qualsiasi momento dall’editor.</p>
+      ${step>0?'<button class="pbtn" id="wzBack">← Indietro</button>':""}</div></div>`;
+    const grid=wiz.querySelector(".wz-grid");
+    s.items().forEach(it=>{
+      const b=document.createElement("button");b.type="button";b.className="wz-card"+(it.on?" on":"");
+      const cv=document.createElement("canvas");b.appendChild(cv);
+      const t=document.createElement("span");t.className="wz-t";t.textContent=it.name;
+      if(it.tag){const g=document.createElement("span");g.className="wz-tag";g.textContent=it.tag;t.appendChild(g)}
+      b.appendChild(t);
+      if(it.desc){const d=document.createElement("span");d.className="wz-d";d.textContent=it.desc;b.appendChild(d)}
+      if(it.sw){const sw=document.createElement("span");sw.className="wz-sw";it.sw.forEach(c=>{const i=document.createElement("i");i.style.background=c;sw.appendChild(i)});
+        if(it.font){const fn=document.createElement("span");fn.className="wz-font";fn.style.fontFamily=FF(it.font);fn.textContent="Aa "+(it.font==="Arial"?"Arial":it.font);sw.appendChild(fn)}b.appendChild(sw)}
+      b.onclick=()=>{it.pick();if(step<steps.length-1){step++;render();wiz.scrollTop=0}else finish()};
+      grid.appendChild(b);queue.push(()=>it.draw(cv));
+    });
+    const next=()=>{const f=queue.shift();if(f){try{f()}catch(e){}raf=requestAnimationFrame(next)}};raf=requestAnimationFrame(next);
+    const bk=wiz.querySelector("#wzBack");if(bk)bk.onclick=()=>{step--;render()};
+    const rs=wiz.querySelector("#wzResume");if(rs)rs.onclick=close;
+    const first=wiz.querySelector(".wz-card.on")||wiz.querySelector(".wz-card");if(first)first.focus({preventScroll:true});
+  }
+  function close(){cancelAnimationFrame(raf);if(wiz){wiz.remove();wiz=null}}
+  function finish(){
+    const st=choice.st;
+    S=freshState();S.theme=st.theme;S.colors=Object.assign({},TH[st.theme]);S.font=st.font;
+    S.cats.forEach((c,i)=>{c.color=st.cats[i]||c.color});S.proj=choice.proj;S.view=choice.view;
+    nextCat=3;hist.length=0;redo.length=0;selId=null;
+    syncUI();setTool("paint");fullRender();svg.call(zoom.transform,d3.zoomIdentity);save();close();
+  }
+  render();
+}
+if(!/[?&]mappa=/.test(location.search)&&!/[?&]diretto\b/.test(location.search))openWizard(false);
 /* ?mappa=<indirizzo di un .json>: apre una mappa già pronta (dalla sezione Mappe del sito) */
 (function(){const m=/[?&]mappa=([^&#]+)/.exec(location.search);if(!m)return;
   fetch(decodeURIComponent(m[1])).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(o=>{
