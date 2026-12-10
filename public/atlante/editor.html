@@ -115,34 +115,41 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 #tip{position:absolute;pointer-events:none;background:#1d2225;color:#fff;font-size:12.5px;padding:4px 8px;border-radius:4px;white-space:nowrap;display:none;z-index:5}
 #tip2{position:fixed;pointer-events:none;background:#1d2225;color:#fff;font-size:12px;padding:4px 8px;border-radius:4px;white-space:nowrap;display:none;z-index:60}
 #txtin{position:absolute;display:none;z-index:6;padding:5px 8px;border:2px solid var(--accent);border-radius:4px;font:16px/1.3 Georgia,serif;width:160px;min-height:0;resize:none;overflow:auto;background:#fff;color:#111}
-/* procedura guidata iniziale */
-#wiz{position:fixed;inset:0;z-index:60;background:var(--panel);overflow:auto;padding:calc(28px + env(safe-area-inset-top,0px)) 20px calc(28px + env(safe-area-inset-bottom,0px))}
-#wiz .wz-in{max-width:1040px;margin:0 auto}
-#wiz .wz-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-#wiz .wz-brand{font:700 22px Georgia,"Times New Roman",serif}
-#wiz .wz-steps{display:flex;gap:6px;list-style:none;margin:18px 0 6px;padding:0;flex-wrap:wrap}
-#wiz .wz-steps li{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mute);padding:5px 12px 5px 6px;border-radius:999px;border:1px solid var(--line);background:var(--panel2)}
-#wiz .wz-steps li b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--panel);font-size:12px}
-#wiz .wz-steps li.on{color:var(--ink);border-color:var(--accent)}
-#wiz .wz-steps li.on b,#wiz .wz-steps li.done b{background:var(--accent);color:var(--accent-ink)}
-#wiz h2{font:700 30px/1.15 Georgia,"Times New Roman",serif;margin:18px 0 4px}
-#wiz .wz-sub{color:var(--mute);margin:0 0 18px;font-size:15px}
-#wiz .wz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
-#wiz .wz-card{display:flex;flex-direction:column;text-align:left;padding:0;height:auto;border:2px solid var(--line);border-radius:14px;background:var(--panel2);overflow:hidden;cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s}
-#wiz .wz-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.12)}
-#wiz .wz-card.on{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
-#wiz .wz-card canvas{display:block;width:100%;aspect-ratio:16/10;background:var(--stage)}
-#wiz .wz-card .wz-t{display:block;padding:11px 14px 2px;font-weight:700;font-size:15px}
-#wiz .wz-card .wz-d{display:block;padding:0 14px 13px;color:var(--mute);font-size:13px;line-height:1.35}
-#wiz .wz-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:600;vertical-align:2px}
-#wiz .wz-sw{display:flex;gap:5px;padding:0 14px 12px}
-#wiz .wz-sw{align-items:center;margin-top:auto}
-#wiz .wz-font{margin-left:auto;font-size:15px;color:var(--ink)}
-#wiz .wz-sw i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
-#wiz .wz-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px}
-#wiz .wz-note{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;margin:0}
-#wiz .wz-note svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
-@media (max-width:640px){#wiz h2{font-size:24px}#wiz .wz-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}#wiz .wz-card .wz-d{display:none}}
+/* procedura guidata iniziale e mappe esterne */
+.wzov .wz-tabs li{cursor:pointer}
+.wzov .wz-tabs li:hover{border-color:var(--accent)}
+.wzov .wz-box{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px;max-width:640px}
+.wzov .wz-box p{margin:0;color:var(--mute);line-height:1.45}
+.wzov .wz-src{font-size:12px;color:var(--mute);padding:0 14px 12px}
+.wzov .wz-drop{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--mute);cursor:pointer}
+.wzov .wz-drop.on,.wzov .wz-drop:hover{border-color:var(--accent);color:var(--ink)}
+.wzov{position:fixed;inset:0;z-index:60;background:var(--panel);overflow:auto;padding:calc(28px + env(safe-area-inset-top,0px)) 20px calc(28px + env(safe-area-inset-bottom,0px))}
+.wzov .wz-in{max-width:1040px;margin:0 auto}
+.wzov .wz-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.wzov .wz-brand{font:700 22px Georgia,"Times New Roman",serif}
+.wzov .wz-steps{display:flex;gap:6px;list-style:none;margin:18px 0 6px;padding:0;flex-wrap:wrap}
+.wzov .wz-steps li{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mute);padding:5px 12px 5px 6px;border-radius:999px;border:1px solid var(--line);background:var(--panel2)}
+.wzov .wz-steps li b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--panel);font-size:12px}
+.wzov .wz-steps li.on{color:var(--ink);border-color:var(--accent)}
+.wzov .wz-steps li.on b,.wzov .wz-steps li.done b{background:var(--accent);color:var(--accent-ink)}
+.wzov h2{font:700 30px/1.15 Georgia,"Times New Roman",serif;margin:18px 0 4px}
+.wzov .wz-sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+.wzov .wz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.wzov .wz-card{display:flex;flex-direction:column;text-align:left;padding:0;height:auto;border:2px solid var(--line);border-radius:14px;background:var(--panel2);overflow:hidden;cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s}
+.wzov .wz-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.12)}
+.wzov .wz-card.on{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.wzov .wz-card canvas{display:block;width:100%;aspect-ratio:16/10;background:var(--stage)}
+.wzov .wz-card .wz-t{display:block;padding:11px 14px 2px;font-weight:700;font-size:15px}
+.wzov .wz-card .wz-d{display:block;padding:0 14px 13px;color:var(--mute);font-size:13px;line-height:1.35}
+.wzov .wz-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:600;vertical-align:2px}
+.wzov .wz-sw{display:flex;gap:5px;padding:0 14px 12px}
+.wzov .wz-sw{align-items:center;margin-top:auto}
+.wzov .wz-font{margin-left:auto;font-size:15px;color:var(--ink)}
+.wzov .wz-sw i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.wzov .wz-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px}
+.wzov .wz-note{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;margin:0}
+.wzov .wz-note svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+@media (max-width:640px){.wzov h2{font-size:24px}.wzov .wz-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.wzov .wz-card .wz-d{display:none}}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:8px 14px;border-radius:6px;font-size:13px;display:none;z-index:70}
 #meas{position:absolute;width:0;height:0;visibility:hidden;overflow:hidden}
 @media (max-width:860px){
@@ -188,6 +195,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
           <option value="3:4">Verticale 3:4</option>
         </select></label>
     </div>
+  </div></details>
+
+  <details><summary>Mappe esterne</summary><div class="sec">
+    <div class="note">Aggiungi alla carta mappe già pronte (territori de facto, guerra in Ucraina) o importa file GeoJSON, KML e immagini: diventano oggetti modificabili, con la fonte indicata sulla carta.</div>
+    <button class="primary pbtn" id="extOpen"><svg viewBox="0 0 24 24" id="extIc"></svg>Aggiungi mappe esterne</button>
   </div></details>
 
   <details><summary>Stile della mappa</summary><div class="sec">
@@ -548,7 +560,7 @@ const IC={
 };
 const icon=n=>'<svg viewBox="0 0 24 24">'+(IC[n]||"")+'</svg>';
 document.querySelectorAll("[data-ic]").forEach(b=>{b.innerHTML=icon(b.dataset.ic)});
-$("#expPngIc").innerHTML=IC.download;
+$("#expPngIc").innerHTML=IC.download;$("#extIc").innerHTML=IC.plus;
 
 /* tooltip a icona */
 const tip2=$("#tip2");
@@ -1748,7 +1760,9 @@ $("#otint").onchange=function(){
 /* immagini da sovrapporre */
 $("#imgBtn").onclick=()=>$("#imgIn").click();
 $("#imgIn").onchange=function(){
-  const f=this.files[0];if(!f)return;
+  const f=this.files[0];if(!f)return;addImageFile(f);this.value="";
+};
+function addImageFile(f){
   readImage(f,2000,(url,w,h)=>{
     const key="i"+(S.nid++);S.images[key]=url;
     const k=S.T.k,cx=(W/2-S.T.x)/k,cy=(H/2-S.T.y)/k,ww=W*.45/k,hh=ww*h/w;
@@ -1757,8 +1771,7 @@ $("#imgIn").onchange=function(){
     pushH();const o={id:S.nid++,t:"img",src:key,a,b,ar:h/w,op:100};S.ann.push(o);
     setTool("select");select(o);drawAnn();drawHandles();afterChange();toast("Immagine aggiunta: trascinala e ridimensionala dagli angoli");
   });
-  this.value="";
-};
+}
 
 /* elenco oggetti */
 function renderObjList(){
@@ -2370,6 +2383,214 @@ syncUI();setTool("paint");fullRender();
 if(S.T.k!==1||S.T.x||S.T.y)setTransform(S.T);
 window.__atlante={get S(){return S},select,setTool,setLayer};
 
+
+/* ================= mappe esterne ================= */
+const NE_SRC="Fonte: Natural Earth (dati di pubblico dominio)";
+const DEFACTO=[
+  {k:"est",name:"Europa orientale e Caucaso",desc:"Stati de facto sostenuti dalla Russia, Crimea annessa nel 2014 e Kosovo.",view:"mareneroucraina",
+   title:"Stati de facto in Europa orientale",subtitle:"Territori contesi e a riconoscimento limitato",
+   cats:[{name:"Sostenuti dalla Russia",color:"#b04a3c",ids:["Transnistria","Abcasia","Ossezia del Sud","Repubblica Popolare di Lugansk","Repubblica Popolare di Doneck"]},
+         {name:"Annessa dalla Russia (2014)",color:"#7a2e8a",ids:["Crimea"]},
+         {name:"Riconoscimento parziale",color:"#d9a441",ids:["Kosovo"]}]},
+  {k:"mo",name:"Medio Oriente e Cipro",desc:"Territori palestinesi, alture del Golan, Gerusalemme Est e Cipro del Nord.",view:"mo",
+   title:"Territori contesi in Medio Oriente",subtitle:"Occupazioni, annessioni e Stati non riconosciuti",
+   cats:[{name:"Territori palestinesi",color:"#3f8f5a",ids:["Cisgiordania","Striscia di Gaza"]},
+         {name:"Occupati o annessi da Israele",color:"#2f5d8a",ids:["alture del Golan","Gerusalemme Est","fattorie di Sheb'a"]},
+         {name:"Riconosciuto solo dalla Turchia",color:"#b04a3c",ids:["Cipro del Nord"]}]},
+  {k:"kash",name:"Kashmir e Himalaya",desc:"Le zone contese tra India, Pakistan e Cina, divise per chi le amministra.",view:"eurasia",
+   title:"Il Kashmir conteso",subtitle:"Chi amministra cosa tra India, Pakistan e Cina",
+   cats:[{name:"Amministrato dall'India",color:"#e07b39",ids:["Kashmir","ghiacciaio Siachen","Demchok","Arunachal Pradesh"]},
+         {name:"Amministrato dal Pakistan",color:"#3f8f5a",ids:["Gilgit-Baltistan","Azad Kashmir"]},
+         {name:"Amministrato dalla Cina",color:"#b04a3c",ids:["Aksai Chin","Shaksgam"]}]},
+  {k:"afr",name:"Africa",desc:"Sahara Occidentale, Somaliland e le altre zone contese del continente.",view:"africa",
+   title:"Territori contesi in Africa",subtitle:"Stati de facto e confini non definiti",
+   cats:[{name:"Sahara Occidentale",color:"#d9a441",ids:["Sahara Occidentale"]},
+         {name:"Stato de facto",color:"#2f5d8a",ids:["Somaliland"]},
+         {name:"Confini contesi",color:"#b04a3c",ids:["Abyei","Triangolo di Hala'ib","Bir Tawil","Triangolo di Ilemi"]}]},
+  {k:"asia",name:"Asia orientale e isole contese",desc:"Taiwan, le isole del Mar Cinese, le Senkaku e le Curili.",view:"asiaor",
+   title:"Le isole contese dell'Asia orientale",subtitle:"Taiwan e gli arcipelaghi rivendicati",
+   cats:[{name:"Taiwan",color:"#2f5d8a",ids:["Taiwan"]},
+         {name:"Isole contese",color:"#b04a3c",ids:["Isole Paracel","Scarborough Shoal","isole Senkaku","Isole Curili","Rocce di Liancourt"]}]}
+];
+const UKR2014={k:"ukr2014",name:"Crimea e Donbas (2014-2022)",desc:"La Crimea annessa e le repubbliche separatiste di Doneck e Lugansk prima dell'invasione su larga scala.",view:"mareneroucraina",
+   title:"Ucraina: i territori occupati prima del 2022",subtitle:"Crimea e repubbliche separatiste del Donbas",
+   cats:[{name:"Annessa dalla Russia (2014)",color:"#7a2e8a",ids:["Crimea"]},
+         {name:"Repubbliche separatiste",color:"#b04a3c",ids:["Repubblica Popolare di Doneck","Repubblica Popolare di Lugansk"]}]};
+function presetFeats(pr){const names=new Set();pr.cats.forEach(c=>c.ids.forEach(n=>names.add(n)));return DATA.contested.filter(f=>names.has(f.properties.n))}
+function extPreview(cv,pr){
+  const dpr=Math.min(2,window.devicePixelRatio||1),w=320,h=200;cv.width=w*dpr;cv.height=h*dpr;
+  const ctx=cv.getContext("2d"),th=S.relief?{sea:"#0a2448",land:"#9a9a6a",border:"#ffffff"}:S.colors;
+  const p=makeProj(pr.view,S.proj,w,h,10,true).p,fs=presetFeats(pr);
+  const b=d3.geoPath(p).bounds({type:"FeatureCollection",features:fs});
+  let k=Math.min(w/Math.max(1,b[1][0]-b[0][0]),h/Math.max(1,b[1][1]-b[0][1]))*.7;k=Math.max(1,Math.min(k,30));
+  const tx=w/2-k*(b[0][0]+b[1][0])/2,ty=h/2-k*(b[0][1]+b[1][1])/2;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=th.sea;ctx.fillRect(0,0,w,h);
+  ctx.setTransform(dpr*k,0,0,dpr*k,dpr*tx,dpr*ty);
+  const g=d3.geoPath(p,ctx);ctx.lineJoin="round";ctx.lineWidth=.6/k;ctx.strokeStyle=th.border;
+  DATA.countries.forEach(f=>{ctx.beginPath();g(f);ctx.fillStyle=th.land;ctx.fill();ctx.stroke()});
+  pr.cats.forEach(c=>fs.filter(f=>c.ids.indexOf(f.properties.n)>=0).forEach(f=>{ctx.beginPath();g(f);ctx.fillStyle=c.color;ctx.fill();ctx.lineWidth=.8/k;ctx.strokeStyle=d3.color(c.color).darker(.8)+"";ctx.stroke()}));
+}
+function fitToGeo(geo){
+  const b=path.bounds(geo);if(!b||!isFinite(b[0][0]))return;
+  const bw=Math.max(1,b[1][0]-b[0][0]),bh=Math.max(1,b[1][1]-b[0][1]);
+  const k=Math.max(.2,Math.min(60,Math.min(W/bw,H/bh)*.75));
+  setTransform({k,x:W/2-k*(b[0][0]+b[1][0])/2,y:H/2-k*(b[0][1]+b[1][1])/2});
+}
+function setSource(txt){if(!txt)return;S.source=txt;$("#source").value=txt}
+function applyPreset(pr){
+  pushH();
+  const isNew=S.title==="Titolo della carta";
+  if(S.view!==pr.view){S.view=pr.view;$("#view").value=pr.view}
+  const fs=presetFeats(pr);
+  pr.cats.forEach(c=>{
+    const id="k"+(nextCat++);S.cats.push({id,name:c.name,color:c.color,hatch:false});
+    fs.filter(f=>c.ids.indexOf(f.properties.n)>=0).forEach(f=>{S.fills.contested[f.properties.id]=id});
+  });
+  /* nomi come testi modificabili, uno per territorio */
+  const seen=new Set();
+  fs.forEach(f=>{const n=f.properties.n;if(seen.has(n))return;seen.add(n);
+    const ll=d3.geoCentroid(mainPoly(f));if(!ll||!isFinite(ll[0]))return;
+    const o={id:S.nid++,t:"text",p:ll,text:n.charAt(0).toUpperCase()+n.slice(1),s:12,c:""};TEXT_KEYS.forEach(k=>{o[k]=TXA_DEF[k]});o.c=S.colors.text;o.s=12;S.ann.push(o)});
+  if(isNew){S.title=pr.title;S.subtitle=pr.subtitle;$("#title").value=S.title;$("#subtitle").value=S.subtitle}
+  setSource(NE_SRC);
+  S.legend.show=true;
+  syncUI();fullRender();fitToGeo({type:"FeatureCollection",features:fs});afterChange();
+  toast("Mappa aggiunta: categorie, colori e nomi si modificano come tutto il resto");
+}
+/* --- importazione di file --- */
+function closeRing(r){const a=r[0],b=r[r.length-1];return (a[0]===b[0]&&a[1]===b[1])?r:r.concat([a])}
+function okRing(r){
+  let ring=r.filter(c=>Array.isArray(c)&&isFinite(c[0])&&isFinite(c[1])).map(c=>[+c[0],+c[1]]);
+  if(ring.length<3)return null;
+  const step=Math.max(1,Math.ceil(ring.length/600));if(step>1)ring=ring.filter((c,i)=>i%step===0);
+  if(d3.geoArea({type:"Polygon",coordinates:[closeRing(ring)]})>2*Math.PI)ring.reverse();
+  const a=ring[0],b=ring[ring.length-1];if(a[0]===b[0]&&a[1]===b[1])ring.pop();
+  return ring.length>=3?ring:null;
+}
+function okLine(l){let pts=l.filter(c=>Array.isArray(c)&&isFinite(c[0])&&isFinite(c[1])).map(c=>[+c[0],+c[1]]);const step=Math.max(1,Math.ceil(pts.length/600));if(step>1)pts=pts.filter((c,i)=>i%step===0||i===pts.length-1);return pts.length>=2?pts:null}
+function geoToObjects(fc,defColor){
+  const out=[],O=S.opt;
+  const col=(pr,keys,fb)=>{for(const k of keys){const v=pr&&pr[k];if(typeof v==="string"&&d3.color(v))return d3.color(v).formatHex()}return fb};
+  (fc.features||[]).forEach(ft=>{
+    const g=ft&&ft.geometry,pr=(ft&&ft.properties)||{};if(!g)return;
+    const fill=col(pr,["fill","color","colore"],defColor),stroke=col(pr,["stroke","color","colore"],d3.color(fill).darker(.6).formatHex());
+    const fo=isFinite(pr["fill-opacity"])?Math.round(pr["fill-opacity"]*100):35;
+    const name=pr.name||pr.nome||pr.Name||pr.title||"";
+    const geoms=g.type==="GeometryCollection"?g.geometries:[g];
+    geoms.forEach(gg=>{if(!gg)return;
+      const polys=gg.type==="Polygon"?[gg.coordinates]:gg.type==="MultiPolygon"?gg.coordinates:[];
+      polys.forEach(pc=>{const ring=pc&&pc[0]&&okRing(pc[0]);if(ring)out.push({t:"area",pts:ring,c:stroke,w:1.2,dash:false,curve:false,fo,fc:fill,fs:"solid",ns:false,mask:{type:"none",ids:[]},name})});
+      const lines=gg.type==="LineString"?[gg.coordinates]:gg.type==="MultiLineString"?gg.coordinates:[];
+      lines.forEach(l=>{const pts=l&&okLine(l);if(pts)out.push({t:"line",pts,c:stroke,w:isFinite(pr["stroke-width"])?+pr["stroke-width"]:3,dash:false,arrow:"none",curve:false,name})});
+      const pts=gg.type==="Point"?[gg.coordinates]:gg.type==="MultiPoint"?gg.coordinates:[];
+      pts.forEach(c=>{if(!c||!isFinite(c[0])||!isFinite(c[1]))return;out.push({t:"sym",p:[+c[0],+c[1]],k:"pin",s:O.ss||30,c:fill});
+        if(name){const o={t:"text",p:[+c[0],+c[1]+.25],text:String(name).slice(0,80),s:12};TEXT_KEYS.forEach(k=>{o[k]=TXA_DEF[k]});o.c=S.colors.text;o.s=12;out.push(o)}});
+    });
+  });
+  return out;
+}
+function kmlColor(v){/* aabbggrr */ if(!v)return null;v=v.trim();if(v.length!==8)return null;return "#"+v.slice(6,8)+v.slice(4,6)+v.slice(2,4)}
+function kmlToGeo(txt){
+  const doc=new DOMParser().parseFromString(txt,"application/xml");
+  if(doc.querySelector("parsererror"))throw new Error("KML non valido");
+  const styles={};
+  doc.querySelectorAll("Style[id]").forEach(st=>{styles["#"+st.getAttribute("id")]={
+    fill:kmlColor(st.querySelector("PolyStyle color")&&st.querySelector("PolyStyle color").textContent),
+    stroke:kmlColor(st.querySelector("LineStyle color")&&st.querySelector("LineStyle color").textContent)}});
+  doc.querySelectorAll("StyleMap[id]").forEach(sm=>{const pr=[...sm.querySelectorAll("Pair")].find(p=>(p.querySelector("key")||{}).textContent==="normal");const u=pr&&pr.querySelector("styleUrl");if(u&&styles[u.textContent.trim()])styles["#"+sm.getAttribute("id")]=styles[u.textContent.trim()]});
+  const coords=el=>(el?el.textContent.trim().split(/\s+/):[]).map(t=>t.split(",").map(Number)).filter(c=>c.length>=2);
+  const features=[];
+  doc.querySelectorAll("Placemark").forEach(pm=>{
+    const nm=pm.querySelector("name"),su=pm.querySelector("styleUrl"),inl=pm.querySelector("Style");
+    let st=(su&&styles[su.textContent.trim()])||{};
+    if(inl)st={fill:kmlColor((inl.querySelector("PolyStyle color")||{}).textContent)||st.fill,stroke:kmlColor((inl.querySelector("LineStyle color")||{}).textContent)||st.stroke};
+    const props={name:nm?nm.textContent.trim():""};if(st.fill)props.fill=st.fill;if(st.stroke)props.stroke=st.stroke;
+    pm.querySelectorAll("Polygon").forEach(pg=>{const c=coords(pg.querySelector("outerBoundaryIs coordinates"));if(c.length)features.push({type:"Feature",properties:props,geometry:{type:"Polygon",coordinates:[c]}})});
+    pm.querySelectorAll("LineString").forEach(ls=>{const c=coords(ls.querySelector("coordinates"));if(c.length)features.push({type:"Feature",properties:props,geometry:{type:"LineString",coordinates:c}})});
+    pm.querySelectorAll("Point").forEach(pt=>{const c=coords(pt.querySelector("coordinates"));if(c.length)features.push({type:"Feature",properties:props,geometry:{type:"Point",coordinates:c[0]}})});
+  });
+  return {type:"FeatureCollection",features};
+}
+function importGeoFile(file,source,color,done){
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const txt=String(rd.result),isKml=/\.kml$/i.test(file.name)||/^\s*<\?xml|<kml/i.test(txt.slice(0,300));
+      let fc=isKml?kmlToGeo(txt):JSON.parse(txt);
+      if(fc.type==="Feature")fc={type:"FeatureCollection",features:[fc]};
+      else if(fc.type&&fc.type!=="FeatureCollection"&&fc.coordinates)fc={type:"FeatureCollection",features:[{type:"Feature",properties:{},geometry:fc}]};
+      const objs=geoToObjects(fc,color);
+      if(!objs.length){toast("Nel file non ho trovato aree, linee o punti da importare");return}
+      pushH();objs.forEach(o=>{o.id=S.nid++;delete o.name;S.ann.push(o)});
+      setSource(source);syncUI();drawAnn();drawOverlay();
+      fitToGeo({type:"FeatureCollection",features:objs.map(o=>({type:"Feature",properties:{},geometry:o.t==="area"?{type:"Polygon",coordinates:[closeRing(o.pts)]}:o.t==="line"?{type:"LineString",coordinates:o.pts}:{type:"Point",coordinates:o.p}}))});setTool("select");afterChange();
+      toast(objs.length+(objs.length===1?" oggetto importato":" oggetti importati")+": si modificano come quelli disegnati a mano");done&&done();
+    }catch(e){toast("Non riesco a leggere il file: serve un GeoJSON o un KML valido")}
+  };
+  rd.readAsText(file);
+}
+let extOv=null;
+function openExternal(tab){
+  if(extOv)extOv.remove();
+  extOv=document.createElement("div");extOv.className="wzov";extOv.setAttribute("role","dialog");extOv.setAttribute("aria-modal","true");extOv.setAttribute("aria-label","Aggiungi mappe esterne");
+  document.body.appendChild(extOv);
+  let cur=tab||"defacto",raf=0;
+  const TABS=[["defacto","De facto"],["ucraina","Guerra in Ucraina"],["file","Importa un file"]];
+  const close=()=>{cancelAnimationFrame(raf);if(extOv){extOv.remove();extOv=null}};
+  function cards(list,grid){
+    const q=[];
+    list.forEach(pr=>{
+      const b=document.createElement("button");b.type="button";b.className="wz-card";
+      const cv=document.createElement("canvas");b.appendChild(cv);
+      const t=document.createElement("span");t.className="wz-t";t.textContent=pr.name;b.appendChild(t);
+      const d=document.createElement("span");d.className="wz-d";d.textContent=pr.desc;b.appendChild(d);
+      const sw=document.createElement("span");sw.className="wz-sw";pr.cats.forEach(c=>{const i=document.createElement("i");i.style.background=c.color;i.title=c.name;sw.appendChild(i)});b.appendChild(sw);
+      const sc=document.createElement("span");sc.className="wz-src";sc.textContent="Fonte: Natural Earth";b.appendChild(sc);
+      b.onclick=()=>{close();applyPreset(pr)};grid.appendChild(b);q.push(()=>extPreview(cv,pr));
+    });
+    const next=()=>{const f=q.shift();if(f){try{f()}catch(e){}raf=requestAnimationFrame(next)}};raf=requestAnimationFrame(next);
+  }
+  function fileBox(host,defSource,intro){
+    const box=document.createElement("div");box.className="wz-box";
+    box.innerHTML=`<p>${intro}</p>
+      <label class="f">Fonte da scrivere sulla carta<input type="text" class="ext-src" placeholder="Es. Fonte: nome dell'autore o del sito"></label>
+      <label class="f">Colore per gli elementi senza colore<input type="color" class="ext-col" value="#b04a3c"></label>
+      <div class="wz-drop" tabindex="0">Trascina qui un file oppure <b>clicca per sceglierlo</b><br><small>GeoJSON (.geojson, .json), KML (.kml) o immagine (PNG, JPG, SVG)</small></div>
+      <input type="file" class="ext-in" accept=".geojson,.json,.kml,image/*" hidden>`;
+    host.appendChild(box);
+    const src=box.querySelector(".ext-src"),inp=box.querySelector(".ext-in"),drop=box.querySelector(".wz-drop"),col=box.querySelector(".ext-col");
+    if(defSource)src.value=defSource;
+    const take=file=>{if(!file)return;const s=src.value.trim();
+      if(/^image\//.test(file.type)){close();setSource(s);syncUI();addImageFile(file);return}
+      importGeoFile(file,s,col.value,close)};
+    drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();inp.click()}};
+    inp.onchange=()=>{take(inp.files[0]);inp.value=""};
+    drop.ondragover=e=>{e.preventDefault();drop.classList.add("on")};drop.ondragleave=()=>drop.classList.remove("on");
+    drop.ondrop=e=>{e.preventDefault();drop.classList.remove("on");take(e.dataTransfer.files[0])};
+  }
+  function render(){
+    cancelAnimationFrame(raf);
+    const titles={defacto:["Territori de facto","Stati non riconosciuti, territori occupati e confini contesi, pronti da aggiungere alla tua carta. Ogni area diventa una categoria e ogni nome un testo: puoi cambiare tutto."],
+      ucraina:["Guerra in Ucraina","Mappe del conflitto da aggiungere alla carta, con la fonte indicata."],
+      file:["Importa un file","Aree, linee e punti di un file GeoJSON o KML diventano oggetti modificabili; un'immagine viene sovrapposta alla carta."]}[cur];
+    extOv.innerHTML=`<div class="wz-in"><div class="wz-top"><div class="wz-brand">Aggiungi mappe esterne</div><button class="pbtn" id="extClose">Chiudi</button></div>
+      <ol class="wz-steps wz-tabs" role="tablist">${TABS.map(([k,n])=>`<li role="tab" tabindex="0" data-k="${k}" class="${k===cur?"on":""}" aria-selected="${k===cur}">${n}</li>`).join("")}</ol>
+      <h2>${titles[0]}</h2><p class="wz-sub">${titles[1]}</p><div class="wz-body"></div></div>`;
+    const body=extOv.querySelector(".wz-body");
+    if(cur==="defacto"){const g=document.createElement("div");g.className="wz-grid";body.appendChild(g);cards(DEFACTO,g)}
+    else if(cur==="ucraina"){
+      const g=document.createElement("div");g.className="wz-grid";body.appendChild(g);cards([UKR2014],g);
+      const h=document.createElement("h2");h.style.fontSize="20px";h.textContent="Importa una mappa del conflitto";body.appendChild(h);
+      fileBox(body,"","Hai un file GeoJSON o KML della linea del fronte che puoi riutilizzare? Importalo qui e scrivi la fonte. Le mappe di siti come liveuamap o DeepStateMap si possono pubblicare solo con il permesso dei loro autori.");
+    }else fileBox(body,"","Scegli un file e indica da dove viene: la fonte comparirà in basso a destra sulla carta.");
+    extOv.querySelectorAll(".wz-tabs li").forEach(li=>{const go=()=>{cur=li.dataset.k;render()};li.onclick=go;li.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
+    extOv.querySelector("#extClose").onclick=close;
+  }
+  extOv.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+  render();
+}
+$("#extOpen").onclick=()=>openExternal();
+
 /* ================= procedura guidata: stile, tipo di mappa, zona ================= */
 const STYLES=[
   {k:"roman",name:"Roman",tag:"Consigliato",desc:"Il classico da atlante: mare chiaro, terre color carta e carattere con grazie.",theme:"atlante",font:"Georgia",cats:["#b04a3c","#d9a441"]},
@@ -2411,7 +2632,7 @@ function openWizard(fromNew){
   const prevTheme=STYLES.find(x=>x.theme===S.theme);
   if(prevTheme&&fromNew){choice.st=prevTheme;choice.proj=S.proj;choice.view=S.view}
   if(wiz)wiz.remove();
-  wiz=document.createElement("div");wiz.id="wiz";wiz.setAttribute("role","dialog");wiz.setAttribute("aria-modal","true");wiz.setAttribute("aria-label","Nuovo foglio di lavoro");
+  wiz=document.createElement("div");wiz.id="wiz";wiz.className="wzov";wiz.setAttribute("role","dialog");wiz.setAttribute("aria-modal","true");wiz.setAttribute("aria-label","Nuovo foglio di lavoro");
   document.body.appendChild(wiz);
   const canBack=fromNew||hasWork();
   let step=0,queue=[],raf=0;
