@@ -192,8 +192,22 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 #tl .tl-track.on{background:color-mix(in srgb,var(--panel2) 70%,transparent)}
 #tl .tl-ruler{height:26px;position:relative;border-bottom:1px solid var(--line);cursor:ew-resize;background:var(--panel2);overflow:hidden}
 #tl .tl-tick{position:absolute;top:0;bottom:0;border-left:1px solid var(--line);font-size:10px;color:var(--mute);padding:2px 0 0 3px;pointer-events:none}
-#tl .tl-barx{position:absolute;top:8px;height:12px;border-radius:6px;background:color-mix(in srgb,var(--accent) 20%,transparent);border:1px solid color-mix(in srgb,var(--accent) 55%,transparent)}
-#tl .tl-edge{position:absolute;top:-4px;width:10px;height:20px;margin-left:-5px;cursor:ew-resize}
+#tl .tl-barx{position:absolute;top:23px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--accent) 45%,transparent);cursor:context-menu}
+#tl .tl-edge{position:absolute;top:19px;width:10px;height:10px;margin-left:-5px;cursor:ew-resize;border-radius:50%;background:var(--accent);transform:scale(.6)}
+#tl .tl-blk{position:absolute;top:3px;height:18px;min-width:6px;border-radius:4px;background:color-mix(in srgb,var(--accent) 22%,var(--panel2));border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;gap:1px;cursor:grab;overflow:hidden;z-index:2;color:var(--accent)}
+#tl .tl-blk.cam{background:color-mix(in srgb,#2f74c0 22%,var(--panel2));border-color:#2f74c0;color:#2f74c0}
+#tl .tl-blk:hover,#tl .tl-blk.on{box-shadow:0 0 0 2px color-mix(in srgb,currentColor 35%,transparent)}
+#tl .tl-blk svg{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#tl .tl-blk .eg{position:absolute;top:0;bottom:0;width:6px;cursor:ew-resize}
+#tl .tl-blk .eg.l{left:0}#tl .tl-blk .eg.r{right:0}
+#tl .tl-key.start{width:8px;height:8px;margin-left:-4px;top:7px;background:var(--panel2)}
+.tlmenu{position:fixed;z-index:80;width:250px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:12px;display:grid;gap:8px;font-size:13px;max-height:80vh;overflow:auto}
+.tlmenu b{font-size:13.5px}
+.tlmenu .f{display:grid;gap:3px;font-size:12px;color:var(--mute)}
+.tlmenu .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tlmenu input,.tlmenu select{height:30px;width:100%}
+.tlmenu .btns{display:flex;gap:6px;justify-content:space-between}
+#tlCam.on{border-color:#e2523e;color:#e2523e}
 #tl .tl-key{position:absolute;top:8px;width:12px;height:12px;margin-left:-6px;transform:rotate(45deg);background:var(--accent);border:2px solid var(--panel2);border-radius:2px;cursor:grab;box-shadow:0 0 0 1px var(--accent);z-index:2}
 #tl .tl-key.cam{background:#1f5f99;box-shadow:0 0 0 1px #1f5f99}
 #tl .tl-key.fill{background:#7f9e6b;box-shadow:0 0 0 1px #7f9e6b}
@@ -311,7 +325,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
       <button class="ib" id="tlStart" data-tip="Torna all’inizio"></button>
       <span class="tl-time" id="tlTime">0,0 s</span>
       <label class="tl-dur">Durata<input type="number" id="tlDur" min="1" max="300" step="1"> s</label>
-      <button class="pbtn" id="tlCam" data-tip="Salva l’inquadratura attuale in questo istante: tra due inquadrature la carta si sposta da sola">◆ Inquadratura qui</button>
+      <button class="pbtn on" id="tlCam" aria-pressed="true" data-tip="Quando è attivo, ogni volta che sposti o ingrandisci la carta si crea un blocco “Visuale” che finisce nell’istante dell’indicatore">● Registra la visuale</button>
       <button class="pbtn" id="tlCamDel" style="display:none">Togli inquadratura</button>
       <span class="tl-sp"></span>
       <button class="ib" id="tlClose" data-tip="Chiudi la timeline"></button>
@@ -343,7 +357,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
         <button class="pbtn" id="animArrow">+ Freccia</button>
         <button class="pbtn" id="animBorder">+ Confine mobile</button>
       </div>
-      <div class="note">Porta l’indicatore rosso della timeline sull’istante che vuoi, poi sposta, ridimensiona, rimodella o colora: si crea un fotogramma chiave (◆) e tra un fotogramma e l’altro tutto si muove da solo. Gli oggetti creati dopo l’inizio compaiono in quell’istante. Anche i paesi colorati a metà video cambiano colore in quel momento.</div>
+      <div class="note">Come in Fusion 360: porta l’indicatore rosso della timeline sull’istante che vuoi, poi sposta, ridimensiona o colora un oggetto, oppure sposta e ingrandisci la carta: si crea un blocco che finisce in quell’istante. Trascina i blocchi o i loro bordi per cambiare tempi e durata; clic destro su un blocco per i valori numerici. Con <b>+</b> nei livelli metti un oggetto nella timeline.</div>
       <div class="row2">
         <label class="f">Risoluzione del video
           <select id="anRes"><option value="1920">Full HD (1920 px)</option><option value="1280">HD (1280 px)</option><option value="3840">4K (3840 px)</option></select></label>
@@ -1599,7 +1613,10 @@ const zoom=d3.zoom().scaleExtent([.004,400]).filter(e=>{
   S.T={k:tr.k,x:tr.x,y:tr.y};
   world.attr("transform","translate("+S.T.x+","+S.T.y+") scale("+S.T.k+")");
   motion();save();
+}).on("start.anim",()=>{camStartT={k:S.T.k,x:S.T.x,y:S.T.y}}).on("end.anim",()=>{
+  if(!camApplying&&camStartT&&mode==="anim"&&typeof ANIM!=="undefined"&&ANIM.open&&ANIM.camRec&&!ANIM.playing&&!ANIM.exporting)recordCam(camStartT);camStartT=null;
 });
+var camApplying=false,camStartT=null;
 let moving=false,settleT=0;
 function motion(){
   if(!moving){moving=true;svgNode.style.shapeRendering="optimizeSpeed";gL.attr("display","none")}
@@ -2608,7 +2625,7 @@ window.__atlante={get S(){return S},select,setTool,setLayer,afterChange,applyTim
 
 /* ================= animazioni ================= */
 const ANIMP={sym:["p","s","c"],text:["p","s","c"],img:["a","b","op"],line:["pts","c","w"],free:["pts","c","w"],area:["pts","c","fc","fo"]};
-const ANIM={open:false,t:0,playing:false,exporting:false,snaps:new Map(),tv:new Map(),lastFills:""};
+const ANIM={open:false,t:0,camRec:true,playing:false,exporting:false,snaps:new Map(),tv:new Map(),lastFills:""};
 const FADE=.4,r2=t=>Math.round(t*100)/100;
 function animGetV(o){const v={};(ANIMP[o.t]||[]).forEach(k=>{if(o[k]!==undefined)v[k]=JSON.parse(JSON.stringify(o[k]))});return v}
 const lerp=(a,b,u)=>a+(b-a)*u;
@@ -2642,11 +2659,14 @@ function morphPair(o,ka,kb){
   }
   const r={kb,pa:A0,pb:B0,A,B};morphCache.set(ka,r);return r;
 }
+function easeOf(e){return e==="linear"?(u=>u):e==="in"?d3.easeCubicIn:e==="out"?d3.easeCubicOut:d3.easeCubicInOut}
+function segStart(a,b){return b.s!=null&&isFinite(b.s)?Math.max(a.t,Math.min(+b.s,b.t)):a.t}
+function segU(a,b,t){const s0=segStart(a,b);if(t<=s0)return 0;return easeOf(b.e)(Math.min(1,(t-s0)/Math.max(1e-6,b.t-s0)))}
 function animValueAt(o,t){
   const ks=o.an&&o.an.keys;if(!ks||!ks.length)return null;
   if(t<=ks[0].t)return ks[0].v;const last=ks[ks.length-1];if(t>=last.t)return last.v;
   let i=0;while(i<ks.length-2&&ks[i+1].t<=t)i++;
-  const a=ks[i],b=ks[i+1],u=d3.easeCubicInOut((t-a.t)/Math.max(1e-6,b.t-a.t)),v={};
+  const a=ks[i],b=ks[i+1],u=segU(a,b,t),v={};
   for(const k in b.v){const x=a.v[k],y=b.v[k];
     if(x===undefined||y===undefined){v[k]=y;continue}
     if(k==="pts"){if(u<=0){v[k]=x;continue}if(u>=1){v[k]=y;continue}const m=morphPair(o,a,b);v[k]=m.A.map((p,j)=>[lerp(p[0],m.B[j][0],u),lerp(p[1],m.B[j][1],u)])}
@@ -2693,13 +2713,13 @@ function camAt(t){
   const c=S.anim.cam.slice().sort((a,b)=>a.t-b.t);if(!c.length)return null;
   if(t<=c[0].t)return c[0].T;if(t>=c[c.length-1].t)return c[c.length-1].T;
   let i=0;while(i<c.length-2&&c[i+1].t<=t)i++;
-  const a=c[i],b=c[i+1],u=d3.easeCubicInOut((t-a.t)/Math.max(1e-6,b.t-a.t));
+  const a=c[i],b=c[i+1],u=segU(a,b,t);
   return viewT(d3.interpolateZoom(camView(a.T),camView(b.T))(u));
 }
 function applyTime(t,opt){
   t=Math.max(0,Math.min(S.anim.dur,t));ANIM.t=t;
   applyObjects(t);applyFills(t);
-  if(opt&&opt.cam){const T=camAt(t);if(T&&(Math.abs(T.k-S.T.k)>1e-6||Math.abs(T.x-S.T.x)>.01||Math.abs(T.y-S.T.y)>.01))setTransform(T)}
+  if(opt&&opt.cam){const T=camAt(t);if(T&&(Math.abs(T.k-S.T.k)>1e-6||Math.abs(T.x-S.T.x)>.01||Math.abs(T.y-S.T.y)>.01)){camApplying=true;try{setTransform(T)}finally{camApplying=false}}}
   drawAnn();drawHandles();
   if(ANIM.open)renderPlayhead();
   if(!ANIM.playing&&!ANIM.exporting){syncOpt()}
@@ -2708,7 +2728,7 @@ function animResync(){applyObjects(ANIM.open?ANIM.t:0)}
 let recording=false;
 function upsertKey(o,t,v){
   t=r2(t);const ks=o.an.keys;const i=ks.findIndex(k=>Math.abs(k.t-t)<.02);
-  if(i>=0)ks[i]={t:ks[i].t,v};else{ks.push({t,v});ks.sort((a,b)=>a.t-b.t)}
+  if(i>=0)ks[i].v=v;else{ks.push({t,v});ks.sort((a,b)=>a.t-b.t)}
 }
 function upsertFev(t,l,id,c){t=r2(t);const e=S.anim.fev.find(x=>x.l===l&&x.id===id&&Math.abs(x.t-t)<.02);if(e)e.c=c;else S.anim.fev.push({t,l,id,c})}
 function animRecord(){
@@ -2739,7 +2759,7 @@ function setIc(el,html){el.innerHTML='<svg viewBox="0 0 24 24" fill="none" strok
 function renderPlayhead(){
   const h=$("#tlTrks .tl-head");if(h)h.style.left=(ANIM.t/S.anim.dur*100)+"%";
   $("#tlTime").textContent=fmtT(ANIM.t)+" / "+fmtT(S.anim.dur);
-  const ck=S.anim.cam.find(c=>Math.abs(c.t-ANIM.t)<.03);$("#tlCamDel").style.display=ck?"":"none";
+
 }
 function tFromX(el,cx){const r=el.getBoundingClientRect();return Math.max(0,Math.min(S.anim.dur,(cx-r.left)/Math.max(1,r.width)*S.anim.dur))}
 function dragOn(el,onMove,onUp){
@@ -2764,34 +2784,60 @@ function renderTimeline(){
   ru.addEventListener("pointerdown",e=>{if(e.button)return;e.preventDefault();stopPlay();scrub(e);try{ru.setPointerCapture(e.pointerId)}catch(x){}
     const mv=ev=>scrub(ev),up=()=>{ru.removeEventListener("pointermove",mv);ru.removeEventListener("pointerup",up);settle()};ru.addEventListener("pointermove",mv);ru.addEventListener("pointerup",up)});
   const rows=[];
-  rows.push({label:"Inquadratura",cls:"cam",keys:S.anim.cam.map(c=>({t:c.t,ref:c})),
-    move:(k,t)=>{k.ref.t=t},del:k=>{S.anim.cam=S.anim.cam.filter(c=>c!==k.ref)}});
-  if(S.anim.fev.length){const ts=[...new Set(S.anim.fev.map(e=>e.t))];
-    rows.push({label:"Colori dei paesi",cls:"fill",keys:ts.map(t=>({t,ref:t})),
-      move:(k,t)=>{S.anim.fev.forEach(e=>{if(e.t===k.ref)e.t=t});k.ref=t},del:k=>{S.anim.fev=S.anim.fev.filter(e=>e.t!==k.ref);ANIM.lastFills=""}});}
-  S.ann.filter(o=>o.an).forEach(o=>rows.push({o,label:objName(o),cls:"",keys:o.an.keys.map(k=>({t:k.t,ref:k})),
-    move:(k,t)=>{k.ref.t=t;o.an.keys.sort((a,b)=>a.t-b.t)},del:k=>{o.an.keys=o.an.keys.filter(x=>x!==k.ref)}}));
+  rows.push({label:"Visuale (camera)",cls:"cam",keys:S.anim.cam.slice().sort((a,b)=>a.t-b.t),list:()=>S.anim.cam,setList:v=>{S.anim.cam=v},isCam:true});
+  if(S.anim.fev.length)rows.push({label:"Colori dei paesi",fill:true});
+  S.ann.filter(o=>o.an).forEach(o=>rows.push({o,label:objName(o),cls:"",keys:o.an.keys,list:()=>o.an.keys,setList:v=>{o.an.keys=v}}));
+  const pct=t=>(t/dur*100)+"%",done=()=>{applyTime(ANIM.t,{cam:true});save();renderTimeline()};
   rows.forEach(rw=>{
     const lb=document.createElement("div");lb.className="tl-lab"+(rw.o&&rw.o.id===selId?" on":"");lb.textContent=rw.label;lb.title=rw.label;labs.appendChild(lb);
     const tr=document.createElement("div");tr.className="tl-track"+(rw.o&&rw.o.id===selId?" on":"");trks.appendChild(tr);
+    tr.addEventListener("pointerdown",e=>{if(e.button||(e.target!==tr))return;stopPlay();applyTime(tFromX(tr,e.clientX),{cam:true});if(rw.o){setTool("select");select(rw.o);drawAnn();renderTimeline()}});
+    if(rw.fill){
+      [...new Set(S.anim.fev.map(e=>e.t))].forEach(t0=>{let ref=t0;
+        const d=document.createElement("div");d.className="tl-key fill";d.style.left=pct(t0);d.title=fmtT(t0)+" · cambio di colore dei paesi · clic destro per modificare";tr.appendChild(d);
+        let pushed=false;
+        dragOn(d,ev=>{if(!pushed){pushH();pushed=true}const t=r2(tFromX(tr,ev.clientX));S.anim.fev.forEach(e=>{if(e.t===ref)e.t=t});ref=t;d.style.left=pct(t)},(ev,moved)=>{if(moved){ANIM.lastFills="";done()}else{stopPlay();applyTime(ref,{cam:true})}});
+        d.oncontextmenu=ev=>tlMenu(ev,"Cambio di colore dei paesi",[{label:"Istante (s)",type:"num",step:.1,get:()=>ref,set:v=>{v=Math.max(0,Math.min(dur,r2(v)));S.anim.fev.forEach(e=>{if(e.t===ref)e.t=v});ref=v;ANIM.lastFills=""}}],
+          ()=>{S.anim.fev=S.anim.fev.filter(e=>e.t!==ref);ANIM.lastFills=""});
+      });
+      return;
+    }
     if(rw.o){lb.onclick=()=>{setTool("select");select(rw.o);drawAnn();renderTimeline()};
       const an=rw.o.an,tout=(an.out==null||an.out==="")?dur:Math.min(dur,+an.out);
-      const bar=document.createElement("div");bar.className="tl-barx";bar.style.left=(an.in/dur*100)+"%";bar.style.width=(Math.max(0,tout-an.in)/dur*100)+"%";tr.appendChild(bar);
-      [["in",an.in],["out",tout]].forEach(([w,tv])=>{const ed=document.createElement("div");ed.className="tl-edge";ed.style.left=(tv/dur*100)+"%";ed.title=w==="in"?"Trascina: quando compare":"Trascina: quando scompare";tr.appendChild(ed);
+      const bar=document.createElement("div");bar.className="tl-barx";bar.style.left=pct(an.in);bar.style.width=(Math.max(0,tout-an.in)/dur*100)+"%";bar.title="Quando l’oggetto è visibile · clic destro per modificare";tr.appendChild(bar);
+      bar.oncontextmenu=ev=>visMenu(ev,rw.o);
+      [["in",an.in],["out",tout]].forEach(([w,tv])=>{const ed=document.createElement("div");ed.className="tl-edge";ed.style.left=pct(tv);ed.title=w==="in"?"Trascina: quando compare":"Trascina: quando scompare";tr.appendChild(ed);
+        ed.oncontextmenu=ev=>visMenu(ev,rw.o);
         dragOn(ed,ev=>{const t=r2(tFromX(tr,ev.clientX));if(w==="in")an.in=Math.min(t,tout);else an.out=t>=dur-.01?null:Math.max(t,an.in);
-          const tt=w==="in"?an.in:(an.out==null?dur:an.out);ed.style.left=(tt/dur*100)+"%";const o2=an.out==null?dur:an.out;bar.style.left=(an.in/dur*100)+"%";bar.style.width=(Math.max(0,o2-an.in)/dur*100)+"%"},
+          const tt=w==="in"?an.in:(an.out==null?dur:an.out);ed.style.left=pct(tt);const o2=an.out==null?dur:an.out;bar.style.left=pct(an.in);bar.style.width=(Math.max(0,o2-an.in)/dur*100)+"%"},
           ()=>{applyTime(ANIM.t);save();renderTimeline()})});
     }
-    tr.addEventListener("pointerdown",e=>{if(e.button||e.target!==tr&&!e.target.classList.contains("tl-barx"))return;stopPlay();applyTime(tFromX(tr,e.clientX),{cam:true});if(rw.o){setTool("select");select(rw.o);drawAnn();renderTimeline()}});
-    rw.keys.forEach(k=>{
-      const d=document.createElement("div");d.className="tl-key "+rw.cls;d.style.left=(k.t/dur*100)+"%";d.title=fmtT(k.t)+" · trascina per spostare, Alt+clic per eliminare";tr.appendChild(d);
-      d._alt=()=>{pushH();rw.del(k);applyTime(ANIM.t,{cam:true});save();renderTimeline()};
-      let pushed=false;
-      dragOn(d,ev=>{if(!pushed){pushH();pushed=true}const t=r2(tFromX(tr,ev.clientX));rw.move(k,t);k.t=t;d.style.left=(t/dur*100)+"%"},
-        (ev,moved)=>{if(ev.altKey)return;if(moved){applyTime(ANIM.t,{cam:true});save();renderTimeline()}else{stopPlay();applyTime(k.t,{cam:true})}});
+    const ks=rw.keys;
+    ks.forEach((k,i)=>{
+      if(i===0){ /* stato di partenza: piccolo rombo */
+        const d=document.createElement("div");d.className="tl-key start "+rw.cls;d.style.left=pct(k.t);d.title="Stato di partenza a "+fmtT(k.t)+" · clic destro per modificare";tr.appendChild(d);
+        let pushed=false;
+        dragOn(d,ev=>{if(!pushed){pushH();pushed=true}const lim=ks[1]?segStart(k,ks[1])-.05:dur;k.t=Math.max(0,Math.min(lim,r2(tFromX(tr,ev.clientX))));d.style.left=pct(k.t)},(ev,moved)=>{if(moved)done();else{stopPlay();applyTime(k.t,{cam:true})}});
+        d.oncontextmenu=ev=>keyMenu(ev,rw,k,i,true);
+        return;
+      }
+      const a=ks[i-1],nx=ks[i+1],s0=segStart(a,k);
+      const b=document.createElement("div");b.className="tl-blk "+rw.cls;b.style.left=pct(s0);b.style.width=(Math.max(0,k.t-s0)/dur*100)+"%";
+      b.innerHTML=blkIcons(rw,a,k)+'<span class="eg l"></span><span class="eg r"></span>';
+      b.title=(rw.isCam?"Visuale":"Animazione")+" da "+fmtT(s0)+" a "+fmtT(k.t)+" · trascina per spostare, i bordi per allungare · clic destro per i parametri";
+      tr.appendChild(b);
+      const maxT=()=>nx?(nx.s!=null?Math.min(+nx.s,nx.t-.05):nx.t-.05):dur;
+      let pushed=false,base=null;const P=()=>{if(!pushed){pushH();pushed=true}};
+      const redraw=()=>{const ss=segStart(a,k);b.style.left=pct(ss);b.style.width=(Math.max(0,k.t-ss)/dur*100)+"%"};
+      dragOn(b.querySelector(".eg.l"),ev=>{P();k.s=Math.max(a.t,Math.min(k.t-.05,r2(tFromX(tr,ev.clientX))));redraw()},(ev,m)=>{if(m)done()});
+      dragOn(b.querySelector(".eg.r"),ev=>{P();k.t=Math.max(segStart(a,k)+.05,Math.min(maxT(),r2(tFromX(tr,ev.clientX))));redraw()},(ev,m)=>{if(m)done()});
+      dragOn(b,ev=>{P();if(!base){base={x:tFromX(tr,ev.clientX),s:segStart(a,k),t:k.t}}
+        let dt=r2(tFromX(tr,ev.clientX)-base.x);dt=Math.max(a.t-base.s,Math.min(maxT()-base.t,dt));k.s=r2(base.s+dt);k.t=r2(base.t+dt);redraw()},
+        (ev,moved)=>{if(moved)done();else{stopPlay();applyTime(k.t,{cam:true});if(rw.o){setTool("select");select(rw.o);drawAnn()}}});
+      b.oncontextmenu=ev=>keyMenu(ev,rw,k,i,false);
     });
   });
-  if(rows.length<=1){const em=document.createElement("div");em.className="tl-empty";em.textContent="Sposta l’indicatore e poi muovi o crea un oggetto: comparirà qui con i suoi fotogrammi chiave.";trks.appendChild(em);labs.appendChild(document.createElement("div"))}
+  if(rows.length<=1){const em=document.createElement("div");em.className="tl-empty";em.textContent="Porta l’indicatore rosso su un istante e sposta un oggetto o la carta: comparirà qui un blocco di animazione. Clic destro su un blocco per i parametri.";trks.appendChild(em);labs.appendChild(document.createElement("div"))}
   const h=document.createElement("div");h.className="tl-head";trks.appendChild(h);
   renderPlayhead();
 }
@@ -2835,7 +2881,9 @@ $("#animToggle").onclick=()=>setTimeline(!ANIM.open);
 $("#tlPlay").onclick=togglePlay;
 $("#tlStart").onclick=()=>{stopPlay();applyTime(0,{cam:true})};
 $("#tlDur").onchange=function(){const v=Math.round(+this.value);if(!(v>=1&&v<=300)){this.value=S.anim.dur;return}S.anim.dur=v;applyTime(Math.min(ANIM.t,v));renderTimeline();save()};
-$("#tlCam").onclick=()=>{pushH();const t=r2(ANIM.t),c=S.anim.cam.find(x=>Math.abs(x.t-t)<.03),T={k:S.T.k,x:S.T.x,y:S.T.y};if(c)c.T=T;else S.anim.cam.push({t,T});renderTimeline();save();
+$("#tlCam").onclick=()=>{ANIM.camRec=!ANIM.camRec;$("#tlCam").classList.toggle("on",ANIM.camRec);$("#tlCam").setAttribute("aria-pressed",String(ANIM.camRec));
+  toast(ANIM.camRec?"Registrazione della visuale attiva: sposta la carta e si crea un blocco Visuale":"Registrazione della visuale spenta: puoi guardarti intorno senza creare blocchi")};
+function _oldCamKey(){pushH();const t=r2(ANIM.t),c=S.anim.cam.find(x=>Math.abs(x.t-t)<.03),T={k:S.T.k,x:S.T.x,y:S.T.y};if(c)c.T=T;else S.anim.cam.push({t,T});renderTimeline();save();
   toast(S.anim.cam.length>1?"Inquadratura salvata: tra due inquadrature la carta si sposta da sola":"Inquadratura salvata. Ora vai più avanti, sposta o ingrandisci la carta e salvane un’altra")};
 $("#tlCamDel").onclick=()=>{pushH();S.anim.cam=S.anim.cam.filter(c=>Math.abs(c.t-ANIM.t)>=.03);renderTimeline();save()};
 function viewCenterLL(){const k=S.T.k;return proj.invert([(W/2-S.T.x)/k,(H/2-S.T.y)/k])}
@@ -2846,6 +2894,114 @@ $("#animIcon").onclick=()=>{const ll=viewCenterLL();if(!ll){toast("Sposta la vis
   toast("Icona aggiunta: scegli il simbolo o carica la tua icona (anche SVG) in “Oggetti e disegno”")};
 $("#animArrow").onclick=()=>{S.opt.arrow="end";setTool("line");syncOpt();toast("Disegna la freccia: comparirà disegnandosi nell’istante scelto sulla timeline")};
 $("#animBorder").onclick=()=>{setTool("area");toast("Disegna il territorio; poi vai più avanti nella timeline e sposta i suoi punti: il confine si muoverà. Puoi anche trasformare uno Stato in area modificabile")};
+
+/* --- blocchi della timeline: icone e parametri (clic destro) --- */
+function blkIcons(rw,a,b){
+  const I={move:'<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',
+    cam:'<rect x="2.5" y="7" width="13" height="10" rx="1.5"/><path d="M15.5 10.5l6-3v9l-6-3z"/>',
+    scale:'<path d="M4 20l6-6M4 20v-5M4 20h5M20 4l-6 6M20 4v5M20 4h-5"/>',
+    color:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+    shape:'<path d="M4 8l7-4 9 5-2 10-10 1z"/>',fade:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'};
+  const out=[];
+  if(rw.isCam)out.push("cam");
+  else{const A=a.v||{},B=b.v||{},ch=k=>JSON.stringify(A[k])!==JSON.stringify(B[k]);
+    if(ch("p")||ch("a")||ch("b"))out.push("move");if(ch("pts"))out.push("shape");if(ch("s")||ch("w"))out.push("scale");if(ch("c")||ch("fc")||ch("fo"))out.push("color");if(ch("op"))out.push("fade");
+    if(!out.length)out.push("move");}
+  return out.slice(0,3).map(k=>'<svg viewBox="0 0 24 24">'+I[k]+"</svg>").join("");
+}
+function closeTlMenu(){const m=document.querySelector(".tlmenu");if(m){m.remove();document.removeEventListener("pointerdown",tlMenuOut,true);document.removeEventListener("keydown",tlMenuKey,true)}}
+function tlMenuOut(e){if(!e.target.closest(".tlmenu"))closeTlMenu()}
+function tlMenuKey(e){if(e.key==="Escape"){e.stopPropagation();closeTlMenu()}}
+function tlMenu(ev,title,fields,onDel,delLabel){
+  ev.preventDefault();ev.stopPropagation();closeTlMenu();stopPlay();
+  const m=document.createElement("div");m.className="tlmenu";m.setAttribute("role","dialog");m.setAttribute("aria-label",title);
+  const h=document.createElement("b");h.textContent=title;m.appendChild(h);
+  let pushed=false;const touch=()=>{if(!pushed){pushH();pushed=true}};
+  const ctls=[];
+  const refresh=()=>ctls.forEach(([f,inp])=>{if(document.activeElement!==inp){const v=f.get();inp.value=v==null?"":(f.type==="num"&&typeof v==="number"?String(Math.round(v*1000)/1000):v)}});
+  let row=null;
+  fields.forEach(f=>{
+    if(f.note){const n=document.createElement("div");n.className="note";n.textContent=f.note;m.appendChild(n);return}
+    const lab=document.createElement("label");lab.className="f";lab.append(document.createTextNode(f.label));
+    let inp;
+    if(f.type==="select"){inp=document.createElement("select");f.options.forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;inp.appendChild(o)})}
+    else{inp=document.createElement("input");inp.type=f.type==="color"?"color":f.type==="num"?"number":"text";if(f.step)inp.step=f.step;if(f.placeholder)inp.placeholder=f.placeholder}
+    lab.appendChild(inp);ctls.push([f,inp]);
+    inp.addEventListener("change",()=>{const raw=inp.value;if(f.type==="num"&&raw!==""&&!isFinite(+raw))return;touch();f.set(f.type==="num"?(raw===""?null:+raw):raw);applyTime(ANIM.t,{cam:true});save();renderTimeline();refresh()});
+    if(f.half){if(!row){row=document.createElement("div");row.className="two";m.appendChild(row);row.appendChild(lab)}else{row.appendChild(lab);row=null}}
+    else{row=null;m.appendChild(lab)}
+  });
+  refresh();
+  const bt=document.createElement("div");bt.className="btns";
+  if(onDel){const d=document.createElement("button");d.type="button";d.className="pbtn";d.textContent=delLabel||"Elimina";d.onclick=()=>{pushH();onDel();closeTlMenu();applyTime(ANIM.t,{cam:true});save();renderTimeline();renderObjList()};bt.appendChild(d)}
+  const c=document.createElement("button");c.type="button";c.className="primary pbtn";c.textContent="Fatto";c.onclick=closeTlMenu;bt.appendChild(c);m.appendChild(bt);
+  document.body.appendChild(m);
+  const r=m.getBoundingClientRect();m.style.left=Math.max(8,Math.min(ev.clientX,innerWidth-r.width-8))+"px";m.style.top=Math.max(8,Math.min(ev.clientY,innerHeight-r.height-8))+"px";
+  setTimeout(()=>{document.addEventListener("pointerdown",tlMenuOut,true);document.addEventListener("keydown",tlMenuKey,true)},0);
+  const first=m.querySelector("input,select");if(first)first.focus();
+}
+const EASE_OPTS=[["smooth","Morbido (accelera e rallenta)"],["linear","Lineare (velocità costante)"],["in","Accelera"],["out","Rallenta"]];
+function valueFields(o,v){
+  const f=[];if(!v)return f;
+  const num=(lab,key,idx,step,half,mul)=>f.push({label:lab,type:"num",step,half,get:()=>{const x=idx==null?v[key]:v[key][idx];return mul?x*mul:x},set:x=>{if(x==null)return;x=mul?x/mul:x;if(idx==null)v[key]=x;else{v[key]=v[key].slice();v[key][idx]=x}}});
+  if(v.p){num("Longitudine","p",0,.01,true);num("Latitudine","p",1,.01,true)}
+  if(v.s!=null)num(o.t==="text"?"Grandezza del testo":"Grandezza","s",null,1);
+  if(v.w!=null)num("Spessore","w",null,.5);
+  if(v.c)f.push({label:o.t==="area"?"Colore del contorno":"Colore",type:"color",get:()=>v.c,set:x=>{v.c=x}});
+  if(v.fc!==undefined)f.push({label:"Colore del riempimento",type:"color",get:()=>v.fc||v.c,set:x=>{v.fc=x}});
+  if(v.fo!=null)num("Opacità del riempimento (%)","fo",null,1);
+  if(v.op!=null)num("Opacità (%)","op",null,1);
+  if(v.pts)f.push({note:"La forma si cambia trascinando i punti sulla carta in questo istante."});
+  return f;
+}
+function camFields(T){
+  const ctr=()=>proj.invert([(W/2-T.x)/T.k,(H/2-T.y)/T.k])||[0,0];
+  const setCtr=(lon,lat)=>{const p=proj([lon,lat]);if(!p)return;T.x=W/2-p[0]*T.k;T.y=H/2-p[1]*T.k};
+  return [{label:"Ingrandimento (×)",type:"num",step:.1,get:()=>T.k,set:k=>{if(!(k>0))return;const c=[(W/2-T.x)/T.k,(H/2-T.y)/T.k];T.k=Math.max(.05,Math.min(400,k));T.x=W/2-c[0]*T.k;T.y=H/2-c[1]*T.k}},
+    {label:"Centro: longitudine",type:"num",step:.1,half:true,get:()=>ctr()[0],set:x=>{if(x!=null)setCtr(x,ctr()[1])}},
+    {label:"Centro: latitudine",type:"num",step:.1,half:true,get:()=>ctr()[1],set:x=>{if(x!=null)setCtr(ctr()[0],x)}}];
+}
+function keyMenu(ev,rw,k,i,isStart){
+  const ks=rw.keys,a=ks[i-1],nx=ks[i+1],dur=S.anim.dur;
+  const maxT=()=>nx?(nx.s!=null?Math.min(+nx.s,nx.t-.05):nx.t-.05):dur;
+  const vals=rw.isCam?camFields(k.T):valueFields(rw.o,k.v);
+  let fields;
+  if(isStart){
+    fields=[{label:"Istante (s)",type:"num",step:.1,get:()=>k.t,set:v=>{if(v==null)return;k.t=Math.max(0,Math.min(nx?segStart(k,nx)-.05:dur,r2(v)))}},
+      {note:rw.isCam?"Visuale di partenza:":"Stato di partenza:"}].concat(vals);
+  }else{
+    fields=[{label:"Inizio (s)",type:"num",step:.1,half:true,get:()=>segStart(a,k),set:v=>{if(v==null){delete k.s;return}k.s=Math.max(a.t,Math.min(k.t-.05,r2(v)))}},
+      {label:"Fine (s)",type:"num",step:.1,half:true,get:()=>k.t,set:v=>{if(v==null)return;k.t=Math.max(segStart(a,k)+.05,Math.min(maxT(),r2(v)))}},
+      {label:"Durata (s)",type:"num",step:.1,half:true,get:()=>k.t-segStart(a,k),set:v=>{if(!(v>0))return;k.t=Math.max(segStart(a,k)+.05,Math.min(maxT(),r2(segStart(a,k)+v)))}},
+      {label:"Andamento",type:"select",half:true,options:EASE_OPTS,get:()=>k.e||"smooth",set:v=>{if(v==="smooth")delete k.e;else k.e=v}},
+      {note:rw.isCam?"Visuale alla fine del blocco:":"Valori alla fine del blocco:"}].concat(vals);
+  }
+  const title=rw.isCam?(isStart?"Visuale di partenza":"Blocco Visuale"):(isStart?"Partenza: ":"Animazione: ")+rw.label;
+  tlMenu(ev,title,fields,()=>{rw.setList(rw.list().filter(x=>x!==k));if(!rw.isCam&&rw.o.an.keys.length===0&&false)delete rw.o.an},isStart?"Elimina la partenza":"Elimina il blocco");
+}
+function visMenu(ev,o){
+  const an=o.an;
+  tlMenu(ev,"Visibilità: "+objName(o),[
+    {label:"Compare a (s)",type:"num",step:.1,half:true,get:()=>an.in||0,set:v=>{an.in=Math.max(0,Math.min(S.anim.dur,r2(v||0)))}},
+    {label:"Scompare a (s)",type:"num",step:.1,half:true,placeholder:"Alla fine",get:()=>an.out==null?"":an.out,set:v=>{an.out=v==null?null:Math.max(an.in||0,r2(v))}},
+    {label:"Effetto di comparsa e scomparsa",type:"select",options:[["fade","Dissolvenza"],["pop","Comparsa con rimbalzo"],["draw","Disegno progressivo (linee e frecce)"],["none","Nessuno"]],get:()=>an.fx||"fade",set:v=>{an.fx=v}},
+    {label:"Durata del disegno progressivo (s)",type:"num",step:.1,get:()=>an.dd||1.2,set:v=>{if(v>0)an.dd=v}}
+  ],()=>{delete o.an},"Togli dalla timeline");
+}
+function recordCam(startT){
+  const T={k:S.T.k,x:S.T.x,y:S.T.y};
+  if(Math.abs(T.k-startT.k)<1e-6&&Math.abs(T.x-startT.x)<.5&&Math.abs(T.y-startT.y)<.5)return;
+  pushH();const t=r2(ANIM.t),cam=S.anim.cam;
+  if(!cam.length&&t>.001)cam.push({t:0,T:startT});
+  const c=cam.find(x=>Math.abs(x.t-t)<.03);if(c)c.T=T;else cam.push({t,T});
+  cam.sort((a,b)=>a.t-b.t);renderTimeline();save();
+}
+function addToTimeline(objs){
+  const add=objs.filter(o=>!o.an);if(!add.length)return;pushH();
+  add.forEach(o=>{o.an={in:0,out:null,fx:defFx(o),keys:[{t:r2(ANIM.t),v:animGetV(o)}]};ANIM.snaps.set(o.id,JSON.stringify(animGetV(o)))});
+  applyTime(ANIM.t);renderTimeline();renderObjList();save();
+  toast(add.length===1?"Aggiunto alla timeline: sposta l’indicatore e muovilo per creare un blocco":"Aggiunti "+add.length+" oggetti alla timeline");
+}
 /* --- esportazione video --- */
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("script"));document.head.appendChild(s)})}
 $("#anExport").onclick=async()=>{
@@ -2882,7 +3038,7 @@ $("#anExport").onclick=async()=>{
     await enc.flush();
     if(!cancel){muxer.finalize();await saveFile(slug()+".mp4",new Blob([muxer.target.buffer],{type:"video/mp4"}))}
   }catch(e){toast("Non sono riuscito a creare il video: prova una risoluzione più bassa")}
-  finally{try{enc.close()}catch(e){}ANIM.exporting=false;selId=keepSel;ov.remove();setTransform(keepTr);applyTime(keepT);settle()}
+  finally{try{enc.close()}catch(e){}ANIM.exporting=false;selId=keepSel;ov.remove();camApplying=true;try{setTransform(keepTr)}finally{camApplying=false}applyTime(keepT);settle()}
 };
 setIc($("#tlPlay"),PLAY_IC);setIc($("#tlStart"),'<path d="M6 5v14M18 5l-9 7 9 7z"/>');setIc($("#tlClose"),'<path d="M6 6l12 12M18 6L6 18"/>');
 
@@ -2894,7 +3050,7 @@ function setMode(m){
   document.querySelectorAll("#modeMenu button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
   if(m==="anim"){if(!ANIM.open)setTimeline(true);renderAnimGrid()}
   else if(ANIM.open)setTimeline(false);
-  renderProps();
+  renderProps();renderObjList();
 }
 function modeMenu(open){$("#modeMenu").hidden=!open;$("#modeBtn").setAttribute("aria-expanded",String(open));if(open){const b=$("#modeMenu button.on")||$("#modeMenu button");b.focus()}}
 $("#modeBtn").onclick=e=>{e.stopPropagation();modeMenu($("#modeMenu").hidden)};
@@ -2944,6 +3100,8 @@ function LI(n){switch(n){ /* icone dei livelli (funzione: disponibile anche prim
   case "eyeoff":return '<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.5 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';
   case "lock":return '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
   case "unlock":return '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>';
+  case "key":return '<path d="M12 3l8 9-8 9-8-9z" fill="currentColor"/>';
+  case "plus":return '<path d="M12 5v14M5 12h14"/>';
   case "folder":return '<path d="M3 6.5h6l2 2h10v10.5H3z"/>';
   case "folderplus":return '<path d="M3 6.5h6l2 2h10v10.5H3z"/><path d="M12 11.5v5M9.5 14h5"/>';
   case "caret":return '<path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
@@ -2999,7 +3157,12 @@ function renderObjList(){
     else car.style.visibility="hidden";
     const ic=document.createElement("span");ic.innerHTML=svgI(isG?"folder":(o.t==="sym"?"sym":o.t==="img"?"img":o.t),"lic");
     const nm=document.createElement("span");nm.className="lnm";nm.textContent=isG?g.name:objName(o);
-    r.append(car,ic.firstChild,nm,
+    r.append(car,ic.firstChild,nm);
+    if(mode==="anim"){
+      const inTl=isG?grpObjs(g.id).length>0&&grpObjs(g.id).every(x=>x.an):!!o.an;
+      r.append(lrButton(inTl?"key":"plus",inTl,inTl?"È nella timeline":"Aggiungi alla timeline",()=>{if(!inTl)addToTimeline(isG?grpObjs(g.id):[o])}));
+    }
+    r.append(
       lrButton((isG?g.lock:o.lock)?"lock":"unlock",isG?g.lock:o.lock,(isG?g.lock:o.lock)?"Sblocca":"Blocca (non si può più selezionare o spostare sulla carta)",()=>{pushH();if(isG)g.lock=!g.lock;else o.lock=!o.lock;drawAnn();drawHandles();renderObjList();syncOpt();save()}),
       lrButton((isG?g.hide:o.hide)?"eyeoff":"eye",isG?g.hide:o.hide,(isG?g.hide:o.hide)?"Mostra":"Nascondi",()=>{pushH();if(isG)g.hide=!g.hide;else o.hide=!o.hide;drawAnn();drawHandles();afterChange()}));
     const pick=()=>{if(isG){setPanel("group:"+g.id)}else{if(tool!=="select")setTool("select");select(o)}};
