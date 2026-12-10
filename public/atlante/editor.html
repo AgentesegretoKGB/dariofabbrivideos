@@ -94,6 +94,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 #txAnn,#txMap{display:grid;gap:8px}
 .georow{display:flex;align-items:center;justify-content:space-between}
 .note{font-size:12px;color:var(--mute);line-height:1.45}
+/* niente testi descrittivi grigi nell'editor */
+#app .note,#app .empty,#tl .tl-empty,#hint{display:none!important}
 .grp{display:grid;gap:10px;padding:10px;border:1px solid var(--line);border-radius:8px;background:color-mix(in srgb,var(--panel2) 55%,transparent)}
 .grp h4{margin:0;font:600 12.5px sans-serif;color:var(--mute)}
 .modesw{position:relative}
@@ -221,6 +223,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .tlmenu .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tlmenu input,.tlmenu select{height:30px;width:100%}
 .tlmenu .btns{display:flex;gap:6px;justify-content:space-between}
+.kbov{position:fixed;inset:0;z-index:90;background:var(--scrim,rgba(20,18,18,.45));display:grid;place-items:center;padding:16px}
+.kbbox{position:relative;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.25);width:min(860px,100%);max-height:88vh;overflow:auto;padding:20px 24px}
+.kbbox h3{margin:0 0 14px;font:700 22px var(--font-head)}
+.kbbox .kbx{position:absolute;top:14px;right:14px}
+.kbcols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media (max-width:700px){.kbcols{grid-template-columns:1fr}}
+.kbcols h4{margin:0 0 8px;font:600 12px var(--font-ui);text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.kbcols section.on h4{color:var(--accent)}
+.kbcols dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:13px;align-items:center}
+.kbcols dt{white-space:nowrap}.kbcols dd{margin:0}
+kbd{display:inline-block;min-width:20px;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--panel);font:600 11.5px var(--font-ui);text-align:center}
 #tlCam{display:inline-flex;align-items:center;gap:8px}
 #tlCam .rec-ic{width:10px;height:10px;flex:none;background:currentColor;border-radius:1px}
 #tlCam.on{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:600}
@@ -327,7 +340,8 @@ body.cam-rec #props{display:none}
     <div class="g">
       <button class="ib" id="zin" data-ic="plus" data-tip="Ingrandisci"></button>
       <button class="ib" id="zout" data-ic="minus" data-tip="Riduci"></button>
-      <button class="ib" id="zreset" data-ic="reset" data-tip="Torna alla vista iniziale"></button>
+      <button class="ib" id="zreset" data-ic="reset" data-tip="Torna alla vista iniziale (0)"></button>
+      <button class="ib" id="kbBtn" data-tip="Scorciatoie da tastiera (?)" aria-label="Scorciatoie da tastiera"><svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
       <button class="primary pbtn" id="finish" style="display:none">Fine</button>
     </div>
   </div>
@@ -376,13 +390,6 @@ body.cam-rec #props{display:none}
         <button class="pbtn" id="animBorder">+ Confine mobile</button>
       </div>
       <div class="note">Come in Fusion 360: porta l’indicatore rosso della timeline sull’istante che vuoi, poi sposta, ridimensiona o colora un oggetto, oppure sposta e ingrandisci la carta: si crea un blocco che finisce in quell’istante. Trascina i blocchi o i loro bordi per cambiare tempi e durata; clic destro su un blocco per i valori numerici. Con <b>+</b> nei livelli metti un oggetto nella timeline.</div>
-      <div class="row2">
-        <label class="f">Risoluzione del video
-          <select id="anRes"><option value="1920">Full HD (1920 px)</option><option value="1280">HD (1280 px)</option><option value="3840">4K (3840 px)</option></select></label>
-        <label class="f">Fotogrammi al secondo
-          <select id="anFps"><option value="30">30</option><option value="25">25</option><option value="60">60</option></select></label>
-      </div>
-      <button class="primary pbtn" id="anExport" style="width:100%"><svg viewBox="0 0 24 24" id="anExportIc"></svg>Esporta video (MP4)</button>
     </div>
   </div></section>
 
@@ -683,6 +690,15 @@ body.cam-rec #props{display:none}
       <button class="ib" id="newMap" data-ic="newf" data-tip="Nuova carta"></button>
     </div>
     <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
+    <div id="vidExp" style="display:none;gap:10px;margin-top:12px">
+      <div class="row2">
+        <label class="f">Risoluzione del video
+          <select id="anRes"><option value="1920">Full HD (1920 px)</option><option value="1280">HD (1280 px)</option><option value="3840">4K (3840 px)</option></select></label>
+        <label class="f">Fotogrammi al secondo
+          <select id="anFps"><option value="30">30</option><option value="25">25</option><option value="60">60</option></select></label>
+      </div>
+      <button class="primary pbtn" id="anExport" style="width:100%"><svg viewBox="0 0 24 24" id="anExportIc"></svg>Esporta video (MP4)</button>
+    </div>
     <button class="primary pbtn" id="publishMap" style="width:100%;margin-top:10px" data-tip="Pubblica la mappa nella sezione Mappe del sito: la vedranno tutti">Pubblica sul sito</button>
     <div class="note">Il lavoro si salva da solo in questo browser. Dati geografici: Natural Earth (pubblico dominio). Confini e territori contesi seguono la loro rappresentazione: controlla che corrispondano a ciò che vuoi mostrare.</div>
   </div></section>
@@ -2237,6 +2253,11 @@ function selectDown(e){
   }
   select(null);
 }
+svgNode.addEventListener("click",e=>{
+  if(tool!=="select"||e.button)return;
+  if(e.target.closest&&(e.target.closest("g[data-id]")||e.target.closest("[data-h]")))return;
+  setTimeout(()=>{if(tool==="select"&&!sel()&&!selFeat&&!selPanel){selPanel="map";renderProps()}},0);
+});
 svg.on("pointerdown",e=>{
   if(e.button||spaceDown)return;
   if(tool==="select"){selectDown(e);return}
@@ -2425,22 +2446,78 @@ $("#txtin").addEventListener("keydown",e=>{
 
 /* tastiera */
 const typing=e=>{const t=e.target&&e.target.tagName;return t==="INPUT"||t==="SELECT"||t==="TEXTAREA"};
+/* ================= scorciatoie da tastiera ================= */
+const KEYS_MAP=[
+  ["V","Seleziona"],["C","Colora i paesi"],["F","Mano libera"],["L","Linea o freccia"],["A","Area"],["T","Testo"],["S","Simbolo"],["I","Immagine"],["E","Gomma"],
+  ["Spazio (tenuto) + trascina","Sposta la carta"],["+ / −","Ingrandisci / riduci"],["0","Torna alla vista iniziale"],
+  ["Ctrl+Z","Annulla"],["Ctrl+Maiusc+Z / Ctrl+Y","Ripeti"],["Ctrl+D","Duplica l’oggetto"],["Canc","Elimina l’oggetto"],
+  ["Frecce","Sposta l’oggetto di 1 px (con Maiusc 10 px)"],["H","Nascondi / mostra l’oggetto"],["Maiusc+L","Blocca / sblocca l’oggetto"],["F2","Rinomina l’oggetto"],
+  ["Ctrl+G","Nuovo gruppo"],["Invio","Chiudi linea o area"],["Esc","Deseleziona"],["Ctrl+S","Salva il progetto"],["Ctrl+E","Esporta PNG"],["?","Mostra le scorciatoie"]];
+const KEYS_ANIM=[
+  ["Spazio","Riproduci / pausa"],["Spazio (tenuto) + trascina","Sposta la carta"],["Home / Fine","Vai all’inizio / alla fine"],
+  ["← / →","Indietro / avanti di 0,1 s (con Maiusc 1 s), se nessun oggetto è selezionato"],[", / .","Indietro / avanti di un fotogramma"],
+  ["R","Registra la visuale (on/off)"],["K","Metti l’oggetto selezionato nella timeline"],["Ctrl+E","Esporta il video"],
+  ["Gli altri tasti","Come nel Creatore mappe"]];
+function showKeys(){
+  let ov=document.getElementById("kbov");if(ov){ov.remove();return}
+  ov=document.createElement("div");ov.id="kbov";ov.className="kbov";ov.setAttribute("role","dialog");ov.setAttribute("aria-label","Scorciatoie da tastiera");
+  const sec=(t,l,on)=>'<section'+(on?' class="on"':'')+'><h4>'+t+'</h4><dl>'+l.map(k=>'<dt>'+k[0].split(" / ").map(x=>"<kbd>"+x+"</kbd>").join(" / ")+'</dt><dd>'+k[1]+'</dd>').join("")+'</dl></section>';
+  ov.innerHTML='<div class="kbbox"><button class="ib kbx" aria-label="Chiudi">'+svgI("x")+'</button><h3>Scorciatoie da tastiera</h3><div class="kbcols">'+sec("Animazioni",KEYS_ANIM,mode==="anim")+sec("Creatore mappe",KEYS_MAP,mode!=="anim")+'</div></div>';
+  if(mode!=="anim"){const c=ov.querySelector(".kbcols");c.appendChild(c.firstChild)}
+  document.body.appendChild(ov);
+  ov.onclick=e=>{if(e.target===ov||e.target.closest(".kbx"))ov.remove()};
+  ov.querySelector(".kbx").focus();
+}
+function nudgeSel(dx,dy){const o=sel();if(!o||isLocked(o))return false;editBegin();
+  const g=cloneGeo(o);if(g.pts)o.pts=g.pts.map(q=>shiftGeo(q,dx,dy));if(g.p)o.p=shiftGeo(g.p,dx,dy);if(g.a)o.a=shiftGeo(g.a,dx,dy);if(g.b)o.b=shiftGeo(g.b,dx,dy);
+  drawAnn();drawHandles();afterChange();return true}
+function dupSel(){const o=sel();if(!o)return;pushH();const c=JSON.parse(JSON.stringify(o));c.id=S.nid++;delete c.an;if(c.nm)c.nm+=" (copia)";
+  S.ann.splice(S.ann.indexOf(o)+1,0,c);select(c);nudgeSel(14,14);toast("Oggetto duplicato")}
+let spaceView=null;
 window.addEventListener("keydown",e=>{
   if(typing(e))return;
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?doRedo():doUndo();return}
-  if(e.key===" "){spaceDown=true;svgNode.style.cursor="grab";e.preventDefault()}
-  else if(e.key==="Enter"&&draft)finishDraft();
-  else if(e.key==="Escape"){cancelDraft();closeText();select(null);drawAnn()}
-  else if((e.key==="Delete"||e.key==="Backspace")&&sel()&&!draft){
+  if(document.getElementById("kbov")){if(e.key==="Escape"||e.key==="?"){e.preventDefault();showKeys()}return}
+  const mod=e.ctrlKey||e.metaKey,k=e.key,kl=k.length===1?k.toLowerCase():k,anim=mode==="anim"&&ANIM.open;
+  if(mod&&kl==="z"){e.preventDefault();e.shiftKey?doRedo():doUndo();return}
+  if(mod&&kl==="y"){e.preventDefault();doRedo();return}
+  if(mod&&kl==="d"){e.preventDefault();dupSel();return}
+  if(mod&&kl==="s"){e.preventDefault();$("#saveProj").click();return}
+  if(mod&&kl==="e"){e.preventDefault();(anim?$("#anExport"):$("#expPng")).click();return}
+  if(mod||e.altKey)return;
+  if(k===" "){e.preventDefault();if(!e.repeat){spaceDown=true;svgNode.style.cursor="grab";spaceView={k:S.T.k,x:S.T.x,y:S.T.y}}return}
+  if(k==="Enter"&&draft){finishDraft();return}
+  if(k==="Escape"){cancelDraft();closeText();select(null);drawAnn();return}
+  if((k==="Delete"||k==="Backspace")&&sel()&&!draft){
     e.preventDefault();const i=S.ann.findIndex(a=>a.id===selId);
-    if(i>=0){pushH();S.ann.splice(i,1);selId=null;drawAnn();drawHandles();syncOpt();afterChange()}
+    if(i>=0){pushH();S.ann.splice(i,1);selId=null;drawAnn();drawHandles();syncOpt();afterChange()}return}
+  if(k==="?"){e.preventDefault();showKeys();return}
+  if(k.indexOf("Arrow")===0){
+    const st=e.shiftKey?10:1,d={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[k];
+    if(sel()){e.preventDefault();nudgeSel(d[0],d[1]);return}
+    if(anim&&d[1]===0){e.preventDefault();stopPlay();applyTime(Math.max(0,Math.min(S.anim.dur,r2(ANIM.t+(d[0]>0?1:-1)*(e.shiftKey?1:.1)))),{cam:true});return}
+    return}
+  if(anim){
+    if(k==="Home"){e.preventDefault();stopPlay();applyTime(0,{cam:true});return}
+    if(k==="End"){e.preventDefault();stopPlay();applyTime(S.anim.dur,{cam:true});return}
+    if(k===","||k==="."){const f=1/(+$("#anFps").value||30);stopPlay();applyTime(Math.max(0,Math.min(S.anim.dur,ANIM.t+(k==="."?f:-f))),{cam:true});return}
+    if(kl==="r"&&!e.shiftKey){$("#tlCam").click();return}
+    if(kl==="k"){const o=sel();if(o&&!o.an)addToTimeline([o]);return}
   }
-  else if(!e.ctrlKey&&!e.metaKey&&!e.altKey){
-    if(e.key==="v")setTool("select");else if(e.key==="c")setTool("paint");
-  }
+  if(e.shiftKey&&kl==="l"){const o=sel();if(o)$("#oLock").click();return}
+  if(e.shiftKey)return;
+  if(kl==="h"){const o=sel();if(o)$("#oEye").click();return}
+  if(k==="F2"){const o=sel();if(o){e.preventDefault();$("#oName").focus();$("#oName").select()}return}
+  if(k==="+"||k==="="){$("#zin").click();return}
+  if(k==="-"||k==="_"){$("#zout").click();return}
+  if(k==="0"){$("#zreset").click();return}
+  const T={v:"select",c:"paint",f:"free",l:"line",a:"area",t:"text",s:"sym",e:"erase"}[kl];
+  if(T){setTool(T);return}
+  if(kl==="i"){$("#imgBtn").click();return}
 });
 window.addEventListener("keyup",e=>{
-  if(e.key===" "&&spaceDown){spaceDown=false;svgNode.style.cursor=toolCursor()}
+  if(e.key===" "&&spaceDown){spaceDown=false;svgNode.style.cursor=toolCursor();
+    const v=spaceView;spaceView=null;
+    if(mode==="anim"&&ANIM.open&&v&&v.k===S.T.k&&v.x===S.T.x&&v.y===S.T.y&&!typing(e))togglePlay();}
 });
 
 /* ================= pannello: mappa e stile ================= */
@@ -2821,7 +2898,7 @@ function renderTimeline(){
   if(!ANIM.open)return;
   const labs=$("#tlLabs"),trks=$("#tlTrks"),dur=S.anim.dur;labs.innerHTML="";trks.innerHTML="";
   $("#tlDur").value=dur;
-  const hd=document.createElement("div");hd.className="tl-lab hd";hd.textContent="Clic sul righello: vai all’istante";labs.appendChild(hd);
+  const hd=document.createElement("div");hd.className="tl-lab hd";hd.textContent="";labs.appendChild(hd);
   const ru=document.createElement("div");ru.className="tl-ruler";trks.appendChild(ru);
   const step=dur<=15?1:dur<=40?2:dur<=90?5:10;
   for(let s=0;s<=dur+1e-6;s+=step){const tk=document.createElement("div");tk.className="tl-tick";tk.style.left=(s/dur*100)+"%";tk.textContent=s+"s";ru.appendChild(tk)}
@@ -2924,6 +3001,7 @@ $("#anClear").onclick=()=>{const o=sel();if(!o||!o.an)return;pushH();delete o.an
 $("#animToggle").onclick=()=>setTimeline(!ANIM.open);
 
 $("#tlPlay").onclick=togglePlay;
+$("#kbBtn").onclick=showKeys;
 $("#tlStart").onclick=()=>{stopPlay();applyTime(0,{cam:true})};
 $("#tlDur").onchange=function(){const v=Math.round(+this.value);if(!(v>=1&&v<=300)){this.value=S.anim.dur;return}S.anim.dur=v;applyTime(Math.min(ANIM.t,v));renderTimeline();save()};
 function setCamRec(on){ANIM.camRec=on;$("#tlCam").classList.toggle("on",on);$("#tlCam").setAttribute("aria-pressed",String(on));
@@ -3309,22 +3387,24 @@ function txOnly(keys){
   sel_.closest("label").style.display=keys.length>1?"":"none";
 }
 function renderProps(){
-  const TX_FOR={title:["title","subtitle"],"title.tt":["title"],"title.st":["subtitle"],legend:["legend"],"legend.title":["legend"],source:["source"],none:["states","sub","geo"]};
+  const TX_FOR={title:["title","subtitle"],"title.tt":["title"],"title.st":["subtitle"],legend:["legend"],"legend.title":["legend"],source:["source"],map:["states","sub","geo"]};
   const P_=id=>$(id);if(!P_("#pObj"))return;
   const o=sel(),fe=selFeat,drawTool={free:1,line:1,area:1,text:1,sym:1}[tool];
   let ctx;
   if(o||fe)ctx="obj";
   else if(selPanel&&selPanel.indexOf("group:")===0)ctx=grpById(selPanel.slice(6))?"group":"none";
   else if(selPanel)ctx=selPanel==="base"||selPanel==="cats"?"none":selPanel;
+  else if(mode==="anim"&&tool==="sym")ctx="animlib";
   else if(drawTool)ctx="obj";
   else if(tool==="paint")ctx="cats";
   else ctx="none";
   const lgE=ctx.indexOf("legend.e:")===0?ctx.slice(9):null;
   const isT=ctx==="title"||ctx.indexOf("title.")===0;
-  const on={pAnim:mode==="anim"&&(ctx==="none"),pObj:ctx==="obj",pGroup:ctx==="group",pTitle:isT,pSource:ctx==="source",pLegend:ctx==="legend"||ctx==="legend.title",pLgEntry:!!lgE,
-    pCarta:ctx==="none",pColora:ctx==="cats",pTx:!!TX_FOR[ctx],pExport:ctx==="none",pMostra:ctx==="none"};
+  const on={pAnim:ctx==="animlib",pObj:ctx==="obj",pGroup:ctx==="group",pTitle:isT,pSource:ctx==="source",pLegend:ctx==="legend"||ctx==="legend.title",pLgEntry:!!lgE,
+    pCarta:ctx==="map",pColora:ctx==="cats",pTx:!!TX_FOR[ctx],pExport:ctx==="none",pMostra:ctx==="map"};
+  P_("#vidExp").style.display=mode==="anim"?"grid":"none";
   Object.keys(on).forEach(k=>{P_("#"+k).hidden=!on[k]});
-  P_("#pTx").style.order=ctx==="none"?7:3;
+  P_("#pTx").style.order=ctx==="map"?7:3;
   const vis=(id,v)=>{P_(id).style.display=v?"":"none"};
   if(isT){const all=ctx==="title";vis("#rowTitle",all||ctx==="title.tt");vis("#rowSub",all||ctx==="title.st");vis("#rowTiShow",all);vis("#rowBar",ctx==="title.tb");vis("#rowBox",ctx==="title.tbx");
     P_("#tbColor").value=S.tbc||"#9e2b25";P_("#tbxColor").value=S.tbxc||(/^#[0-9a-f]{6}$/i.test(derived().paper)?derived().paper:"#ffffff");P_("#tbxOp").value=S.tbxo!=null?S.tbxo:94}
@@ -3338,7 +3418,7 @@ function renderProps(){
   if(ctx==="obj")title=o?objName(o):fe?((featNode()||{properties:{}}).properties.n||GEO_NAME[fe.layer]||"Elemento"):"Nuovo oggetto: "+(toolName[tool]||"");
   else if(ctx==="group")title=grpById(selPanel.slice(6)).name;
   else if(lgE)title="Voce: "+(lgEnt.label||"");
-  else title={title:"Titolo",source:"Fonte",legend:"Legenda","title.tt":"Titolo","title.st":"Sottotitolo","title.tb":"Barra colorata","title.tbx":"Riquadro","legend.title":"Titolo della legenda",cats:"Colori dei paesi",none:mode==="anim"?"Animazioni ed esportazione":"Esporta, mostra e carta"}[ctx];
+  else title={title:"Titolo",source:"Fonte",legend:"Legenda","title.tt":"Titolo","title.st":"Sottotitolo","title.tb":"Barra colorata","title.tbx":"Riquadro","legend.title":"Titolo della legenda",cats:"Colori dei paesi",map:"Carta",animlib:"Icone animate",none:"Esporta"}[ctx];
   P_("#propTitle").textContent=title;
   P_("#objAct").style.display=o?"":"none";
   if(o){
