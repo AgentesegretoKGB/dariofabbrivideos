@@ -260,6 +260,7 @@ body.mode-anim #tools [data-t="paint"],body.mode-anim #tools [data-t="free"],bod
 #props .ph{order:-1}
 .dlrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .dlrow:has(#scaleRow[style*="none"]){grid-template-columns:1fr}
+body.mode-anim #pExport .x2d{display:none!important}
 hr.fsep{border:0;border-top:1px solid var(--sep,var(--line));margin:6px 0;width:100%}
 .pbtn.openf{width:100%;justify-content:center;gap:8px;border:1.5px solid var(--ink);font-weight:600;background:var(--panel2)}
 .pbtn.openf:hover{background:var(--ink);color:var(--panel2)}
@@ -285,9 +286,8 @@ kbd{display:inline-block;min-width:20px;padding:1px 6px;border:1px solid var(--l
 #tlCam .rec-ic{width:10px;height:10px;flex:none;background:currentColor;border-radius:1px}
 #tlCam.on{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:600}
 #tlCam.on .rec-ic{display:none}
-body.cam-rec #app{grid-template-columns:268px minmax(0,1fr)}
-body.cam-rec #props{display:none}
-@media (max-width:900px){body.cam-rec #app{grid-template-columns:1fr}}
+/* durante la registrazione la tenda di destra sparisce senza spostare né ridimensionare la carta */
+body.cam-rec #props{visibility:hidden;pointer-events:none}
 #tl .tl-key{position:absolute;top:8px;width:12px;height:12px;margin-left:-6px;transform:rotate(45deg);background:var(--accent);border:2px solid var(--panel2);border-radius:2px;cursor:grab;box-shadow:0 0 0 1px var(--accent);z-index:2}
 #tl .tl-key.cam{background:var(--rec);box-shadow:0 0 0 1px var(--rec)}
 #tl .tl-key.fill{background:var(--ink);box-shadow:0 0 0 1px var(--ink)}
@@ -730,7 +730,7 @@ body.cam-rec #props{display:none}
 
   <section class="psec" id="pExport"><h3>Esporta</h3><div class="sec">
     <label class="f">Nome del file<input type="text" id="fName" autocomplete="off" spellcheck="false"></label>
-    <div class="dlrow">
+    <div class="dlrow x2d">
       <label class="f" id="scaleRow">Qualità
         <select id="scale">
           <option value="1">Normale</option>
@@ -745,9 +745,9 @@ body.cam-rec #props{display:none}
           <option value="json">Progetto (.json)</option>
         </select></label>
     </div>
-    <button class="primary pbtn" id="expPng" style="width:100%;justify-content:center" data-tip="Esporta la mappa nel formato scelto"><svg viewBox="0 0 24 24" id="expPngIc"></svg>Esporta</button>
+    <button class="primary pbtn x2d" id="expPng" style="width:100%;justify-content:center" data-tip="Esporta la mappa nel formato scelto"><svg viewBox="0 0 24 24" id="expPngIc"></svg>Esporta</button>
     <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
-    <div id="vidExp" style="display:none;gap:10px;margin-top:12px">
+    <div id="vidExp" style="display:none;gap:10px">
       <div class="row2">
         <label class="f">Risoluzione del video
           <select id="anRes"><option value="1920">Full HD (1920 px)</option><option value="1280">HD (1280 px)</option><option value="3840">4K (3840 px)</option></select></label>
@@ -756,10 +756,10 @@ body.cam-rec #props{display:none}
       </div>
       <button class="primary pbtn" id="anExport" style="width:100%"><svg viewBox="0 0 24 24" id="anExportIc"></svg>Esporta video (MP4)</button>
     </div>
-    <button class="primary pbtn" id="publishMap" style="width:100%" data-tip="Pubblica la mappa nella sezione Mappe del sito: la vedranno tutti">Pubblica sul sito</button>
-    <hr class="fsep">
-    <button class="pbtn openf" id="openProj"><svg viewBox="0 0 24 24" id="openIc"></svg>Apri un file</button>
-    <button class="pbtn" id="newMap" style="width:100%">Nuova carta</button>
+    <button class="primary pbtn x2d" id="publishMap" style="width:100%" data-tip="Pubblica la mappa nella sezione Mappe del sito: la vedranno tutti">Pubblica sul sito</button>
+    <hr class="fsep x2d">
+    <button class="pbtn openf x2d" id="openProj"><svg viewBox="0 0 24 24" id="openIc"></svg>Apri un file</button>
+    <button class="pbtn x2d" id="newMap" style="width:100%">Nuova carta</button>
     <div class="note">Il lavoro si salva da solo in questo browser. Dati geografici: Natural Earth (pubblico dominio). Confini e territori contesi seguono la loro rappresentazione: controlla che corrispondano a ciò che vuoi mostrare.</div>
   </div></section>
 
@@ -2577,7 +2577,7 @@ window.addEventListener("keydown",e=>{
   if(mod&&kl==="c"&&sel()){e.preventDefault();objCopy(sel());return}
   if(mod&&kl==="v"&&clipObj){e.preventDefault();objPaste();return}
   if(mod&&(e.code==="BracketRight"||e.code==="BracketLeft")&&sel()){e.preventDefault();const up=e.code==="BracketRight";zTo(sel(),e.shiftKey?(up?"top":"bottom"):(up?"up":"down"));return}
-  if(mod&&kl==="s"){e.preventDefault();saveFile(slug()+".json",new Blob([JSON.stringify(S)],{type:"application/json"}));return}
+  if(mod&&kl==="s"){e.preventDefault();if(mode==="anim")return;saveFile(slug()+".json",new Blob([JSON.stringify(S)],{type:"application/json"}));return}
   if(mod&&kl==="e"){e.preventDefault();(anim?$("#anExport"):$("#expPng")).click();return}
   if(mod||e.altKey)return;
   if(k===" "){e.preventDefault();if(!e.repeat){spaceDown=true;svgNode.style.cursor="grab";spaceView={k:S.T.k,x:S.T.x,y:S.T.y}}return}
