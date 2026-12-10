@@ -323,6 +323,7 @@ body.cam-rec #props{visibility:hidden;pointer-events:none}
 .vprog>div{background:var(--panel2);color:var(--ink);border-radius:14px;padding:22px 24px;width:min(420px,90vw);display:grid;gap:12px}
 .vprog .pb{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.vprog .pb i{display:block;height:100%;width:0;background:var(--accent)}
 /* procedura guidata iniziale e mappe esterne */
+.wz-body{margin-top:16px;display:grid;gap:16px}
 .wzov .wz-tabs li{cursor:pointer}
 .wzov .wz-tabs li:hover{border-color:var(--accent)}
 .wzov .wz-box{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px;max-width:640px}
@@ -4155,19 +4156,16 @@ function openExternal(tab){
       const b=document.createElement("button");b.type="button";b.className="wz-card";
       const cv=document.createElement("canvas");b.appendChild(cv);
       const t=document.createElement("span");t.className="wz-t";t.textContent=pr.name;b.appendChild(t);
-      const d=document.createElement("span");d.className="wz-d";d.textContent=pr.desc;b.appendChild(d);
       const sw=document.createElement("span");sw.className="wz-sw";pr.cats.forEach(c=>{const i=document.createElement("i");i.style.background=c.color;i.title=c.name;sw.appendChild(i)});b.appendChild(sw);
-      const sc=document.createElement("span");sc.className="wz-src";sc.textContent="Fonte: Natural Earth";b.appendChild(sc);
       b.onclick=()=>{close();applyPreset(pr)};grid.appendChild(b);q.push(()=>extPreview(cv,pr));
     });
     const next=()=>{const f=q.shift();if(f){try{f()}catch(e){}raf=requestAnimationFrame(next)}};raf=requestAnimationFrame(next);
   }
   function fileBox(host,defSource,intro){
     const box=document.createElement("div");box.className="wz-box";
-    box.innerHTML=`<p>${intro}</p>
-      <label class="f">Fonte da scrivere sulla carta<input type="text" class="ext-src" placeholder="Es. Fonte: nome dell'autore o del sito"></label>
+    box.innerHTML=`<label class="f">Fonte da scrivere sulla carta<input type="text" class="ext-src" placeholder="Es. Fonte: nome dell'autore o del sito"></label>
       <label class="f">Colore per gli elementi senza colore<input type="color" class="ext-col" value="#b04a3c"></label>
-      <div class="wz-drop" tabindex="0">Trascina qui un file oppure <b>clicca per sceglierlo</b><br><small>GeoJSON (.geojson, .json), KML (.kml) o immagine (PNG, JPG, SVG)</small></div>
+      <div class="wz-drop" tabindex="0">Trascina qui un file oppure <b>clicca per sceglierlo</b></div>
       <input type="file" class="ext-in" accept=".geojson,.json,.kml,image/*" hidden>`;
     host.appendChild(box);
     const src=box.querySelector(".ext-src"),inp=box.querySelector(".ext-in"),drop=box.querySelector(".wz-drop"),col=box.querySelector(".ext-col");
@@ -4187,14 +4185,14 @@ function openExternal(tab){
       file:["Importa un file","Aree, linee e punti di un file GeoJSON o KML diventano oggetti modificabili; un'immagine viene sovrapposta alla carta."]}[cur];
     extOv.innerHTML=`<div class="wz-in"><div class="wz-top"><div class="wz-brand">Aggiungi mappe esterne</div><button class="pbtn" id="extClose">Chiudi</button></div>
       <ol class="wz-steps wz-tabs" role="tablist">${TABS.map(([k,n])=>`<li role="tab" tabindex="0" data-k="${k}" class="${k===cur?"on":""}" aria-selected="${k===cur}">${n}</li>`).join("")}</ol>
-      <h2>${titles[0]}</h2><p class="wz-sub">${titles[1]}</p><div class="wz-body"></div></div>`;
+      <h2>${titles[0]}</h2><div class="wz-body"></div></div>`;
     const body=extOv.querySelector(".wz-body");
     if(cur==="defacto"){const g=document.createElement("div");g.className="wz-grid";body.appendChild(g);cards(DEFACTO,g)}
     else if(cur==="ucraina"){
       const g=document.createElement("div");g.className="wz-grid";body.appendChild(g);
       const fb=document.createElement("button");fb.type="button";fb.className="wz-card";
       const fcv=document.createElement("canvas");fb.appendChild(fcv);
-      fb.insertAdjacentHTML("beforeend",'<span class="wz-t">Linea del fronte (oggi)</span><span class="wz-d">Territori occupati dalla Russia, zone contese e linea del fronte, ricavati dalle località segnate sulla mappa di Wikipedia.</span><span class="wz-sw"><i style="background:'+FRONT_COL.occ+'" title="Occupato dalla Russia"></i><i style="background:'+FRONT_COL.con+'" title="Zona contesa"></i><i style="background:'+FRONT_COL.line+'" title="Linea del fronte"></i></span><span class="wz-src">Caricamento dei dati…</span>');
+      fb.insertAdjacentHTML("beforeend",'<span class="wz-t">Linea del fronte (oggi)</span><span class="wz-sw"><i style="background:'+FRONT_COL.occ+'" title="Occupato dalla Russia"></i><i style="background:'+FRONT_COL.con+'" title="Zona contesa"></i><i style="background:'+FRONT_COL.line+'" title="Linea del fronte"></i></span><span class="wz-src">Caricamento dei dati…</span>');
       g.appendChild(fb);cards([UKR2014],g);
       let fd=null,fres=null;const fsrc=fb.querySelector(".wz-src");
       const show=(d,label)=>{fd=d;fres=computeFront(d.pts);frontPreview(fcv,fres);fsrc.textContent="Fonte: Wikipedia, "+label+" "+dateIt(d.updated)};
@@ -4202,13 +4200,11 @@ function openExternal(tab){
       loadFront(false).then(d=>show(d,"dati al")).catch(()=>{fsrc.textContent="Dati non disponibili: prova ad aggiornare da Wikipedia"});
       fb.onclick=()=>{if(!fd){toast("Sto ancora caricando i dati…");return}close();applyFront(fd,fres)};
       const upd=document.createElement("div");upd.className="wz-box";
-      upd.innerHTML='<p>La mappa usa una copia dei dati salvata sul sito. Puoi scaricare subito la versione più recente da Wikipedia: la linea viene ricalcolata e l’anteprima si aggiorna.</p><button class="pbtn" type="button">Aggiorna con gli ultimi dati di Wikipedia</button><p class="note" style="margin:0">La linea è un’approssimazione ricavata dalle località controllate da ciascuna parte: più località ci sono in una zona, più è precisa. Le mappe di siti come liveuamap o DeepStateMap non si possono ripubblicare senza il permesso dei loro autori.</p>';
+      upd.innerHTML='<button class="pbtn" type="button">Aggiorna con gli ultimi dati di Wikipedia</button>';
       body.appendChild(upd);
       const ub=upd.querySelector("button");ub.onclick=()=>{ub.disabled=true;ub.textContent="Scarico i dati…";
-        loadFront(true).then(d=>{show(d,"aggiornata al");ub.textContent="Dati aggiornati: clicca la scheda per aggiungerli"}).catch(()=>{ub.disabled=false;ub.textContent="Aggiorna con gli ultimi dati di Wikipedia";toast("Non riesco a raggiungere Wikipedia: riprova tra poco")})};
-      const h=document.createElement("h2");h.style.fontSize="20px";h.textContent="Importa una mappa del conflitto";body.appendChild(h);
-      fileBox(body,"","Hai un altro file GeoJSON o KML del conflitto che puoi riutilizzare? Importalo qui e scrivi la fonte.");
-    }else fileBox(body,"","Scegli un file e indica da dove viene: la fonte comparirà in basso a destra sulla carta.");
+        loadFront(true).then(d=>{show(d,"aggiornata al");ub.textContent="Dati aggiornati"}).catch(()=>{ub.disabled=false;ub.textContent="Aggiorna con gli ultimi dati di Wikipedia";toast("Non riesco a raggiungere Wikipedia: riprova tra poco")})};
+    }else fileBox(body,"");
     extOv.querySelectorAll(".wz-tabs li").forEach(li=>{const go=()=>{cur=li.dataset.k;render()};li.onclick=go;li.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
     extOv.querySelector("#extClose").onclick=close;
   }
