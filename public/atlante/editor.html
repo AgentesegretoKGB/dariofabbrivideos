@@ -245,6 +245,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .afx-par .now input{flex:1;min-width:0}
 .afx-par .now button{height:30px;padding:0 8px;font-size:12px}
 body.mode-anim #tools [data-t="paint"],body.mode-anim #tools [data-t="free"],body.mode-anim #tools [data-t="line"],body.mode-anim #tools [data-t="area"],body.mode-anim #tools [data-t="text"],body.mode-anim #tools [data-t="erase"],body.mode-anim #imgBtn{display:none}
+.ptabs{display:flex;gap:4px;padding:10px 12px 0;background:var(--panel);order:-2;position:sticky;top:0;z-index:6}
+.ptabs[hidden]{display:none}
+.ptabs button{border:0;background:none;height:32px;padding:0 10px;border-radius:7px;font:600 14px var(--font-ui);color:var(--mute);cursor:pointer}
+.ptabs button:hover{color:var(--ink);background:var(--accent-soft)}
+.ptabs button[aria-selected="true"]{color:var(--ink);background:var(--accent-soft)}
+#props .ph{order:-1}
+.dlrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dlrow .pbtn{width:100%;justify-content:center}
+.dlrow select{height:100%;min-height:34px}
+.pbtn.openf{width:100%;justify-content:center;gap:8px;border:1.5px solid var(--ink);font-weight:600;background:var(--panel2)}
+.pbtn.openf:hover{background:var(--ink);color:var(--panel2)}
+.pbtn.openf svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .lmenu{position:fixed;z-index:85;min-width:250px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:5px;display:grid}
 .lmenu button{display:flex;justify-content:space-between;align-items:center;gap:16px;height:30px;padding:0 10px;border:0;border-radius:6px;background:none;color:var(--ink);font:13px var(--font-ui);text-align:left;cursor:pointer}
 .lmenu button:hover:not(:disabled),.lmenu button:focus-visible{background:var(--accent-soft);outline:none}
@@ -394,6 +406,10 @@ body.cam-rec #props{display:none}
   </div>
 </main>
 <aside id="props" aria-label="Proprietà">
+  <div class="ptabs" id="pTabs" role="tablist" aria-label="Pannello">
+    <button type="button" role="tab" data-tab="map">Mappa</button>
+    <button type="button" role="tab" data-tab="file">File</button>
+  </div>
   <div class="ph" id="propTitle">Esporta</div>
 
   <section class="psec" id="pAnim"><h3>Animazioni</h3><div class="sec">
@@ -705,20 +721,25 @@ body.cam-rec #props{display:none}
     <button id="txReset" class="pbtn">Ripristina questo stile</button>
   </div></section>
 
-  <section class="psec" id="pExport"><h3>Esporta e salva</h3><div class="sec">
-    <label class="f">Risoluzione dell’immagine
+  <section class="psec" id="pExport"><h3>Esporta</h3><div class="sec">
+    <label class="f">Nome del file<input type="text" id="fName" autocomplete="off" spellcheck="false"></label>
+    <div class="dlrow">
+      <button class="primary pbtn" id="expPng" data-tip="Scarica la mappa nel formato scelto"><svg viewBox="0 0 24 24" id="expPngIc"></svg>Scarica</button>
+      <select id="expFmt" aria-label="Formato del file">
+        <option value="png">PNG</option>
+        <option value="jpg">JPG</option>
+        <option value="svg">SVG</option>
+        <option value="json">Progetto (.json)</option>
+      </select>
+    </div>
+    <label class="f" id="scaleRow">Risoluzione dell’immagine
       <select id="scale">
         <option value="1">Normale</option>
         <option value="2" selected>Alta (2×)</option>
         <option value="3">Stampa (3×)</option>
       </select></label>
-    <div class="icrow">
-      <button class="primary pbtn" id="expPng" data-tip="Scarica la mappa come immagine PNG"><svg viewBox="0 0 24 24" id="expPngIc"></svg>PNG</button>
-      <button class="ib" id="expSvg" data-ic="code" data-tip="Scarica SVG (modificabile in Inkscape o Illustrator)"></button>
-      <button class="ib" id="saveProj" data-ic="save" data-tip="Salva il progetto in un file"></button>
-      <button class="ib" id="openProj" data-ic="open" data-tip="Apri un progetto salvato"></button>
-      <button class="ib" id="newMap" data-ic="newf" data-tip="Nuova carta"></button>
-    </div>
+    <button class="pbtn openf" id="openProj"><svg viewBox="0 0 24 24" id="openIc"></svg>Apri un file</button>
+    <button class="pbtn" id="newMap" style="width:100%">Nuova carta</button>
     <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
     <div id="vidExp" style="display:none;gap:10px;margin-top:12px">
       <div class="row2">
@@ -1592,7 +1613,9 @@ function drawHandles(){
     gH.append("circle").attr("data-h","v").attr("data-i",i).attr("cx",p[0]).attr("cy",p[1]).attr("r",5/k).attr("fill","#fff").attr("stroke",acc).attr("stroke-width",1.8/k).style("cursor","move");
   });
 }
-function select(o){selId=o?o.id:null;selFeat=null;selPanel=null;drawHandles();syncOpt();renderObjList()}
+var pTab="file";
+document.querySelectorAll("#pTabs button").forEach(b=>b.onclick=()=>{pTab=b.dataset.tab;renderProps()});
+function select(o){selId=o?o.id:null;selFeat=null;selPanel=null;pTab=o?"map":"file";drawHandles();syncOpt();renderObjList()}
 
 /* ================= titolo, legenda, fonte ================= */
 function legendEntries(all){
@@ -1877,7 +1900,7 @@ function setTool(t){
   $("#hint").textContent=HINTS[t];
   svgNode.style.cursor=toolCursor();
   closeText();
-  if(t!=="select"){selId=null;selFeat=null}
+  if(t!=="select"){selId=null;selFeat=null;pTab="map"}
   updateGeoHit();markBuckets();drawAnn();drawHandles();syncOpt();renderObjList();
 }
 document.querySelectorAll("#tools button[data-t]").forEach(b=>{b.onclick=()=>setTool(b.dataset.t)});
@@ -1925,7 +1948,7 @@ function featDefaults(l,f){
 }
 function featStyle(){const f=featNode();return f?(S.gs[selFeat.layer][selFeat.id]||featDefaults(selFeat.layer,f)):null}
 function ensureFeatStyle(){const f=featNode(),gs=S.gs[selFeat.layer];if(!gs[selFeat.id])gs[selFeat.id]=featDefaults(selFeat.layer,f);return gs[selFeat.id]}
-function selectFeat(l,id){selId=null;selFeat={layer:l,id};drawHandles();syncOpt();renderObjList()}
+function selectFeat(l,id){selId=null;selFeat={layer:l,id};pTab="map";drawHandles();syncOpt();renderObjList()}
 function featToObjects(){
   const f=featNode();if(!f)return;
   const st=ensureFeatStyle(),g=f.geometry,out=[];
@@ -2257,7 +2280,7 @@ function scrDist(a,b){const A=P(a),B=P(b);if(!A||!B)return 0;return Math.hypot(A
 function cancelDraft(){draft=null;$("#finish").style.display="none"}
 function commit(a){
   pushH();a.id=S.nid++;Object.keys(a).forEach(k=>{if(k[0]==="_")delete a[k]});
-  S.ann.push(a);joinPoints(a);selId=a.id;selFeat=null;draft=null;$("#finish").style.display="none";drawAnn();drawHandles();syncOpt();afterChange();
+  S.ann.push(a);joinPoints(a);selId=a.id;selFeat=null;draft=null;pTab="map";$("#finish").style.display="none";drawAnn();drawHandles();syncOpt();afterChange();
 }
 function finishDraft(){
   if(!draft||(draft.t!=="area"&&draft.t!=="line"))return;
@@ -2295,7 +2318,7 @@ function selectDown(e){
 svgNode.addEventListener("click",e=>{
   if(tool!=="select"||e.button)return;
   if(e.target.closest&&(e.target.closest("g[data-id]")||e.target.closest("[data-h]")))return;
-  setTimeout(()=>{if(mode!=="anim"&&tool==="select"&&!sel()&&!selFeat&&!selPanel){selPanel="map";renderProps()}},0);
+  setTimeout(()=>{if(mode!=="anim"&&tool==="select"&&!sel()&&!selPanel){pTab="map";renderProps()}},0);
 });
 svg.on("pointerdown",e=>{
   if(e.button||spaceDown)return;
@@ -2545,7 +2568,7 @@ window.addEventListener("keydown",e=>{
   if(mod&&kl==="c"&&sel()){e.preventDefault();objCopy(sel());return}
   if(mod&&kl==="v"&&clipObj){e.preventDefault();objPaste();return}
   if(mod&&(e.code==="BracketRight"||e.code==="BracketLeft")&&sel()){e.preventDefault();const up=e.code==="BracketRight";zTo(sel(),e.shiftKey?(up?"top":"bottom"):(up?"up":"down"));return}
-  if(mod&&kl==="s"){e.preventDefault();$("#saveProj").click();return}
+  if(mod&&kl==="s"){e.preventDefault();saveFile(slug()+".json",new Blob([JSON.stringify(S)],{type:"application/json"}));return}
   if(mod&&kl==="e"){e.preventDefault();(anim?$("#anExport"):$("#expPng")).click();return}
   if(mod||e.altKey)return;
   if(k===" "){e.preventDefault();if(!e.repeat){spaceDown=true;svgNode.style.cursor="grab";spaceView={k:S.T.k,x:S.T.x,y:S.T.y}}return}
@@ -2587,7 +2610,7 @@ window.addEventListener("keyup",e=>{
 
 /* ================= pannello: mappa e stile ================= */
 function bindInput(id,fn){const el=$(id);el.addEventListener("input",()=>{fn(el);save()});el.addEventListener("change",()=>{fn(el);save()})}
-bindInput("#title",el=>{S.title=el.value;if(el.value&&!S.show.ti){S.show.ti=true;$("#sTi").checked=true;renderObjList()}drawOverlay()});
+bindInput("#title",el=>{S.title=el.value;syncFName();if(el.value&&!S.show.ti){S.show.ti=true;$("#sTi").checked=true;renderObjList()}drawOverlay()});
 bindInput("#subtitle",el=>{S.subtitle=el.value;if(el.value&&!S.show.ti){S.show.ti=true;$("#sTi").checked=true;renderObjList()}drawOverlay()});
 bindInput("#source",el=>{S.source=el.value;drawOverlay()});
 $("#view").onchange=function(){S.view=this.value;resetView();fullRender();save()};
@@ -2639,7 +2662,9 @@ new ResizeObserver(()=>{
 
 /* ================= esportazione ================= */
 function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast._t);toast._t=setTimeout(()=>{t.style.display="none"},2800)}
-const slug=()=>(S.title||"mappa").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"mappa";
+const cleanName=n=>String(n||"").replace(/[\\/:*?"<>|\u0000-\u001f]+/g," ").replace(/\s+/g," ").trim().replace(/[. ]+$/,"").slice(0,120);
+const slug=()=>cleanName(S.fname)||cleanName(S.title)||"mappa";
+function syncFName(){const i=$("#fName");if(i&&document.activeElement!==i){i.value=S.fname||S.title||"";i.placeholder=S.title||"mappa"}}
 function svgString(w,h){
   const c=svgNode.cloneNode(true);
   c.removeAttribute("style");c.setAttribute("xmlns",NS);c.setAttribute("width",w);c.setAttribute("height",h);
@@ -2657,6 +2682,10 @@ async function saveFile(name,blob){
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
 }
 $("#expPng").onclick=async()=>{
+  const fmt=$("#expFmt").value;
+  if(fmt==="svg"){saveFile(slug()+".svg",new Blob([svgString(W,H)],{type:"image/svg+xml"}));return}
+  if(fmt==="json"){saveFile(slug()+".json",new Blob([JSON.stringify(S)],{type:"application/json"}));return}
+  const jpg=fmt==="jpg";
   const sc=+$("#scale").value,w=W*sc,h=H*sc;
   toast("Preparo l’immagine…");
   if(S.relief){await new Promise(r=>setTimeout(r,30));await renderRelief(Math.min(sc,3))}
@@ -2665,14 +2694,16 @@ $("#expPng").onclick=async()=>{
     await img.decode();
     const cv=document.createElement("canvas");cv.width=w;cv.height=h;
     const ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
-    const blob=await new Promise(res=>cv.toBlob(res,"image/png"));
+    const blob=await new Promise(res=>cv.toBlob(res,jpg?"image/jpeg":"image/png",.92));
     if(!blob)throw new Error("vuoto");
-    await saveFile(slug()+".png",blob);
+    await saveFile(slug()+(jpg?".jpg":".png"),blob);
   }catch(err){toast("Non riesco a creare l’immagine. Prova con risoluzione Normale o scarica l’SVG.")}
   if(S.relief)renderRelief();
 };
-$("#expSvg").onclick=()=>saveFile(slug()+".svg",new Blob([svgString(W,H)],{type:"image/svg+xml"}));
-$("#saveProj").onclick=()=>saveFile(slug()+".json",new Blob([JSON.stringify(S)],{type:"application/json"}));
+$("#expFmt").onchange=function(){$("#scaleRow").style.display=(this.value==="png"||this.value==="jpg")?"":"none"};
+$("#fName").oninput=function(){const v=this.value;if(!v.trim()||v===S.title)delete S.fname;else S.fname=v;save()};
+$("#fName").onblur=function(){syncFName()};
+$("#openIc").innerHTML='<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>';
 $("#openProj").onclick=()=>$("#fileIn").click();
 $("#fileIn").onchange=function(){
   const f=this.files[0];if(!f)return;
@@ -3602,7 +3633,7 @@ function renderFixedRows(box){
   const sp=document.createElement("div");sp.className="lr-sep";box.appendChild(sp);
 }
 function setPanel(p){
-  if(tool!=="select")setTool("select");
+  if(tool!=="select")setTool("select");pTab="map";
   selId=null;selFeat=null;selPanel=p;closeText&&closeText();drawHandles();syncOpt();renderObjList();
 }
 /* pannello di destra */
@@ -3617,6 +3648,7 @@ function renderProps(){
   const o=sel(),fe=selFeat,drawTool={free:1,line:1,area:1,text:1,sym:1}[tool];
   let ctx;
   if(mode==="anim"){ctx=o?"animobj":(tool==="sym"?"animlib":"none")}
+  else if(pTab==="file")ctx="none";
   else if(o||fe)ctx="obj";
   else if(selPanel&&selPanel.indexOf("group:")===0)ctx=grpById(selPanel.slice(6))?"group":"none";
   else if(selPanel)ctx=selPanel==="base"||selPanel==="cats"?"none":selPanel;
@@ -3624,6 +3656,11 @@ function renderProps(){
   else if(drawTool)ctx="obj";
   else if(tool==="paint")ctx="cats";
   else ctx="none";
+  if(mode!=="anim"&&pTab==="map"&&ctx==="none")ctx="map";
+  P_("#pTabs").hidden=mode==="anim";
+  document.querySelectorAll("#pTabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===(ctx==="none"&&mode!=="anim"?"file":pTab))));
+  P_("#propTitle").style.display=(mode!=="anim"&&ctx==="none")?"none":"";
+  syncFName();
   const lgE=ctx.indexOf("legend.e:")===0?ctx.slice(9):null;
   const isT=ctx==="title"||ctx.indexOf("title.")===0;
   const on={pAnimObj:ctx==="animobj",pAnim:ctx==="animlib",pObj:ctx==="obj",pGroup:ctx==="group",pTitle:isT,pSource:ctx==="source",pLegend:ctx==="legend"||ctx==="legend.title",pLgEntry:!!lgE,
@@ -3645,7 +3682,7 @@ function renderProps(){
   else if(ctx==="obj")title=o?objName(o):fe?((featNode()||{properties:{}}).properties.n||GEO_NAME[fe.layer]||"Elemento"):"Nuovo oggetto: "+(toolName[tool]||"");
   else if(ctx==="group")title=grpById(selPanel.slice(6)).name;
   else if(lgE)title="Voce: "+(lgEnt.label||"");
-  else title={title:"Titolo",source:"Fonte",legend:"Legenda","title.tt":"Titolo","title.st":"Sottotitolo","title.tb":"Barra colorata","title.tbx":"Riquadro","legend.title":"Titolo della legenda",cats:"Colori dei paesi",map:"Carta",animlib:"Icone animate",none:"Esporta"}[ctx];
+  else title={title:"Titolo",source:"Fonte",legend:"Legenda","title.tt":"Titolo","title.st":"Sottotitolo","title.tb":"Barra colorata","title.tbx":"Riquadro","legend.title":"Titolo della legenda",cats:"Colori dei paesi",map:"Mappa",animlib:"Icone animate",none:"Esporta"}[ctx];
   P_("#propTitle").textContent=title;
   P_("#objAct").style.display="none";
   if(o){
