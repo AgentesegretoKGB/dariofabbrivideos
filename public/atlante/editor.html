@@ -203,6 +203,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
       <select id="theme">
         <option value="atlante">Roman</option>
         <option value="minimal">Minimalista</option>
+        <option value="fisica">Fisica (satellitare)</option>
         <option value="carta">Carta antica</option>
         <option value="bianco">Bianco e grigio</option>
         <option value="notte">Notte</option>
@@ -619,6 +620,7 @@ const ICON_BY={}; ICONS.forEach(i=>{ICON_BY[i.id]=i});
 const TH={
   atlante:{sea:"#cfdde4",land:"#f2eee3",border:"#4f4e48",text:"#2a2926"},
   minimal:{sea:"#a8d4f2",land:"#ffffff",border:"#8b939a",text:"#2b3034"},
+  fisica:{sea:"#0a2448",land:"#26364d",border:"#ffffff",text:"#ffffff"},
   carta:{sea:"#f4eedc",land:"#e5dcc2",border:"#5a4636",text:"#3a2d22"},
   bianco:{sea:"#ffffff",land:"#e4e4df",border:"#3d3d3b",text:"#1d1d1c"},
   notte:{sea:"#16222c",land:"#2c3a45",border:"#7f93a1",text:"#dfe7ec"}
@@ -699,7 +701,7 @@ function emptyFills(){const o={};LAYERS.forEach(l=>{o[l]={}});return o}
 function freshState(){
   return {
     title:"Titolo della carta", subtitle:"Sottotitolo o data", source:"",
-    view:"europa", proj:"conic", format:"fit", layoutv:3, font:"Georgia",
+    view:"europa", proj:"conic", format:"fit", layoutv:3, relief:false, font:"Georgia",
     colors:Object.assign({},TH.atlante), theme:"atlante",
     layer:"countries", whole:false, gs:{mount:{},plain:{},lakes:{},rivers:{},seas:{}},
     cats:PALETTE.slice(0,2).map((c,i)=>({id:"k"+(i+1),name:"Categoria "+(i+1),color:c,hatch:false})), catv:2,
@@ -740,6 +742,8 @@ const defs=svg.append("defs");
 const bg=svg.append("rect").attr("x",-5000).attr("y",-5000).attr("width",12000).attr("height",12000);
 const world=svg.append("g").attr("id","world");
 const sphere=world.append("path");
+const reliefClip=defs.append("clipPath").attr("id","reliefClip");const reliefClipP=reliefClip.append("path");
+const reliefImg=world.append("image").attr("preserveAspectRatio","none").attr("pointer-events","none").attr("display","none");
 const grat=world.append("path").attr("fill","none");
 const G={}; ["seas","countries","plain","mount","regions","provinces","lakes","contested","rivers"].forEach(k=>{G[k]=world.append("g").attr("data-layer",k)});
 const gRh=world.append("g").attr("data-layer","rivers").attr("fill","none");
@@ -834,7 +838,7 @@ function fillOf(layer,f){
   const cid=S.fills[layer][f.properties.id], c=cid&&catById(cid);
   if(layer==="rivers")return "none";
   if(c)return (c.hatch||layer==="contested")?"url(#h-"+c.id+")":c.color;
-  if(layer==="countries")return S.colors.land;
+  if(layer==="countries")return S.relief?"rgba(0,0,0,0)":S.colors.land;
   if(layer==="lakes")return S.colors.sea;
   if((layer==="contested"?(S.layer===layer||S.show.ca):S.show[SHOWKEY[layer]])&&HIGHLIGHT[layer])return HIGHLIGHT[layer];
   return "none";
@@ -900,7 +904,50 @@ function drawBase(){
   G.mount.attr("fill-opacity",.72); G.plain.attr("fill-opacity",.72); G.seas.attr("fill-opacity",.8);
   G.rivers.attr("fill","none").attr("stroke-linecap","round");
   gB.selectAll("path").data([COAST,BORDERS].filter((d,i)=>i===0?S.show.co:S.show.cb)).join("path").attr("d",pd).attr("stroke",C.border).attr("stroke-linejoin","round").attr("stroke-linecap","round");
-  drawDefs(); refreshFills(); applyZoomStyles();
+  SEAM.forEach(l=>G[l].attr("fill-opacity",S.relief?.62:null));
+  reliefClipP.attr("d",useSphere?path({type:"Sphere"}):null);reliefImg.attr("clip-path",useSphere?"url(#reliefClip)":null);
+  drawDefs(); refreshFills(); applyZoomStyles(); renderRelief();
+}
+
+/* ================= rilievo fisico (immagine Natural Earth riproiettata) ================= */
+const RELIEF_SRC={big:"fisica/rilievo-6144.jpg",mid:"fisica/rilievo-2048.jpg",small:"fisica/rilievo-1024.jpg"},reliefData={},reliefLoad={};
+function loadRelief(which){
+  if(reliefLoad[which])return reliefLoad[which];
+  return reliefLoad[which]=new Promise((res,rej)=>{const im=new Image();im.onload=()=>{
+    const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext("2d");x.drawImage(im,0,0);
+    reliefData[which]={w:c.width,h:c.height,d:x.getImageData(0,0,c.width,c.height).data};res(reliefData[which])};im.onerror=rej;im.src=RELIEF_SRC[which]});
+}
+/* disegna su una tela w×h il rilievo visto dalla proiezione p (con trasformazione k,x,y) */
+function rasterRelief(src,p,pk,w,h,q,T){
+  const cw=Math.max(1,Math.round(w*q)),ch=Math.max(1,Math.round(h*q)),cv=document.createElement("canvas");cv.width=cw;cv.height=ch;
+  const ctx=cv.getContext("2d"),out=ctx.createImageData(cw,ch),o=out.data,sd=src.d,sw=src.w,sh=src.h;
+  const chk=pk==="natural"||pk==="azim"||pk==="ortho",k=T.k,inv=p.invert,tol=1.5/k;
+  for(let j=0;j<ch;j++){const wy=((j+.5)/q-T.y)/k;
+    for(let i=0;i<cw;i++){const wx=((i+.5)/q-T.x)/k,ll=inv([wx,wy]),n=(j*cw+i)*4;
+      if(!ll||!(ll[0]===ll[0])||!(ll[1]===ll[1])){o[n+3]=255;continue}
+      if(chk){const b=p(ll);if(!b||Math.abs(b[0]-wx)>tol||Math.abs(b[1]-wy)>tol){o[n+3]=255;continue}}
+      let lon=ll[0]%360;if(lon<-180)lon+=360;else if(lon>=180)lon-=360;
+      const u=Math.min(sw-1,Math.max(0,((lon+180)/360*sw)|0)),v=Math.min(sh-1,Math.max(0,((90-ll[1])/180*sh)|0)),m=(v*sw+u)*4;
+      o[n]=sd[m];o[n+1]=sd[m+1];o[n+2]=sd[m+2];o[n+3]=255}}
+  ctx.putImageData(out,0,0);return cv;
+}
+/* sceglie l'immagine adatta alla scala (pixel per grado): quella giusta se c'è, altrimenti la migliore già caricata */
+function reliefFor(p,k,q,onReady){
+  const need=p.scale()*k*q*Math.PI/180, want=need<=3?"small":(need<=6?"mid":"big");
+  if(!reliefData[want]&&onReady)loadRelief(want).then(onReady).catch(()=>{});
+  if(!reliefData.small&&want!=="small")loadRelief("small").then(()=>{if(!reliefData[want]&&onReady)onReady()}).catch(()=>{});
+  return reliefData[want]||(want==="big"?(reliefData.mid||reliefData.small):want==="mid"?(reliefData.small||reliefData.big):(reliefData.mid||reliefData.big))||null;
+}
+let reliefTok=0;
+function renderRelief(q){
+  if(!S.relief){reliefImg.attr("display","none").attr("href",null);return Promise.resolve()}
+  const T=S.T,src=reliefFor(proj,T.k,q||1,()=>renderRelief());
+  if(!src)return Promise.resolve();
+  const tok=++reliefTok;
+  const cv=rasterRelief(src,proj,S._pk,W,H,q||1,T);
+  if(tok!==reliefTok)return Promise.resolve();
+  reliefImg.attr("href",cv.toDataURL("image/jpeg",.9)).attr("x",-T.x/T.k).attr("y",-T.y/T.k).attr("width",W/T.k).attr("height",H/T.k).attr("display",null);
+  return Promise.resolve();
 }
 function updateGeoHit(){
   const geoSel=tool==="select";
@@ -920,7 +967,7 @@ function applyZoomStyles(){
   G.contested.attr("stroke-dasharray",(4/k)+","+(2.5/k));
   G.seas.attr("stroke-dasharray",(4/k)+","+(3/k)); G.mount.attr("stroke-dasharray",(3/k)+","+(2/k)); G.plain.attr("stroke-dasharray",(3/k)+","+(2/k));
   gRh.attr("stroke-width",9/k);
-  gB.attr("stroke-width",.8/k);
+  gB.attr("stroke-width",(S.relief?1.15:.8)/k);
   grat.attr("stroke-width",.6/k);
   sphere.attr("stroke-width",(S._pk==="merc"||S._pk==="conic")?0:.8/k);
   svg.style("--hw",(2/k)+"px");
@@ -1321,7 +1368,7 @@ function motion(){
 }
 function settle(){
   moving=false;svgNode.style.shapeRendering="";gL.attr("display",null);
-  applyZoomStyles();drawLabels();drawAnn();drawHandles();
+  applyZoomStyles();drawLabels();drawAnn();drawHandles();if(S.relief)renderRelief();
 }
 svg.call(zoom).on("dblclick.zoom",null).on("wheel.zoom",null);
 const clientToSvg=(cx,cy)=>{const r=svgNode.getBoundingClientRect();return [(cx-r.left)*W/r.width,(cy-r.top)*H/r.height]};
@@ -2108,7 +2155,7 @@ bindInput("#source",el=>{S.source=el.value;drawOverlay()});
 $("#view").onchange=function(){S.view=this.value;resetView();fullRender();save()};
 $("#proj").onchange=function(){S.proj=this.value;resetView();fullRender();save()};
 $("#format").onchange=function(){S.format=this.value;resetView();fullRender();save()};
-$("#theme").onchange=function(){S.theme=this.value;S.colors=Object.assign({},TH[this.value]);syncColors();restyle()};
+$("#theme").onchange=function(){S.theme=this.value;S.relief=this.value==="fisica";S.colors=Object.assign({},TH[this.value]);syncColors();restyle()};
 [["#cSea","sea"],["#cLand","land"],["#cBorder","border"],["#cText","text"]].forEach(a=>{
   $(a[0]).oninput=function(){S.colors[a[1]]=this.value;restyle()};
 });
@@ -2174,6 +2221,7 @@ async function saveFile(name,blob){
 $("#expPng").onclick=async()=>{
   const sc=+$("#scale").value,w=W*sc,h=H*sc;
   toast("Preparo l’immagine…");
+  if(S.relief){await new Promise(r=>setTimeout(r,30));await renderRelief(Math.min(sc,3))}
   try{
     const img=new Image();img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svgString(w,h));
     await img.decode();
@@ -2183,6 +2231,7 @@ $("#expPng").onclick=async()=>{
     if(!blob)throw new Error("vuoto");
     await saveFile(slug()+".png",blob);
   }catch(err){toast("Non riesco a creare l’immagine. Prova con risoluzione Normale o scarica l’SVG.")}
+  if(S.relief)renderRelief();
 };
 $("#expSvg").onclick=()=>saveFile(slug()+".svg",new Blob([svgString(W,H)],{type:"image/svg+xml"}));
 $("#saveProj").onclick=()=>saveFile(slug()+".json",new Blob([JSON.stringify(S)],{type:"application/json"}));
@@ -2325,6 +2374,7 @@ window.__atlante={get S(){return S},select,setTool,setLayer};
 const STYLES=[
   {k:"roman",name:"Roman",tag:"Consigliato",desc:"Il classico da atlante: mare chiaro, terre color carta e carattere con grazie.",theme:"atlante",font:"Georgia",cats:["#b04a3c","#d9a441"]},
   {k:"minimal",name:"Minimalista",desc:"Terra bianca, mare di un azzurro classico e carattere Arial: pulito e moderno.",theme:"minimal",font:"Arial",cats:["#e4572e","#f3a712"]},
+  {k:"fisica",name:"Fisica",tag:"Nuovo",desc:"Rilievi, deserti, foreste e fondali come in una foto dal satellite, tipo Google Earth.",theme:"fisica",font:"Helvetica",cats:["#e63946","#ffd166"],relief:true},
   {k:"antica",name:"Carta antica",desc:"Toni caldi da pergamena e carattere Palatino, per le carte storiche.",theme:"carta",font:"Palatino",cats:["#8c3b2a","#5b7046"]},
   {k:"stampa",name:"Bianco e grigio",desc:"Sobrio e ad alto contrasto, perfetto per la stampa e i documenti.",theme:"bianco",font:"Helvetica",cats:["#c0392b","#2f4b6e"]},
   {k:"notte",name:"Notte",desc:"Fondo scuro e colori accesi, ideale per i video e i social.",theme:"notte",font:"Trebuchet",cats:["#ef6f3c","#f2c14e"]}
@@ -2346,10 +2396,12 @@ function wizPreview(cv,o){
   if(sphere){ctx.fillStyle=getComputedStyle(cv).backgroundColor;ctx.fillRect(0,0,w,h);ctx.beginPath();g({type:"Sphere"});ctx.fillStyle=th.sea;ctx.fill()}
   else{ctx.fillStyle=th.sea;ctx.fillRect(0,0,w,h)}
   ctx.save();if(sphere){ctx.beginPath();g({type:"Sphere"});ctx.clip()}
+  const rel=o.st.relief&&reliefFor(p,1,dpr,o.hq?()=>{if(cv.isConnected)wizPreview(cv,o)}:(reliefData.small?null:()=>wizPreview(cv,o)));
+  if(rel)ctx.drawImage(rasterRelief(rel,p,m.pk,w,h,dpr,{k:1,x:0,y:0}),0,0,w,h);
   ctx.beginPath();g(d3.geoGraticule10());ctx.strokeStyle=th.border;ctx.globalAlpha=.12;ctx.lineWidth=.6;ctx.stroke();ctx.globalAlpha=1;
   ctx.lineWidth=.5;ctx.strokeStyle=th.border;ctx.lineJoin="round";
   DATA.countries.forEach(f=>{const i=o.fill?PREV_FILL[f.properties.id]:undefined;
-    ctx.beginPath();g(f);ctx.fillStyle=i===undefined?th.land:o.st.cats[i];ctx.fill();ctx.stroke()});
+    ctx.beginPath();g(f);if(i!==undefined||!o.st.relief){ctx.globalAlpha=o.st.relief?.62:1;ctx.fillStyle=i===undefined?th.land:o.st.cats[i];ctx.fill();ctx.globalAlpha=1}ctx.stroke()});
   ctx.restore();
 }
 let wiz=null;
@@ -2369,10 +2421,10 @@ function openWizard(fromNew){
        draw:cv=>wizPreview(cv,{st,view:"europa",proj:"conic",fill:true}),pick:()=>{choice.st=st}}))},
     {t:"Scegli il tipo di mappa",sub:"Il modo in cui la superficie della Terra viene stesa sul foglio.",
      items:()=>PROJS.map(pr=>({k:pr.k,name:pr.name,desc:pr.desc,on:choice.proj===pr.k,
-       draw:cv=>wizPreview(cv,{st:choice.st,view:pr.k==="conic"?"europa":"eurasia",proj:pr.k}),pick:()=>{choice.proj=pr.k}}))},
+       draw:cv=>wizPreview(cv,{st:choice.st,view:pr.k==="conic"?"europa":"eurasia",proj:pr.k,hq:true}),pick:()=>{choice.proj=pr.k}}))},
     {t:"Scegli la zona",get sub(){return "Le anteprime usano il tipo di mappa scelto: "+PROJS.find(x=>x.k===choice.proj).name+". Potrai sempre spostarti e ingrandire."},
      items:()=>ZONES.map(([k,n])=>({k,name:n,on:choice.view===k,desc:(k==="mondo"&&choice.proj==="conic")?"Per il mondo intero la conica diventa naturale.":"",
-       draw:cv=>wizPreview(cv,{st:choice.st,view:k,proj:choice.proj}),pick:()=>{choice.view=k}}))}
+       draw:cv=>wizPreview(cv,{st:choice.st,view:k,proj:choice.proj,hq:true}),pick:()=>{choice.view=k}}))}
   ];
   function render(){
     cancelAnimationFrame(raf);queue=[];
@@ -2406,7 +2458,7 @@ function openWizard(fromNew){
   function finish(){
     const st=choice.st;
     S=freshState();S.theme=st.theme;S.colors=Object.assign({},TH[st.theme]);S.font=st.font;
-    S.cats.forEach((c,i)=>{c.color=st.cats[i]||c.color});S.proj=choice.proj;S.view=choice.view;
+    S.cats.forEach((c,i)=>{c.color=st.cats[i]||c.color});S.relief=!!st.relief;if(S.relief)S.show.co=false;S.proj=choice.proj;S.view=choice.view;
     nextCat=3;hist.length=0;redo.length=0;selId=null;
     syncUI();setTool("paint");fullRender();svg.call(zoom.transform,d3.zoomIdentity);save();close();
   }
