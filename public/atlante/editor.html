@@ -722,8 +722,8 @@ const TH={
   bianco:{sea:"#ffffff",land:"#e4e4df",border:"#3d3d3b",text:"#1d1d1c"},
   notte:{sea:"#16222c",land:"#2c3a45",border:"#7f93a1",text:"#dfe7ec"}
 };
-const FONTS=[["Georgia","Georgia,'Times New Roman',serif"],["Palatino","'Palatino Linotype',Palatino,'Book Antiqua',serif"],["Times","'Times New Roman',Times,serif"],["Garamond","Garamond,Baskerville,'Times New Roman',serif"],["Arial","Arial,Helvetica,sans-serif"],["Helvetica","'Helvetica Neue',Helvetica,Arial,sans-serif"],["Trebuchet","'Trebuchet MS',Tahoma,sans-serif"],["Verdana","Verdana,Geneva,sans-serif"],["Courier","'Courier New',Courier,monospace"],["Impact","Impact,'Arial Narrow Bold',sans-serif"],["Corsivo","'Segoe Script','Brush Script MT',cursive"]];
-const FFmap={}; FONTS.forEach(f=>{FFmap[f[0]]=f[1]});
+const FONTS=[["Georgia","Georgia,'Times New Roman',serif"],["Palatino","'Palatino Linotype',Palatino,'Book Antiqua',serif"],["Times New Roman","'Times New Roman',Times,serif"],["Garamond","Garamond,Baskerville,'Times New Roman',serif"],["Arial","Arial,Helvetica,sans-serif"],["Helvetica","'Helvetica Neue',Helvetica,Arial,sans-serif"],["Trebuchet","'Trebuchet MS',Tahoma,sans-serif"],["Verdana","Verdana,Geneva,sans-serif"],["Courier","'Courier New',Courier,monospace"],["Impact","Impact,'Arial Narrow Bold',sans-serif"],["Corsivo","'Segoe Script','Brush Script MT',cursive"]];
+const FFmap={}; FONTS.forEach(f=>{FFmap[f[0]]=f[1]}); FFmap.Times=FFmap["Times New Roman"];
 const VIEWS={
   mondo:[-180,-56,180,84], europa:[-12,34,46,72], italia:[6,35.5,19,47.6], mediterraneo:[-12,10,60,50],
   mareneroucraina:[20,40,50,55.5], mo:[24,10,70,44], eurasia:[-12,2,150,78], asiaor:[60,-12,160,52],
@@ -798,7 +798,7 @@ function emptyFills(){const o={};LAYERS.forEach(l=>{o[l]={}});return o}
 function freshState(){
   return {
     title:"Titolo della carta", subtitle:"Sottotitolo o data", source:"",
-    view:"europa", proj:"conic", format:"fit", layoutv:3, relief:false, anim:{dur:10,cam:[],fev:[],base:null}, font:"Georgia",
+    view:"europa", proj:"conic", format:"fit", layoutv:3, relief:false, anim:{dur:10,cam:[],fev:[],base:null}, font:"Times New Roman",
     colors:Object.assign({},TH.atlante), theme:"atlante",
     layer:"countries", whole:false, gs:{mount:{},plain:{},lakes:{},rivers:{},seas:{}},
     cats:PALETTE.slice(0,2).map((c,i)=>({id:"k"+(i+1),name:"Categoria "+(i+1),color:c,hatch:false})), catv:2,
@@ -868,7 +868,17 @@ function makeProj(view,pk0,W,H,pad,frame){
   let p;
   if(pk==="merc")p=d3.geoMercator().rotate([-cx,0]);
   else if(pk==="natural")p=d3.geoNaturalEarth1().rotate([-cx,0]);
-  else if(pk==="conic")p=d3.geoConicConformal().rotate([-cx,0]).parallels([s+(n-s)*.25,s+(n-s)*.75]);
+  else if(pk==="conic"){
+    /* conica "dritta a nord": la costante del cono è limitata così che i meridiani ai bordi della zona
+       si inclinino al massimo di circa 4°; il meridiano centrale è sempre verticale */
+    const p1=s+(n-s)*.25,p2=s+(n-s)*.75,half=Math.max(1,(e-w)/2),R=Math.PI/180;
+    const t=x=>Math.tan(Math.PI/4+x*R/2);
+    let nc=Math.abs(p1-p2)<.5?Math.sin(p1*R):Math.log(Math.cos(p1*R)/Math.cos(p2*R))/Math.log(t(p2)/t(p1));
+    const lim=4/half,sg=Math.sign(cy)||1;
+    if(!isFinite(nc)||Math.abs(nc)>lim)nc=sg*lim;
+    if(Math.abs(nc)<.02)p=d3.geoMercator().rotate([-cx,0]);
+    else{const ph=Math.asin(Math.max(-1,Math.min(1,nc)))/R;p=d3.geoConicConformal().rotate([-cx,0]).parallels([ph,ph])}
+  }
   else if(pk==="azim")p=d3.geoAzimuthalEqualArea().rotate([-cx,-cy]);
   else p=d3.geoOrthographic().rotate([-cx,-cy]);
   const ext=[[pad,pad],[W-pad,H-pad]];
@@ -2980,7 +2990,7 @@ $("#extOpen").onclick=()=>openExternal();
 
 /* ================= procedura guidata: stile, tipo di mappa, zona ================= */
 const STYLES=[
-  {k:"roman",name:"Roman",tag:"Consigliato",desc:"Il classico da atlante: mare chiaro, terre color carta e carattere con grazie.",theme:"atlante",font:"Georgia",cats:["#b04a3c","#d9a441"]},
+  {k:"roman",name:"Roman",tag:"Consigliato",desc:"Il classico da atlante: mare chiaro, terre color carta e carattere con grazie.",theme:"atlante",font:"Times New Roman",cats:["#b04a3c","#d9a441"]},
   {k:"minimal",name:"Minimalista",desc:"Terra bianca, mare di un azzurro classico e carattere Arial: pulito e moderno.",theme:"minimal",font:"Arial",cats:["#e4572e","#f3a712"]},
   {k:"fisica",name:"Fisica",tag:"Nuovo",desc:"Rilievi, deserti, foreste e fondali come in una foto dal satellite, tipo Google Earth.",theme:"fisica",font:"Helvetica",cats:["#e63946","#ffd166"],relief:true},
   {k:"antica",name:"Carta antica",desc:"Toni caldi da pergamena e carattere Palatino, per le carte storiche.",theme:"carta",font:"Palatino",cats:["#8c3b2a","#5b7046"]},
