@@ -2813,6 +2813,115 @@ const UKR2014={k:"ukr2014",name:"Crimea e Donbas (2014-2022)",desc:"La Crimea an
    title:"Ucraina: i territori occupati prima del 2022",subtitle:"Crimea e repubbliche separatiste del Donbas",
    cats:[{name:"Annessa dalla Russia (2014)",color:"#7a2e8a",ids:["Crimea"]},
          {name:"Repubbliche separatiste",color:"#b04a3c",ids:["Repubblica Popolare di Doneck","Repubblica Popolare di Lugansk"]}]};
+
+/* --- linea del fronte in Ucraina ---
+   Dati: Wikipedia in inglese, moduli "Russo-Ukrainian war overview/detailed map" (CC BY-SA 4.0).
+   Ogni località ha uno stato (ucraina, russa, contesa): le celle di Voronoi delle località russe,
+   unite e ritagliate sul territorio ucraino, danno l'area occupata; il loro bordo dentro l'Ucraina è la linea del fronte.
+   È un'approssimazione: la precisione dipende dalla densità delle località. */
+const FRONT_SNAP="ucraina/fronte-wikipedia.json";
+const FRONT_API="https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content%7Ctimestamp&rvslots=main&format=json&formatversion=2&origin=*&titles="+encodeURIComponent("Module:Russo-Ukrainian war overview map|Module:Russo-Ukrainian war detailed map");
+const FRONT_COL={occ:"#c0392b",line:"#6e0f0f",con:"#e08e2b"};
+let frontSnap=null;
+function parseFrontLua(texts){ /* stesso algoritmo di scripts/update-front-snapshot.mjs */
+  const pts=new Map(),byName=new Map();
+  const st=m=>m==="rus"?1:m==="ukr"?0:(m==="con"||m==="shr"||/^[ru](NN|NE|EE|SE|SS|SW|WW|NW)$/.test(m))?2:-1;
+  const nameOf=l=>{if(!l)return "";const m=/\[\[([^\]]+)\]\]/.exec(l);const x=m?m[1]:l;return x.split("|").pop().trim()};
+  texts.forEach(txt=>{
+    txt.split("\n").forEach(line=>{
+      if(!/\blat\s*=/.test(line)||!/\bmark\s*=\s*mk\./.test(line))return;
+      const la=/\blat\s*=\s*"?(-?[\d.]+)/.exec(line),lo=/\blong\s*=\s*"?(-?[\d.]+)/.exec(line),mk=/\bmark\s*=\s*mk\.(\w+)/.exec(line);
+      if(!la||!lo||!mk)return;const v=st(mk[1]);if(v<0)return;
+      const lab=/\blabel\s*=\s*"([^"]*)"/.exec(line),q=[Math.round(+lo[1]*1000)/1000,Math.round(+la[1]*1000)/1000,v],key=q[0]+","+q[1];
+      pts.set(key,q);const n=nameOf(lab&&lab[1]);if(n)byName.set(n,key)});
+    for(const m of txt.matchAll(/mm\["([^"]+)"\]\.mark\s*=\s*mk\.(\w+)/g)){const key=byName.get(m[1]),v=st(m[2]);if(key&&v>=0)pts.get(key)[2]=v}
+  });
+  return [...pts.values()];
+}
+async function loadFront(live){
+  if(!live){if(!frontSnap){const r=await fetch(FRONT_SNAP);if(!r.ok)throw new Error("snap");frontSnap=await r.json()}return frontSnap}
+  const r=await fetch(FRONT_API);if(!r.ok)throw new Error("api");const j=await r.json();
+  const pages=(j.query&&j.query.pages)||[],get=t=>pages.find(x=>x.title===t);
+  const ov=get("Module:Russo-Ukrainian war overview map"),de=get("Module:Russo-Ukrainian war detailed map");
+  const txt=x=>x&&x.revisions&&x.revisions[0]&&x.revisions[0].slots&&x.revisions[0].slots.main&&x.revisions[0].slots.main.content||"";
+  const pts=parseFrontLua([txt(ov),txt(de)]),n=[0,0,0];pts.forEach(q=>n[q[2]]++);
+  if(pts.length<300||n[0]<50||n[1]<50)throw new Error("dati");
+  const ts=[ov,de].map(x=>x&&x.revisions&&x.revisions[0].timestamp||"").sort().pop();
+  return {pts,updated:(ts||new Date().toISOString()).slice(0,10),live:true};
+}
+const dateIt=d=>{const x=new Date(d+"T12:00:00");return isFinite(x)?x.toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"}):d};
+function ringIn(r,x,y){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function inMP(mp,x,y){for(const poly of mp){if(!ringIn(poly[0],x,y))continue;let hole=false;for(let h=1;h<poly.length;h++)if(ringIn(poly[h],x,y)){hole=true;break}if(!hole)return true}return false}
+function chaikin(r,it){for(let k=0;k<it;k++){const o=[],n=r.length;for(let i=0;i<n;i++){const a=r[i],b=r[(i+1)%n];o.push([.75*a[0]+.25*b[0],.75*a[1]+.25*b[1]],[.25*a[0]+.75*b[0],.25*a[1]+.75*b[1]])}r=o}return r}
+const ringArea=r=>Math.abs(sArea(r));
+function ukrPoly(){
+  const parts=[],add=g=>{if(!g)return;if(g.type==="Polygon")parts.push([g.coordinates]);else if(g.type==="MultiPolygon")parts.push(g.coordinates)};
+  add((DATA.countries.find(f=>f.properties.id==="UKR")||{}).geometry);
+  DATA.contested.filter(f=>f.properties.n==="Crimea").forEach(f=>add(f.geometry));
+  return parts.length>1?pc.union(...parts):parts[0];
+}
+function computeFront(pts){
+  const kx=Math.cos(48.5*Math.PI/180),box=[18,41,44,56];
+  const P=pts.filter(q=>q[0]>box[0]&&q[0]<box[2]&&q[1]>box[1]&&q[1]<box[3]);
+  const vor=d3.Delaunay.from(P,q=>q[0]*kx,q=>q[1]).voronoi([box[0]*kx,box[1],box[2]*kx,box[3]]);
+  const cells=[[],[],[]];
+  P.forEach((q,i)=>{const c=vor.cellPolygon(i);if(c)cells[q[2]].push([c.map(v=>[v[0]/kx,v[1]])])});
+  const ukr=ukrPoly();
+  const smooth=mp=>mp.map(poly=>poly.map(rg=>{const sm=chaikin(rg.slice(0,-1),3);return sm.concat([sm[0]])}));
+  const clean=mp=>mp.filter(poly=>ringArea(poly[0])>.004);
+  const ru=cells[1].length?smooth(pc.union(...cells[1])):[];
+  const occ=ru.length?clean(pc.intersection(ru,ukr)):[];
+  let con=[];
+  if(cells[2].length){con=pc.intersection(smooth(pc.union(...cells[2])),ukr);if(occ.length&&con.length)con=pc.difference(con,occ);con=clean(con)}
+  /* linea: bordo dell'area russa che cade dentro l'Ucraina */
+  const lines=[];
+  ru.forEach(poly=>poly.forEach(rg=>{
+    const dense=[];for(let i=0;i<rg.length-1;i++){const a=rg[i],b=rg[i+1],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.03));for(let k=0;k<n;k++)dense.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}
+    let run=[];const flush=()=>{if(run.length>1){let L=0;for(let i=1;i<run.length;i++)L+=Math.hypot(run[i][0]-run[i-1][0],run[i][1]-run[i-1][1]);if(L>.25)lines.push(run)}run=[]};
+    dense.forEach(v=>{if(inMP(ukr,v[0],v[1]))run.push(v);else flush()});
+    /* ricuce l'inizio e la fine dell'anello se entrambi sono dentro */
+    if(run.length&&lines.length&&dense.length&&inMP(ukr,dense[0][0],dense[0][1])&&lines[lines.length-1][0]===dense[0]){const f=lines.pop();run=run.concat(f)}
+    flush();
+  }));
+  return {occ,con,lines,n:P.length};
+}
+const geoMP=mp=>({type:"MultiPolygon",coordinates:mp.map(poly=>{const g={type:"Polygon",coordinates:poly};return d3.geoArea(g)>2*Math.PI?poly.map(r=>r.slice().reverse()):poly})});
+function frontPreview(cv,res){
+  const dpr=Math.min(2,window.devicePixelRatio||1),w=320,h=200;cv.width=w*dpr;cv.height=h*dpr;
+  const ctx=cv.getContext("2d"),th=S.relief?{sea:"#0a2448",land:"#9a9a6a",border:"#ffffff"}:S.colors;
+  const p=makeProj("mareneroucraina",S.proj,w,h,10,true).p,g0=d3.geoPath(p);
+  const b=g0.bounds(geoMP(ukrPoly()));
+  const k=Math.min(w/(b[1][0]-b[0][0]),h/(b[1][1]-b[0][1]))*.92,tx=w/2-k*(b[0][0]+b[1][0])/2,ty=h/2-k*(b[0][1]+b[1][1])/2;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=th.sea;ctx.fillRect(0,0,w,h);ctx.setTransform(dpr*k,0,0,dpr*k,dpr*tx,dpr*ty);
+  const g=d3.geoPath(p,ctx);ctx.lineJoin="round";ctx.lineWidth=.6/k;ctx.strokeStyle=th.border;
+  DATA.countries.forEach(f=>{ctx.beginPath();g(f);ctx.fillStyle=th.land;ctx.fill();ctx.stroke()});
+  if(!res)return;
+  const poly=(mp,c,a)=>{ctx.beginPath();g(geoMP(mp));ctx.globalAlpha=a;ctx.fillStyle=c;ctx.fill();ctx.globalAlpha=1};
+  poly(res.occ,FRONT_COL.occ,.5);poly(res.con,FRONT_COL.con,.6);
+  ctx.beginPath();g({type:"MultiLineString",coordinates:res.lines});ctx.lineWidth=1.6/k;ctx.strokeStyle=FRONT_COL.line;ctx.stroke();
+}
+function applyFront(fd,res){
+  res=res||computeFront(fd.pts);
+  if(!res.occ.length){toast("Non sono riuscito a ricavare la linea del fronte da questi dati");return}
+  pushH();
+  const isNew=S.title==="Titolo della carta",when=dateIt(fd.updated);
+  if(S.view!=="mareneroucraina"){S.view="mareneroucraina";$("#view").value=S.view}
+  const feats=[];
+  res.occ.forEach(poly=>feats.push({type:"Feature",properties:{fill:FRONT_COL.occ,stroke:FRONT_COL.occ,"fill-opacity":.42},geometry:{type:"Polygon",coordinates:[poly[0]]}}));
+  res.con.forEach(poly=>feats.push({type:"Feature",properties:{fill:FRONT_COL.con,stroke:FRONT_COL.con,"fill-opacity":.7,zona:"contesa"},geometry:{type:"Polygon",coordinates:[poly[0]]}}));
+  res.lines.forEach(l=>feats.push({type:"Feature",properties:{stroke:FRONT_COL.line,"stroke-width":2.6},geometry:{type:"LineString",coordinates:l}}));
+  const objs=geoToObjects({type:"FeatureCollection",features:feats},FRONT_COL.occ);
+  objs.forEach((o,i)=>{o.id=S.nid++;delete o.name;if(o.t==="area"){o.w=.5;if(o.fc===FRONT_COL.con)o.fs="hatch"}S.ann.push(o)});
+  const L=S.legend;
+  L.labels["area:"+FRONT_COL.occ+":"+FRONT_COL.occ+":solid"]="Occupato dalla Russia";
+  L.labels["area:"+FRONT_COL.con+":"+FRONT_COL.con+":hatch"]="Zona contesa";
+  L.labels["line:"+FRONT_COL.line+":0:none"]="Linea del fronte";
+  if(isNew){S.title="Guerra in Ucraina: la linea del fronte";S.subtitle="Situazione al "+when;$("#title").value=S.title;$("#subtitle").value=S.subtitle}
+  setSource("Fonte: Wikipedia, “Russo-Ukrainian war detailed map” (CC BY-SA 4.0), dati al "+when+"; linea ricavata dalle località, approssimata");
+  L.show=true;
+  syncUI();fullRender();fitToGeo({type:"FeatureCollection",features:objs.filter(o=>o.t==="area").map(o=>({type:"Feature",properties:{},geometry:{type:"Polygon",coordinates:[closeRing(o.pts)]}}))});afterChange();
+  toast("Linea del fronte aggiunta: aree e linea si modificano come tutti gli altri oggetti");
+}
 function presetFeats(pr){const names=new Set();pr.cats.forEach(c=>c.ids.forEach(n=>names.add(n)));return DATA.contested.filter(f=>names.has(f.properties.n))}
 function extPreview(cv,pr){
   const dpr=Math.min(2,window.devicePixelRatio||1),w=320,h=200;cv.width=w*dpr;cv.height=h*dpr;
@@ -2976,9 +3085,23 @@ function openExternal(tab){
     const body=extOv.querySelector(".wz-body");
     if(cur==="defacto"){const g=document.createElement("div");g.className="wz-grid";body.appendChild(g);cards(DEFACTO,g)}
     else if(cur==="ucraina"){
-      const g=document.createElement("div");g.className="wz-grid";body.appendChild(g);cards([UKR2014],g);
+      const g=document.createElement("div");g.className="wz-grid";body.appendChild(g);
+      const fb=document.createElement("button");fb.type="button";fb.className="wz-card";
+      const fcv=document.createElement("canvas");fb.appendChild(fcv);
+      fb.insertAdjacentHTML("beforeend",'<span class="wz-t">Linea del fronte (oggi)</span><span class="wz-d">Territori occupati dalla Russia, zone contese e linea del fronte, ricavati dalle località segnate sulla mappa di Wikipedia.</span><span class="wz-sw"><i style="background:'+FRONT_COL.occ+'" title="Occupato dalla Russia"></i><i style="background:'+FRONT_COL.con+'" title="Zona contesa"></i><i style="background:'+FRONT_COL.line+'" title="Linea del fronte"></i></span><span class="wz-src">Caricamento dei dati…</span>');
+      g.appendChild(fb);cards([UKR2014],g);
+      let fd=null,fres=null;const fsrc=fb.querySelector(".wz-src");
+      const show=(d,label)=>{fd=d;fres=computeFront(d.pts);frontPreview(fcv,fres);fsrc.textContent="Fonte: Wikipedia, "+label+" "+dateIt(d.updated)};
+      frontPreview(fcv,null);
+      loadFront(false).then(d=>show(d,"dati al")).catch(()=>{fsrc.textContent="Dati non disponibili: prova ad aggiornare da Wikipedia"});
+      fb.onclick=()=>{if(!fd){toast("Sto ancora caricando i dati…");return}close();applyFront(fd,fres)};
+      const upd=document.createElement("div");upd.className="wz-box";
+      upd.innerHTML='<p>La mappa usa una copia dei dati salvata sul sito. Puoi scaricare subito la versione più recente da Wikipedia: la linea viene ricalcolata e l’anteprima si aggiorna.</p><button class="pbtn" type="button">Aggiorna con gli ultimi dati di Wikipedia</button><p class="note" style="margin:0">La linea è un’approssimazione ricavata dalle località controllate da ciascuna parte: più località ci sono in una zona, più è precisa. Le mappe di siti come liveuamap o DeepStateMap non si possono ripubblicare senza il permesso dei loro autori.</p>';
+      body.appendChild(upd);
+      const ub=upd.querySelector("button");ub.onclick=()=>{ub.disabled=true;ub.textContent="Scarico i dati…";
+        loadFront(true).then(d=>{show(d,"aggiornata al");ub.textContent="Dati aggiornati: clicca la scheda per aggiungerli"}).catch(()=>{ub.disabled=false;ub.textContent="Aggiorna con gli ultimi dati di Wikipedia";toast("Non riesco a raggiungere Wikipedia: riprova tra poco")})};
       const h=document.createElement("h2");h.style.fontSize="20px";h.textContent="Importa una mappa del conflitto";body.appendChild(h);
-      fileBox(body,"","Hai un file GeoJSON o KML della linea del fronte che puoi riutilizzare? Importalo qui e scrivi la fonte. Le mappe di siti come liveuamap o DeepStateMap si possono pubblicare solo con il permesso dei loro autori.");
+      fileBox(body,"","Hai un altro file GeoJSON o KML del conflitto che puoi riutilizzare? Importalo qui e scrivi la fonte.");
     }else fileBox(body,"","Scegli un file e indica da dove viene: la fonte comparirà in basso a destra sulla carta.");
     extOv.querySelectorAll(".wz-tabs li").forEach(li=>{const go=()=>{cur=li.dataset.k;render()};li.onclick=go;li.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
     extOv.querySelector("#extClose").onclick=close;
