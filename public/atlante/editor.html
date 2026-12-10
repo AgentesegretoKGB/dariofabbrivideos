@@ -126,7 +126,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .lyr-bar{display:flex;align-items:center;gap:4px;padding:10px 12px 6px 18px}
 .lyr-bar .lyr-h{flex:1;font:700 13px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
 .lyr-sub{border-top:1px solid var(--line);margin-top:8px}
-#layers{min-height:60px;padding:0 6px 4px}
+#layers{min-height:60px;padding:0 6px 36px}
 #layers .empty{padding:8px 12px;color:var(--mute);font-size:12.5px;line-height:1.4}
 .lr{display:flex;align-items:center;gap:4px;height:30px;padding-right:4px;border-radius:6px;cursor:pointer;user-select:none;position:relative;font-size:13px}
 .lr:hover{background:var(--panel2)}
@@ -233,6 +233,26 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 #tl .tl-key.start{width:8px;height:8px;margin-left:-4px;top:10px;background:var(--panel2)}
 .tlmenu{position:fixed;z-index:80;width:250px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:12px;display:grid;gap:8px;font-size:13px;max-height:80vh;overflow:auto}
 .tlmenu b{font-size:13.5px}
+#aeBox{display:grid;gap:10px;font-size:13px}
+#aeBox .f{display:grid;gap:4px;font-size:12px;color:var(--mute)}
+#aeBox .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#aeBox input,#aeBox select{height:32px;width:100%}
+#aeBox .sub{font:600 12px var(--font-ui);text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-top:4px}
+#aeBox .btns{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}
+#pAnimEdit{order:2}
+body:not(.mode-anim) .anb{display:none!important}
+.anb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.anmenu{position:fixed;z-index:85;min-width:200px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:6px;display:grid;gap:1px}
+.anmenu b{font:600 11.5px var(--font-ui);text-transform:uppercase;letter-spacing:.06em;color:var(--mute);padding:6px 8px 4px}
+.anmenu button{all:unset;box-sizing:border-box;cursor:pointer;padding:7px 10px;border-radius:6px;font-size:13px}
+.anmenu button:hover,.anmenu button:focus-visible{background:var(--accent-soft)}
+.alist{display:grid;gap:4px}
+.alist button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:var(--panel2)}
+.alist button:hover{border-color:var(--accent)}
+.alist button .k{font:600 11px var(--font-ui);text-transform:uppercase;letter-spacing:.05em;color:var(--mute);min-width:86px}
+.alist button .n{flex:1}
+.alist button .tm{color:var(--mute);font-size:12px;white-space:nowrap}
+.alist .none{font-size:13px;padding:4px 2px}
 .tlmenu .f{display:grid;gap:3px;font-size:12px;color:var(--mute)}
 .tlmenu .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tlmenu input,.tlmenu select{height:30px;width:100%}
@@ -381,6 +401,9 @@ body.cam-rec #props{visibility:hidden;pointer-events:none}
       <button class="ib" data-t="sym" data-ic="sym" data-tip="Simboli e icone"></button>
       <button class="ib" id="imgBtn" data-ic="img" data-tip="Carica un’immagine da sovrapporre alla mappa"></button>
       <button class="ib" data-t="erase" data-ic="erase" data-tip="Gomma: cancella un oggetto"></button>
+      <button class="ib anb" id="addIn" data-tip="Aggiungi un’animazione in entrata" aria-label="Animazione in entrata"><svg viewBox="0 0 24 24"><rect x="9.5" y="4" width="11" height="16" rx="2"/><path d="M2.5 12h10M9.5 8.5L13 12l-3.5 3.5"/></svg></button>
+      <button class="ib anb" id="addMid" data-tip="Aggiungi un’animazione" aria-label="Animazione"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M7 12c1.5-3 3.5-3 5 0s3.5 3 5 0"/></svg></button>
+      <button class="ib anb" id="addOut" data-tip="Aggiungi un’animazione in uscita" aria-label="Animazione in uscita"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="11" height="16" rx="2"/><path d="M11 12h10.5M18 8.5l3.5 3.5-3.5 3.5"/></svg></button>
     </div>
     <input type="file" id="imgIn" accept="image/*" style="display:none">
     <span class="sep"></span>
@@ -422,6 +445,11 @@ body.cam-rec #props{visibility:hidden;pointer-events:none}
     <button type="button" role="tab" data-tab="map">Mappa</button>
     <button type="button" role="tab" data-tab="file">File</button>
   </div>
+  <div class="ptabs" id="aTabs" role="tablist" aria-label="Pannello animazioni" hidden>
+    <button type="button" role="tab" data-atab="edit">Modifica</button>
+    <button type="button" role="tab" data-atab="export">Esporta</button>
+  </div>
+  <section class="psec" id="pAnimEdit"><div class="sec" id="aeBox"></div></section>
   <div class="ph" id="propTitle">Esporta</div>
 
   <section class="psec" id="pAnim"><h3>Animazioni</h3><div class="sec">
@@ -1628,7 +1656,8 @@ function drawHandles(){
 }
 var pTab="map";
 document.querySelectorAll("#pTabs button").forEach(b=>b.onclick=()=>{pTab=b.dataset.tab;renderProps()});
-function select(o){selId=o?o.id:null;selFeat=null;selPanel=null;drawHandles();syncOpt();renderObjList()}
+document.querySelectorAll("#aTabs button").forEach(b=>b.onclick=()=>{aTab=b.dataset.atab;renderProps()});
+function select(o){if(typeof aEdit!=="undefined"&&aEdit&&(!o||o.id!==aEdit.oid))aEdit=null;selId=o?o.id:null;selFeat=null;selPanel=null;drawHandles();syncOpt();renderObjList()}
 
 /* ================= titolo, legenda, fonte ================= */
 function legendEntries(all){
@@ -3106,9 +3135,9 @@ function renderTimeline(){
     tr.addEventListener("pointerdown",e=>{if(e.button||(e.target!==tr))return;stopPlay();applyTime(tFromX(tr,e.clientX),{cam:true});if(rw.o){setTool("select");select(rw.o);drawAnn();renderTimeline()}});
     if(rw.fill){
       [...new Set(S.anim.fev.map(e=>e.t))].forEach(t0=>{let ref=t0;
-        const d=document.createElement("div");d.className="tl-key fill";d.style.left=pct(t0);d.title=fmtT(t0)+" · cambio di colore dei paesi · clic destro per modificare";tr.appendChild(d);
+        const d=document.createElement("div");d.className="tl-key fill";d.style.left=pct(t0);d.title=fmtT(t0)+" · cambio di colore dei paesi · clic per modificare";tr.appendChild(d);
         let pushed=false;
-        dragOn(d,ev=>{if(!pushed){pushH();pushed=true}const t=r2(tFromX(tr,ev.clientX));S.anim.fev.forEach(e=>{if(e.t===ref)e.t=t});ref=t;d.style.left=pct(t)},(ev,moved)=>{if(moved){ANIM.lastFills="";done()}else{stopPlay();applyTime(ref,{cam:true})}});
+        dragOn(d,ev=>{if(!pushed){pushH();pushed=true}const t=r2(tFromX(tr,ev.clientX));S.anim.fev.forEach(e=>{if(e.t===ref)e.t=t});ref=t;d.style.left=pct(t)},(ev,moved)=>{if(moved){ANIM.lastFills="";done()}else{stopPlay();applyTime(ref,{cam:true});d.oncontextmenu(ev)}});
         d.oncontextmenu=ev=>tlMenu(ev,"Cambio di colore dei paesi",[{label:"Istante (s)",type:"num",step:.1,get:()=>ref,set:v=>{v=Math.max(0,Math.min(dur,r2(v)));S.anim.fev.forEach(e=>{if(e.t===ref)e.t=v});ref=v;ANIM.lastFills=""}}],
           ()=>{S.anim.fev=S.anim.fev.filter(e=>e.t!==ref);ANIM.lastFills=""});
       });
@@ -3116,10 +3145,10 @@ function renderTimeline(){
     }
     if(rw.o){lb.onclick=()=>{setTool("select");select(rw.o);drawAnn();renderTimeline()};
       const an=rw.o.an,tout=(an.out==null||an.out==="")?dur:Math.min(dur,+an.out);
-      const bar=document.createElement("div");bar.className="tl-barx";bar.style.left=pct(an.in);bar.style.width=(Math.max(0,tout-an.in)/dur*100)+"%";bar.title="Quando l’oggetto è visibile · clic destro per modificare";tr.appendChild(bar);
-      bar.oncontextmenu=ev=>visMenu(ev,rw.o);
+      const bar=document.createElement("div");bar.className="tl-barx";bar.style.left=pct(an.in);bar.style.width=(Math.max(0,tout-an.in)/dur*100)+"%";bar.title="Quando l’oggetto è visibile · clic per modificare";tr.appendChild(bar);
+      bar.oncontextmenu=ev=>{select(rw.o);visMenu(ev,rw.o)};bar.onclick=ev=>{stopPlay();setTool("select");select(rw.o);drawAnn();visMenu(ev,rw.o);renderTimeline()};
       [["in",an.in],["out",tout]].forEach(([w,tv])=>{const ed=document.createElement("div");ed.className="tl-edge";ed.style.left=pct(tv);ed.title=w==="in"?"Trascina: quando compare":"Trascina: quando scompare";tr.appendChild(ed);
-        ed.oncontextmenu=ev=>visMenu(ev,rw.o);
+        ed.oncontextmenu=ev=>{select(rw.o);visMenu(ev,rw.o)};
         dragOn(ed,ev=>{const t=r2(tFromX(tr,ev.clientX));if(w==="in")an.in=Math.min(t,tout);else an.out=t>=dur-.01?null:Math.max(t,an.in);
           const tt=w==="in"?an.in:(an.out==null?dur:an.out);ed.style.left=pct(tt);const o2=an.out==null?dur:an.out;bar.style.left=pct(an.in);bar.style.width=(Math.max(0,o2-an.in)/dur*100)+"%"},
           ()=>{applyTime(ANIM.t);save();renderTimeline()})});
@@ -3127,16 +3156,16 @@ function renderTimeline(){
     const ks=rw.keys;
     ks.forEach((k,i)=>{
       if(i===0){ /* stato di partenza: piccolo rombo */
-        const d=document.createElement("div");d.className="tl-key start "+rw.cls;d.style.left=pct(k.t);d.title="Stato di partenza a "+fmtT(k.t)+" · clic destro per modificare";tr.appendChild(d);
+        const d=document.createElement("div");d.className="tl-key start "+rw.cls;d.style.left=pct(k.t);d.title="Stato di partenza a "+fmtT(k.t)+" · clic per modificare";tr.appendChild(d);
         let pushed=false;
-        dragOn(d,ev=>{if(!pushed){pushH();pushed=true}const lim=ks[1]?segStart(k,ks[1])-.05:dur;k.t=Math.max(0,Math.min(lim,r2(tFromX(tr,ev.clientX))));d.style.left=pct(k.t)},(ev,moved)=>{if(moved)done();else{stopPlay();applyTime(k.t,{cam:true})}});
-        d.oncontextmenu=ev=>keyMenu(ev,rw,k,i,true);
+        dragOn(d,ev=>{if(!pushed){pushH();pushed=true}const lim=ks[1]?segStart(k,ks[1])-.05:dur;k.t=Math.max(0,Math.min(lim,r2(tFromX(tr,ev.clientX))));d.style.left=pct(k.t)},(ev,moved)=>{if(moved)done();else{stopPlay();applyTime(k.t,{cam:true});if(rw.o){setTool("select");select(rw.o);drawAnn()}else select(null);keyMenu(ev,rw,k,i,true);renderTimeline()}});
+        d.oncontextmenu=ev=>{if(rw.o)select(rw.o);keyMenu(ev,rw,k,i,true)};
         return;
       }
       const a=ks[i-1],nx=ks[i+1],s0=segStart(a,k);
       const b=document.createElement("div");b.className="tl-blk "+rw.cls;b.style.left=pct(s0);b.style.width=(Math.max(0,k.t-s0)/dur*100)+"%";
       b.innerHTML=blkIcons(rw,a,k)+'<span class="eg l"></span><span class="eg r"></span>';
-      b.title=(rw.isCam?"Visuale":"Animazione")+" da "+fmtT(s0)+" a "+fmtT(k.t)+" · trascina per spostare, i bordi per allungare · clic destro per i parametri";
+      b.title=(rw.isCam?"Visuale":"Animazione")+" da "+fmtT(s0)+" a "+fmtT(k.t)+" · trascina per spostare, i bordi per allungare · clic per i parametri";
       tr.appendChild(b);
       const maxT=()=>nx?(nx.s!=null?Math.min(+nx.s,nx.t-.05):nx.t-.05):dur;
       let pushed=false,base=null;const P=()=>{if(!pushed){pushH();pushed=true}};
@@ -3145,8 +3174,8 @@ function renderTimeline(){
       dragOn(b.querySelector(".eg.r"),ev=>{P();k.t=Math.max(segStart(a,k)+.05,Math.min(maxT(),r2(tFromX(tr,ev.clientX))));redraw()},(ev,m)=>{if(m)done()});
       dragOn(b,ev=>{P();if(!base){base={x:tFromX(tr,ev.clientX),s:segStart(a,k),t:k.t}}
         let dt=r2(tFromX(tr,ev.clientX)-base.x);dt=Math.max(a.t-base.s,Math.min(maxT()-base.t,dt));k.s=r2(base.s+dt);k.t=r2(base.t+dt);redraw()},
-        (ev,moved)=>{if(moved)done();else{stopPlay();applyTime(k.t,{cam:true});if(rw.o){setTool("select");select(rw.o);drawAnn()}}});
-      b.oncontextmenu=ev=>keyMenu(ev,rw,k,i,false);
+        (ev,moved)=>{if(moved)done();else{stopPlay();applyTime(k.t,{cam:true});if(rw.o){setTool("select");select(rw.o);drawAnn()}else select(null);keyMenu(ev,rw,k,i,false);renderTimeline()}});
+      b.oncontextmenu=ev=>{if(rw.o)select(rw.o);keyMenu(ev,rw,k,i,false)};
     });
     if(rw.o)fxRows(rw.o);
   });
@@ -3176,21 +3205,18 @@ function renderTimeline(){
     lst.forEach(fx=>{
       const tr=lanes[fx.lane];
       const b=document.createElement("div");b.className="tl-blk fx "+fx.cls;
-      const lay=()=>{const g=fx.get();b.style.left=pct(Math.max(0,g[0]));b.style.width=(Math.max(0,Math.min(dur,g[1])-Math.max(0,g[0]))/dur*100)+"%";b.title=fx.lab+": "+fx.name+" · da "+fmtT(g[0])+" a "+fmtT(g[1])+" · trascina per spostare, i bordi per cambiare la durata · clic destro per i valori"};
+      const lay=()=>{const g=fx.get();b.style.left=pct(Math.max(0,g[0]));b.style.width=(Math.max(0,Math.min(dur,g[1])-Math.max(0,g[0]))/dur*100)+"%";b.title=fx.lab+": "+fx.name+" · da "+fmtT(g[0])+" a "+fmtT(g[1])+" · trascina per spostare, i bordi per cambiare la durata · clic per i valori"};
       b.innerHTML='<span class="t"></span><span class="eg l"></span><span class="eg r"></span>';b.querySelector(".t").textContent=fx.name;lay();tr.appendChild(b);
       let pushed=false,base=null;const P=()=>{if(!pushed){pushH();pushed=true}};
-      const fin=(ev,m)=>{base=null;if(m)done();else{stopPlay();applyTime(fx.get()[0],{cam:true});setTool("select");select(o);drawAnn();renderTimeline()}};
+      const fin=(ev,m)=>{base=null;if(m)done();else{stopPlay();applyTime(fx.get()[0],{cam:true});setTool("select");select(o);drawAnn();fxEdit(o,fx.k,fx.m);renderTimeline()}};
       dragOn(b.querySelector(".eg.l"),ev=>{P();const g=fx.get(),t=r2(tFromX(tr,ev.clientX));fx.set(Math.min(t,g[1]-.05),g[1],"l");lay()},fin);
       dragOn(b.querySelector(".eg.r"),ev=>{P();const g=fx.get(),t=r2(tFromX(tr,ev.clientX));fx.set(g[0],Math.max(t,g[0]+.05),"r");lay()},fin);
       dragOn(b,ev=>{P();const g=fx.get();if(!base)base={x:tFromX(tr,ev.clientX),a:g[0],b:g[1]};
         let dt=r2(tFromX(tr,ev.clientX)-base.x);dt=Math.max(-base.a,Math.min(dur-base.b,dt));fx.set(r2(base.a+dt),r2(base.b+dt),"m");lay()},fin);
-      b.oncontextmenu=ev=>tlMenu(ev,fx.lab+": "+fx.name,[
-        {label:"Inizio (s)",type:"num",step:.1,half:true,get:()=>r2(fx.get()[0]),set:v=>{if(v==null||!isFinite(v))return;const g=fx.get();fx.set(r2(v),r2(v+(g[1]-g[0])),"m")}},
-        {label:"Durata (s)",type:"num",step:.1,half:true,get:()=>r2(fx.get()[1]-fx.get()[0]),set:v=>{if(!(v>0))return;const g=fx.get();if(fx.k==="out")fx.set(r2(g[1]-v),g[1],"l");else fx.set(g[0],r2(g[0]+v),"r")}}
-      ],()=>{if(fx.k==="in"){an.fx="none";an.in=0;delete an.fd}else if(fx.k==="out"){an.ofx="none";an.out=null;delete an.od}else{an.mids=getMids(an).filter(x=>x!==fx.m)}},"Togli l’effetto");
+      b.oncontextmenu=ev=>{ev.preventDefault();select(o);fxEdit(o,fx.k,fx.m)};
     });
   }
-  if(rows.length<=1){const em=document.createElement("div");em.className="tl-empty";em.textContent="Porta l’indicatore rosso su un istante e sposta un oggetto o la carta: comparirà qui un blocco di animazione. Clic destro su un blocco per i parametri.";trks.appendChild(em);labs.appendChild(document.createElement("div"))}
+  if(rows.length<=1){const em=document.createElement("div");em.className="tl-empty";em.textContent="Porta l’indicatore rosso su un istante e sposta un oggetto o la carta: comparirà qui un blocco di animazione. Clic su un blocco per i parametri.";trks.appendChild(em);labs.appendChild(document.createElement("div"))}
   const h=document.createElement("div");h.className="tl-head";trks.appendChild(h);
   renderPlayhead();
 }
@@ -3238,56 +3264,21 @@ function getMids(an){
 function afxOut(an){return an.ofx!==undefined?an.ofx:((an.fx||"none")==="none"?"none":"fade")}
 var afxOpen={};
 function renderAnimObj(o){
-  const box=$("#afxBox");if(!box)return;
-  const an=o.an||{},dur=S.anim.dur,AN=()=>((byId(o.id)||o).an||{});
-  const sig=JSON.stringify([o.id,o.t,an.fx||"none",afxOut(an),getMids(an).map(m=>m.fx),afxOpen,!!o.an]);
-  if(box.dataset.sig===sig&&box._sync){box._sync.forEach(f=>f());return}
-  box.dataset.sig=sig;box.innerHTML="";const syncs=box._sync=[];
-  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-  const num=(label,get,set,o_)=>{o_=o_||{};const l=el("label","f"+(o_.full?" full":""));l.append(document.createTextNode(label));
-    const wrapI=o_.now?el("div","now"):l;const i=el("input");i.type="number";i.step=o_.step||.1;if(o_.min!=null)i.min=o_.min;if(o_.max!=null)i.max=o_.max;
-    if(o_.ph)i.placeholder=o_.ph;const put=()=>{if(document.activeElement===i)return;const v=get();i.value=v==null?"":Math.round(v*100)/100};put();
-    syncs.push(put);
-    i.onchange=()=>{const x=i.value===""?null:+i.value;if(x!=null&&!isFinite(x))return;anEdit(a=>set(a,x))};
-    if(o_.now){const b=el("button","pbtn","Adesso");b.type="button";b.setAttribute("data-tip","Usa l’istante dell’indicatore rosso");b.onclick=()=>anEdit(a=>set(a,r2(ANIM.t)));wrapI.append(i,b);l.appendChild(wrapI)}else l.appendChild(i);
-    return l};
-  const sel_=(label,opts,get,set,full)=>{const l=el("label","f"+(full?" full":""));l.append(document.createTextNode(label));const s_=el("select");
-    opts.forEach(x=>{const op=el("option",null,x[1]);op.value=x[0];s_.appendChild(op)});s_.value=get();syncs.push(()=>{s_.value=get()});s_.onchange=()=>anEdit(a=>set(a,s_.value));l.appendChild(s_);return l};
-  const block=(key,title,list,cur,choose,params,emptyLabel)=>{
-    const b=el("div","afx"),h=el("div","afx-h",title),name=(cur==="none"&&emptyLabel)?emptyLabel:(list.find(x=>x[0]===cur)||list[0])[1];
-    const pk=el("button","afx-pick"+(cur!=="none"?" set":""));pk.type="button";pk.setAttribute("aria-expanded",String(!!afxOpen[key]));
-    pk.innerHTML="<span></span>"+'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';pk.firstChild.textContent=name;
-    const op=el("div","afx-opts");op.hidden=!afxOpen[key];
-    list.forEach(x=>{const bt=el("button",x[0]===cur?"on":"",x[1]);bt.type="button";bt.onclick=()=>{afxOpen[key]=false;choose(x[0])};op.appendChild(bt)});
-    pk.onclick=()=>{afxOpen[key]=!afxOpen[key];renderAnimObj(o)};
-    if(title)b.append(h);else b.classList.add("cont");b.append(pk,op);
-    if(cur!=="none"&&params){const pr=el("div","afx-par");params(pr);b.appendChild(pr)}
-    box.appendChild(b);
-  };
-  const fx=an.fx||"none",ofx=afxOut(an),mids=getMids(an);
-  block("in","Effetti in entrata",afxList("in",o),fx,v=>anEdit(a=>{if(a.ofx===undefined)a.ofx="none";a.fx=v;if(v==="none"){a.in=0;delete a.fd}else{if(a.fd==null)a.fd=AFX_DUR[v]||.5;if(a.in==null)a.in=0}}),pr=>{
-    pr.append(num("Inizio (s)",()=>AN().in||0,(a,x)=>{a.in=Math.max(0,Math.min(dur,x||0));if(a.out!=null&&a.out<a.in)a.out=null},{now:1,min:0,full:1}),
-      num("Durata (s)",()=>AN().fd!=null?an.fd:AFX_DUR[fx],(a,x)=>{if(x>0)a.fd=x},{min:.05}),
-      sel_("Andamento",EASE_OPTS.map(e=>[e[0],e[1].split(" (")[0]]),()=>AN().fe||"out",(a,v)=>{a.fe=v}));
-    if(fx==="slide")pr.append(sel_("Direzione",DIRS_IN,()=>AN().fdir||"down",(a,v)=>{a.fdir=v}),num("Distanza (px)",()=>AN().fdist||80,(a,x)=>{if(x>0)a.fdist=x},{step:5,min:1}));
-  });
-  block("out","Effetti in uscita",afxList("out",o),ofx,v=>anEdit(a=>{a.ofx=v;if(v==="none"){a.out=null;delete a.od}else{if(a.od==null)a.od=AFX_DUR[v]||.5;
-      if(a.out==null){const t0=r2(ANIM.t);a.out=r2(t0>(a.in||0)+.2?t0:dur)}}}),pr=>{
-    pr.append(num("Fine (s)",()=>AN().out,(a,x)=>{a.out=x==null?null:Math.max(a.in||0,Math.min(dur,x))},{now:1,min:0,full:1,ph:"Alla fine"}),
-      num("Durata (s)",()=>AN().od!=null?an.od:AFX_DUR[ofx],(a,x)=>{if(x>0)a.od=x},{min:.05}),
-      sel_("Andamento",EASE_OPTS.map(e=>[e[0],e[1].split(" (")[0]]),()=>AN().oe||"out",(a,v)=>{a.oe=v}));
-    if(ofx==="slide")pr.append(sel_("Direzione",DIRS_OUT,()=>AN().odir||"down",(a,v)=>{a.odir=v}),num("Distanza (px)",()=>AN().odist||80,(a,x)=>{if(x>0)a.odist=x},{step:5,min:1}));
-  });
-  const MID=(a,i)=>getMids(a)[i]||{};
-  const midParams=(i,mfx)=>pr=>{
-    pr.append(num("Da (s)",()=>{const m=MID(AN(),i);return m.m0!=null?m.m0:(AN().in||0)},(a,x)=>{const m=MID(a,i);if(x==null)delete m.m0;else m.m0=Math.max(0,Math.min(dur,x))},{now:1,min:0,full:1}),
-      num("A (s)",()=>MID(AN(),i).m1,(a,x)=>{const m=MID(a,i);if(x==null)delete m.m1;else m.m1=Math.max(0,Math.min(dur,x))},{now:1,min:0,full:1,ph:"Alla fine"}),
-      num(mfx==="spin"?"Giri al secondo":"Volte al secondo",()=>MID(AN(),i).ms||1,(a,x)=>{if(x>0)MID(a,i).ms=x},{step:.1,min:.05}));
-    if(mfx!=="spin")pr.append(num("Intensità (%)",()=>{const m=MID(AN(),i);return m.mi!=null?m.mi:30},(a,x)=>{if(x!=null)MID(a,i).mi=Math.max(1,Math.min(100,x))},{step:5,min:1,max:100}));
-  };
-  const newMid=(a,v)=>{const m={fx:v,ms:v==="spin"?.5:1,mi:30};if(getMids(a).length&&ANIM.t>(a.in||0))m.m0=r2(ANIM.t);return m};
-  mids.forEach((m,i)=>block("mid"+i,i===0?"Animazioni":"",AFX.mid,m.fx||"none",v=>anEdit(a=>{const L=getMids(a);if(v==="none")L.splice(i,1);else{L[i].fx=v;if(v==="spin"&&L[i].ms==null)L[i].ms=.5}}),midParams(i,m.fx)));
-  block("midAdd",mids.length?"":"Animazioni",AFX.mid.filter(x=>x[0]!=="none"),"none",v=>anEdit(a=>{getMids(a).push(newMid(a,v))}),null,mids.length?"+ Aggiungi un’animazione":"Nessuna");
+  const box=$("#afxBox");if(!box)return;box.innerHTML="";
+  const an=o.an,dur=S.anim.dur,L=document.createElement("div");L.className="alist";box.appendChild(L);
+  const nm=(kind,v)=>(AFX[kind].find(x=>x[0]===v)||[0,v])[1];
+  const row=(k,n,tm,fn)=>{const b=document.createElement("button");b.type="button";b.innerHTML='<span class="k"></span><span class="n"></span><span class="tm"></span>';
+    b.querySelector(".k").textContent=k;b.querySelector(".n").textContent=n;b.querySelector(".tm").textContent=tm;b.onclick=fn;L.appendChild(b)};
+  const end=()=>(an.out==null||an.out==="")?dur:+an.out;
+  if(an){
+    if((an.fx||"none")!=="none")row("Entrata",nm("in",an.fx),fmtT(an.in||0),()=>fxEdit(o,"in"));
+    getMids(an).forEach(m=>{if((m.fx||"none")!=="none")row("Animazione",nm("mid",m.fx),fmtT(m.m0!=null?m.m0:(an.in||0))+" – "+fmtT(m.m1!=null?m.m1:end()),()=>fxEdit(o,"mid",m))});
+    const ks=an.keys||[];
+    ks.forEach((k,i)=>{if(!i)return;const rw=objKeyRow(o);row("Movimento","Blocco "+i,fmtT(segStart(ks[i-1],k))+" – "+fmtT(k.t),ev=>keyMenu(ev,rw,k,i,false))});
+    if(afxOut(an)!=="none"&&an.out!=null&&an.out!=="")row("Uscita",nm("out",afxOut(an)),fmtT(+an.out),()=>fxEdit(o,"out"));
+    row("Visibilità","Compare e scompare",fmtT(an.in||0)+" – "+fmtT(end()),ev=>visMenu(ev,o));
+  }
+  if(!an||L.children.length<=1){const n=document.createElement("div");n.className="none";n.textContent="Nessuna animazione";L.prepend(n)}
 }
 function ensureAn(o){if(!o.an)o.an={in:0,out:null,fx:"none",ofx:"none",keys:[]};return o.an}
 function anEdit(fn){const o=sel();if(!o)return;pushH();fn(ensureAn(o));applyTime(ANIM.t);renderTimeline();save()}
@@ -3336,34 +3327,96 @@ function blkIcons(rw,a,b){
 function closeTlMenu(){const m=document.querySelector(".tlmenu");if(m){m.remove();document.removeEventListener("pointerdown",tlMenuOut,true);document.removeEventListener("keydown",tlMenuKey,true)}}
 function tlMenuOut(e){if(!e.target.closest(".tlmenu"))closeTlMenu()}
 function tlMenuKey(e){if(e.key==="Escape"){e.stopPropagation();closeTlMenu()}}
-function tlMenu(ev,title,fields,onDel,delLabel){
-  ev.preventDefault();ev.stopPropagation();closeTlMenu();stopPlay();
-  const m=document.createElement("div");m.className="tlmenu";m.setAttribute("role","dialog");m.setAttribute("aria-label",title);
-  const h=document.createElement("b");h.textContent=title;m.appendChild(h);
+function tlMenu(ev,title,fields,onDel,delLabel,oid){
+  if(ev&&ev.preventDefault){ev.preventDefault();ev.stopPropagation()}closeTlMenu();stopPlay();
+  openAEdit({title,gen:typeof fields==="function"?fields:()=>fields,onDel,delLabel,oid:oid!==undefined?oid:selId});
+}
+var aTab="edit",aEdit=null;
+function openAEdit(cfg){aEdit=cfg;aTab="edit";renderProps()}
+function renderAEdit(){
+  const box=$("#aeBox");if(!box||!aEdit)return;
+  const cfg=aEdit,fields=cfg.gen().filter(f=>!f.note||f.sub);
+  const sig=fields.map(f=>f.label||f.note).join("|");
+  if(box._cfg===cfg&&box._sig===sig&&box._refresh){box._refresh();return}
+  box._cfg=cfg;box._sig=sig;box.innerHTML="";
   let pushed=false;const touch=()=>{if(!pushed){pushH();pushed=true}};
   const ctls=[];
-  const refresh=()=>ctls.forEach(([f,inp])=>{if(document.activeElement!==inp){const v=f.get();inp.value=v==null?"":(f.type==="num"&&typeof v==="number"?String(Math.round(v*1000)/1000):v)}});
+  const refresh=box._refresh=()=>ctls.forEach(([f,inp])=>{if(document.activeElement!==inp){const v=f.get();inp.value=v==null?"":(f.type==="num"&&typeof v==="number"?String(Math.round(v*1000)/1000):v)}});
   let row=null;
   fields.forEach(f=>{
-    if(f.note){const n=document.createElement("div");n.className="note";n.textContent=f.note;m.appendChild(n);return}
+    if(f.note){const n=document.createElement("div");n.className="sub";n.textContent=f.note;box.appendChild(n);row=null;return}
     const lab=document.createElement("label");lab.className="f";lab.append(document.createTextNode(f.label));
     let inp;
     if(f.type==="select"){inp=document.createElement("select");f.options.forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;inp.appendChild(o)})}
     else{inp=document.createElement("input");inp.type=f.type==="color"?"color":f.type==="num"?"number":"text";if(f.step)inp.step=f.step;if(f.placeholder)inp.placeholder=f.placeholder}
     lab.appendChild(inp);ctls.push([f,inp]);
-    inp.addEventListener("change",()=>{const raw=inp.value;if(f.type==="num"&&raw!==""&&!isFinite(+raw))return;touch();f.set(f.type==="num"?(raw===""?null:+raw):raw);applyTime(ANIM.t,{cam:true});save();renderTimeline();refresh()});
-    if(f.half){if(!row){row=document.createElement("div");row.className="two";m.appendChild(row);row.appendChild(lab)}else{row.appendChild(lab);row=null}}
-    else{row=null;m.appendChild(lab)}
+    inp.addEventListener("change",()=>{const raw=inp.value;if(f.type==="num"&&raw!==""&&!isFinite(+raw))return;touch();f.set(f.type==="num"?(raw===""?null:+raw):raw);
+      pushed=false;applyTime(ANIM.t,{cam:true});save();renderTimeline();renderAEdit()});
+    if(f.half){if(!row){row=document.createElement("div");row.className="two";box.appendChild(row);row.appendChild(lab)}else{row.appendChild(lab);row=null}}
+    else{row=null;box.appendChild(lab)}
   });
   refresh();
-  const bt=document.createElement("div");bt.className="btns";
-  if(onDel){const d=document.createElement("button");d.type="button";d.className="pbtn";d.textContent=delLabel||"Elimina";d.onclick=()=>{pushH();onDel();closeTlMenu();applyTime(ANIM.t,{cam:true});save();renderTimeline();renderObjList()};bt.appendChild(d)}
-  const c=document.createElement("button");c.type="button";c.className="primary pbtn";c.textContent="Fatto";c.onclick=closeTlMenu;bt.appendChild(c);m.appendChild(bt);
-  document.body.appendChild(m);
-  const r=m.getBoundingClientRect();m.style.left=Math.max(8,Math.min(ev.clientX,innerWidth-r.width-8))+"px";m.style.top=Math.max(8,Math.min(ev.clientY,innerHeight-r.height-8))+"px";
-  setTimeout(()=>{document.addEventListener("pointerdown",tlMenuOut,true);document.addEventListener("keydown",tlMenuKey,true)},0);
-  const first=m.querySelector("input,select");if(first)first.focus();
+  if(cfg.onDel){const bt=document.createElement("div");bt.className="btns";
+    const d=document.createElement("button");d.type="button";d.className="pbtn";d.textContent=cfg.delLabel||"Elimina";
+    d.onclick=()=>{pushH();cfg.onDel();aEdit=null;applyTime(ANIM.t,{cam:true});save();renderTimeline();renderObjList();renderProps()};bt.appendChild(d);box.appendChild(bt)}
 }
+/* modifica di un effetto (entrata, animazione, uscita) nel pannello */
+function fxEdit(o,kind,m){
+  const an=ensureAn(o),dur=S.anim.dur,ease=EASE_OPTS.map(e=>[e[0],e[1].split(" (")[0]]),noNone=l=>l.filter(x=>x[0]!=="none");
+  const T={in:"Entrata",out:"Uscita",mid:"Animazione"}[kind];
+  let gen,onDel;
+  if(kind==="in"){gen=()=>{const f=[
+      {label:"Tipo",type:"select",options:noNone(afxList("in",o)),get:()=>an.fx,set:v=>{an.fx=v}},
+      {label:"Inizio (s)",type:"num",step:.1,half:true,get:()=>an.in||0,set:v=>{an.in=Math.max(0,Math.min(dur,r2(v||0)));if(an.out!=null&&an.out<an.in)an.out=null}},
+      {label:"Durata (s)",type:"num",step:.1,half:true,get:()=>an.fd!=null?an.fd:(AFX_DUR[an.fx]||.5),set:v=>{if(v>0)an.fd=v}},
+      {label:"Andamento",type:"select",options:ease,get:()=>an.fe||"out",set:v=>{an.fe=v}}];
+      if(an.fx==="slide")f.push({label:"Direzione",type:"select",half:true,options:DIRS_IN,get:()=>an.fdir||"down",set:v=>{an.fdir=v}},{label:"Distanza (px)",type:"num",step:5,half:true,get:()=>an.fdist||80,set:v=>{if(v>0)an.fdist=v}});
+      return f};
+    onDel=()=>{an.fx="none";an.in=0;delete an.fd}}
+  else if(kind==="out"){gen=()=>{const ofx=afxOut(an),f=[
+      {label:"Tipo",type:"select",options:noNone(afxList("out",o)),get:()=>ofx,set:v=>{an.ofx=v}},
+      {label:"Fine (s)",type:"num",step:.1,half:true,placeholder:"Alla fine",get:()=>an.out,set:v=>{an.out=v==null?null:Math.max(an.in||0,Math.min(dur,r2(v)))}},
+      {label:"Durata (s)",type:"num",step:.1,half:true,get:()=>an.od!=null?an.od:(AFX_DUR[ofx]||.5),set:v=>{if(v>0)an.od=v}},
+      {label:"Andamento",type:"select",options:ease,get:()=>an.oe||"out",set:v=>{an.oe=v}}];
+      if(ofx==="slide")f.push({label:"Direzione",type:"select",half:true,options:DIRS_OUT,get:()=>an.odir||"down",set:v=>{an.odir=v}},{label:"Distanza (px)",type:"num",step:5,half:true,get:()=>an.odist||80,set:v=>{if(v>0)an.odist=v}});
+      return f};
+    onDel=()=>{an.ofx="none";an.out=null;delete an.od}}
+  else{gen=()=>{const f=[
+      {label:"Tipo",type:"select",options:noNone(AFX.mid),get:()=>m.fx,set:v=>{m.fx=v;if(v==="spin"&&!(m.ms<=1))m.ms=.5}},
+      {label:"Da (s)",type:"num",step:.1,half:true,get:()=>m.m0!=null?m.m0:(an.in||0),set:v=>{if(v==null)delete m.m0;else m.m0=Math.max(0,Math.min(dur,v))}},
+      {label:"A (s)",type:"num",step:.1,half:true,placeholder:"Alla fine",get:()=>m.m1,set:v=>{if(v==null)delete m.m1;else m.m1=Math.max(0,Math.min(dur,v))}},
+      {label:m.fx==="spin"?"Giri al secondo":"Volte al secondo",type:"num",step:.1,half:m.fx!=="spin",get:()=>m.ms||1,set:v=>{if(v>0)m.ms=v}}];
+      if(m.fx!=="spin")f.push({label:"Intensità (%)",type:"num",step:5,half:true,get:()=>m.mi!=null?m.mi:30,set:v=>{if(v!=null)m.mi=Math.max(1,Math.min(100,v))}});
+      return f};
+    onDel=()=>{an.mids=getMids(an).filter(x=>x!==m)}}
+  closeTlMenu();openAEdit({title:T+": "+objName(o),gen,onDel,delLabel:"Togli l’animazione",oid:o.id});
+}
+function objKeyRow(o){return {o,label:objName(o),cls:"",keys:o.an.keys,list:()=>o.an.keys,setList:v=>{o.an.keys=v}}}
+/* menu delle icone "aggiungi animazione" */
+function closeAnMenu(){const m=document.querySelector(".anmenu");if(m)m.remove();document.removeEventListener("pointerdown",anMenuOut,true)}
+function anMenuOut(e){if(!e.target.closest(".anmenu")&&!e.target.closest(".anb"))closeAnMenu()}
+function addFxMenu(btn,kind){
+  const was=document.querySelector(".anmenu[data-k='"+kind+"']");closeAnMenu();if(was)return;
+  const o=sel();if(!o){toast("Seleziona prima un oggetto sulla carta o nei livelli");return}
+  const list=(kind==="mid"?AFX.mid:afxList(kind,o)).filter(x=>x[0]!=="none");
+  const m=document.createElement("div");m.className="anmenu";m.dataset.k=kind;m.setAttribute("role","menu");
+  const h=document.createElement("b");h.textContent={in:"Animazione in entrata",mid:"Animazione",out:"Animazione in uscita"}[kind];m.appendChild(h);
+  list.forEach(([v,t])=>{const b=document.createElement("button");b.type="button";b.setAttribute("role","menuitem");b.textContent=t;b.onclick=()=>{closeAnMenu();addFx(o,kind,v)};m.appendChild(b)});
+  document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.left=Math.min(r.left,innerWidth-m.offsetWidth-8)+"px";m.style.top=(r.bottom+6)+"px";
+  setTimeout(()=>document.addEventListener("pointerdown",anMenuOut,true),0);
+  const f=m.querySelector("button");if(f)f.focus();
+}
+function addFx(o,kind,v){
+  stopPlay();pushH();const an=ensureAn(o),dur=S.anim.dur,t0=r2(ANIM.t);let mm=null;
+  if(an.ofx===undefined)an.ofx="none";
+  if(kind==="in"){an.fx=v;an.in=Math.min(t0,dur);an.fd=AFX_DUR[v]||.5;if(an.out!=null&&an.out<an.in)an.out=null}
+  else if(kind==="out"){an.ofx=v;an.od=AFX_DUR[v]||.5;an.out=r2(t0>(an.in||0)+.2?t0:dur)}
+  else{mm={fx:v,ms:v==="spin"?.5:1,mi:30};if(t0>(an.in||0))mm.m0=t0;getMids(an).push(mm)}
+  applyTime(ANIM.t);renderTimeline();renderObjList();save();fxEdit(o,kind,mm);
+}
+$("#addIn").onclick=function(){addFxMenu(this,"in")};
+$("#addMid").onclick=function(){addFxMenu(this,"mid")};
+$("#addOut").onclick=function(){addFxMenu(this,"out")};
 const EASE_OPTS=[["smooth","Morbido (accelera e rallenta)"],["linear","Lineare (velocità costante)"],["in","Accelera"],["out","Rallenta"]];
 function valueFields(o,v){
   const f=[];if(!v)return f;
@@ -3401,7 +3454,7 @@ function keyMenu(ev,rw,k,i,isStart){
       {note:rw.isCam?"Visuale alla fine del blocco:":"Valori alla fine del blocco:"}].concat(vals);
   }
   const title=rw.isCam?(isStart?"Visuale di partenza":"Blocco Visuale"):(isStart?"Partenza: ":"Animazione: ")+rw.label;
-  tlMenu(ev,title,fields,()=>{rw.setList(rw.list().filter(x=>x!==k));if(!rw.isCam&&rw.o.an.keys.length===0&&false)delete rw.o.an},isStart?"Elimina la partenza":"Elimina il blocco");
+  tlMenu(ev,title,fields,()=>{rw.setList(rw.list().filter(x=>x!==k))},isStart?"Elimina la partenza":"Elimina il blocco",rw.o?rw.o.id:null);
 }
 function visMenu(ev,o){
   const an=o.an;
@@ -3410,7 +3463,7 @@ function visMenu(ev,o){
     {label:"Scompare a (s)",type:"num",step:.1,half:true,placeholder:"Alla fine",get:()=>an.out==null?"":an.out,set:v=>{an.out=v==null?null:Math.max(an.in||0,r2(v))}},
     {label:"Effetto in entrata",type:"select",options:afxList("in",o),get:()=>an.fx||"none",set:v=>{an.fx=v;if(v!=="none"&&an.fd==null)an.fd=AFX_DUR[v]||.5}},
     {label:"Effetto in uscita",type:"select",options:afxList("out",o),get:()=>afxOut(an),set:v=>{an.ofx=v;if(v!=="none"&&an.od==null)an.od=AFX_DUR[v]||.5}}
-  ],()=>{delete o.an},"Togli dalla timeline");
+  ],()=>{delete o.an},"Togli dalla timeline",o.id);
 }
 function recordCam(startT){
   const T={k:S.T.k,x:S.T.x,y:S.T.y};
@@ -3469,7 +3522,7 @@ setIc($("#tlPlay"),PLAY_IC);setIc($("#tlStart"),'<path d="M6 5v14M18 5l-9 7 9 7z
 
 /* --- riquadro in alto: Creatore mappe / Animazioni --- */
 function setMode(m){
-  mode=m;document.body.classList.toggle("mode-anim",m==="anim");
+  mode=m;aEdit=null;closeAnMenu();document.body.classList.toggle("mode-anim",m==="anim");
   $("#modeName").textContent=m==="anim"?"Animazioni":"Creatore mappe";
   document.querySelectorAll("#modeMenu button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
   if(m==="anim"){if(tool!=="select"&&tool!=="sym")setTool("select");selPanel=null;selFeat=null;if(!ANIM.open)setTimeline(true);renderAnimGrid()}
@@ -3634,7 +3687,8 @@ function objMenu(ev,o,rename){
   closeObjMenu();
   const m=document.createElement("div");m.className="lmenu";m.id="lmenu";m.setAttribute("role","menu");
   const i=S.ann.indexOf(o),top=i===S.ann.length-1,bot=i===0;
-  const items=[["Rinomina","F2",rename],null,
+  const items=[["Rinomina","F2",rename],
+    ...(o.g?[["Togli dal gruppo","",()=>{pushH();const g=grpById(o.g);if(g&&g.p)o.g=g.p;else delete o.g;const ix=S.ann.indexOf(o);S.ann.splice(ix,1);S.ann.push(o);drawAnn();drawHandles();afterChange()}]]:[]),null,
     ["Porta avanti","Ctrl+]",()=>zTo(o,"up"),top],["Porta indietro","Ctrl+[",()=>zTo(o,"down"),bot],
     ["Porta in primo piano","Ctrl+Maiusc+]",()=>zTo(o,"top"),top],["Porta in fondo","Ctrl+Maiusc+[",()=>zTo(o,"bottom"),bot],null,
     ["Copia l’elemento","Ctrl+C",()=>objCopy(o)],["Incolla l’elemento","Ctrl+V",objPaste,!clipObj],null,
@@ -3737,7 +3791,7 @@ function renderProps(){
   const P_=id=>$(id);if(!P_("#pObj"))return;
   const o=sel(),fe=selFeat,drawTool={free:1,line:1,area:1,text:1,sym:1}[tool];
   let ctx;
-  if(mode==="anim"){ctx=o?"animobj":(tool==="sym"?"animlib":"none")}
+  if(mode==="anim"){ctx=aTab==="export"?"none":aEdit?"animedit":o?"animobj":(tool==="sym"?"animlib":"animnone")}
   else if(pTab==="file")ctx="none";
   else if(o||fe)ctx="obj";
   else if(selPanel&&selPanel.indexOf("group:")===0)ctx=grpById(selPanel.slice(6))?"group":"none";
@@ -3747,13 +3801,14 @@ function renderProps(){
   else if(tool==="paint")ctx="cats";
   else ctx="none";
   if(mode!=="anim"&&pTab==="map"&&ctx==="none")ctx="map";
-  P_("#pTabs").hidden=mode==="anim";
+  P_("#pTabs").hidden=mode==="anim";P_("#aTabs").hidden=mode!=="anim";
+  document.querySelectorAll("#aTabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.atab===aTab)));
   document.querySelectorAll("#pTabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===(ctx==="none"&&mode!=="anim"?"file":pTab))));
-  P_("#propTitle").style.display=(mode!=="anim"&&ctx==="none")?"none":"";
+  P_("#propTitle").style.display=(ctx==="none"||ctx==="animnone")?"none":"";
   syncFName();
   const lgE=ctx.indexOf("legend.e:")===0?ctx.slice(9):null;
   const isT=ctx==="title"||ctx.indexOf("title.")===0;
-  const on={pAnimObj:ctx==="animobj",pAnim:ctx==="animlib",pObj:ctx==="obj",pGroup:ctx==="group",pTitle:isT,pSource:ctx==="source",pLegend:ctx==="legend"||ctx==="legend.title",pLgEntry:!!lgE,
+  const on={pAnimEdit:ctx==="animedit",pAnimObj:ctx==="animobj",pAnim:ctx==="animlib",pObj:ctx==="obj",pGroup:ctx==="group",pTitle:isT,pSource:ctx==="source",pLegend:ctx==="legend"||ctx==="legend.title",pLgEntry:!!lgE,
     pCarta:ctx==="map",pColora:ctx==="cats",pTx:!!TX_FOR[ctx],pExport:ctx==="none",pMostra:ctx==="map"};
   P_("#vidExp").style.display=mode==="anim"?"grid":"none";
   Object.keys(on).forEach(k=>{P_("#"+k).hidden=!on[k]});
@@ -3768,7 +3823,8 @@ function renderProps(){
   if(TX_FOR[ctx])txOnly(TX_FOR[ctx]);
   const toolName={free:"Mano libera",line:"Linea o freccia",area:"Area",text:"Testo",sym:"Simbolo"};
   let title;
-  if(ctx==="animobj"){title="Animazione: "+objName(o);renderAnimObj(o)}
+  if(ctx==="animobj"){title=objName(o);renderAnimObj(o)}
+  else if(ctx==="animedit"){title=aEdit.title;renderAEdit()}
   else if(ctx==="obj")title=o?objName(o):fe?((featNode()||{properties:{}}).properties.n||GEO_NAME[fe.layer]||"Elemento"):"Nuovo oggetto: "+(toolName[tool]||"");
   else if(ctx==="group")title=grpById(selPanel.slice(6)).name;
   else if(lgE)title="Voce: "+(lgEnt.label||"");
