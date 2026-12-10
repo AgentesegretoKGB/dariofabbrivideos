@@ -28,7 +28,7 @@
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;height:100%;background:var(--panel);color:var(--ink);font:14px/1.4 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--panel);z-index:10}
-#app{display:grid;grid-template-columns:372px minmax(0,1fr);height:100%}
+#app{display:grid;grid-template-columns:268px minmax(0,1fr) 316px;height:100%}
 #side{overflow-y:auto;overflow-x:hidden;background:var(--panel);border-right:1px solid var(--line);padding:0 0 24px}
 #side header{padding:16px 18px 10px;border-bottom:1px solid var(--line)}
 #side h1{margin:0;font:700 22px/1.15 Georgia,"Times New Roman",serif}
@@ -96,9 +96,47 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 #modeMenu button small{font:400 12.5px system-ui,sans-serif;color:var(--mute)}
 #modeMenu button:hover,#modeMenu button.on{background:var(--panel)}
 #modeMenu button.on{box-shadow:inset 3px 0 0 var(--accent)}
-body.mode-anim #side>details:not(#secAnim){display:none}
-body:not(.mode-anim) #secAnim{display:none}
-body.mode-anim #secAnim>summary{display:none}
+#props{overflow-y:auto;overflow-x:hidden;background:var(--panel);border-left:1px solid var(--line);padding:0 0 24px}
+#props .ph{position:sticky;top:0;z-index:5;background:var(--panel);padding:14px 18px 10px;border-bottom:1px solid var(--line);font:700 17px/1.2 Georgia,"Times New Roman",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psec{border-bottom:1px solid var(--line)}
+.psec[hidden]{display:none}
+.psec>h3{margin:0;padding:12px 18px 6px;font:700 13px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.psec>.sec{padding-top:10px}
+.sh4{margin:6px 0 0;font:600 12.5px system-ui,sans-serif;color:var(--mute)}
+.objact{display:flex;gap:4px;align-items:center}
+.objact input{flex:1;min-width:0;height:30px}
+.lyr-bar{display:flex;align-items:center;gap:4px;padding:10px 12px 6px 18px}
+.lyr-bar .lyr-h{flex:1;font:700 13px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.lyr-sub{border-top:1px solid var(--line);margin-top:8px}
+#layers{min-height:60px;padding:0 6px 4px}
+#layers .empty{padding:8px 12px;color:var(--mute);font-size:12.5px;line-height:1.4}
+.lr{display:flex;align-items:center;gap:4px;height:30px;padding-right:4px;border-radius:6px;cursor:pointer;user-select:none;position:relative;font-size:13px}
+.lr:hover{background:var(--panel2)}
+.lr.on{background:color-mix(in srgb,var(--accent) 16%,var(--panel2));font-weight:600}
+.lr.hid .lnm,.lr.hid .lic{opacity:.45}
+.lr .car{width:16px;height:16px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--mute);border:0;background:none;padding:0}
+.lr .car svg{width:12px;height:12px;transition:transform .12s}
+.lr .car.cl svg{transform:rotate(-90deg)}
+.lr .lic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--mute)}
+.lr .lnm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr .lnm input{width:100%;height:24px;padding:0 6px;font:inherit}
+.lr .lb{width:24px;height:24px;flex:none;border:0;background:none;padding:3px;border-radius:5px;color:var(--mute);opacity:0;display:flex;align-items:center;justify-content:center}
+.lr .lb svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lr:hover .lb,.lr .lb.act,.lr:focus-within .lb{opacity:1}
+.lr .lb:hover{background:var(--line);color:var(--ink)}
+.lr.dt::before,.lr.db::after{content:"";position:absolute;left:8px;right:4px;height:2px;background:var(--accent);border-radius:1px}
+.lr.dt::before{top:-1px}.lr.db::after{bottom:-1px}
+.lr.di{box-shadow:inset 0 0 0 2px var(--accent)}
+#fixedLayers{padding:0 6px}
+.shsearch input{width:100%;height:36px;padding:0 10px 0 34px;border:1px solid var(--line);border-radius:9px;background:var(--panel2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 10px center/16px;color:var(--ink);font:inherit;font-size:14px}
+.shsearch input:focus{outline:2px solid color-mix(in srgb,var(--accent) 45%,transparent);border-color:var(--accent)}
+#shRes{display:grid;gap:2px;max-height:280px;overflow:auto}
+#shRes .sr{display:flex;align-items:center;gap:6px;padding:3px 4px 3px 8px;border-radius:6px;font-size:13px}
+#shRes .sr:hover{background:var(--panel2)}
+#shRes .sr .n{flex:1;min-width:0;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#shRes .sr .k{color:var(--mute);font-size:11.5px;white-space:nowrap}
+#shRes .sr button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+#shRes .note{padding:4px 2px}
 #animGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:4px}
 #animGrid button{padding:3px;height:40px;display:flex;align-items:center;justify-content:center;position:relative}
 #animGrid svg,#animGrid img{width:28px;height:28px;object-fit:contain}
@@ -205,7 +243,9 @@ body.mode-anim #secAnim>summary{display:none}
 @media (max-width:860px){
   html,body{height:auto}
   #app{grid-template-columns:1fr;height:auto}
-  #stage{order:-1;height:82vh}
+  #stage{order:-2;height:82vh}
+  #props{order:-1;border-left:0;overflow:visible}
+  #props .ph{position:static}
   #side{border-right:0;overflow:visible}
   .cat{grid-template-columns:26px 34px 1fr 24px}
   .cat .ht{display:none}
@@ -222,43 +262,67 @@ body.mode-anim #secAnim>summary{display:none}
       <button type="button" role="menuitem" data-m="anim">Animazioni<small>Icone, frecce e confini che si muovono, timeline e video</small></button>
     </div>
   </div></header>
+  <div class="lyr-bar">
+    <span class="lyr-h">Livelli</span>
+    <button class="ib sm" id="lyrGroup" data-tip="Nuovo gruppo: se un oggetto è selezionato lo mette dentro (Ctrl+G)"></button>
+    <button class="ib sm" id="extOpen" data-tip="Aggiungi mappe esterne: territori de facto, guerra in Ucraina, file GeoJSON, KML e immagini"><svg viewBox="0 0 24 24" id="extIc"></svg></button>
+  </div>
+  <div id="layers" role="tree" aria-label="Livelli"></div>
+  <div class="lyr-bar lyr-sub"><span class="lyr-h">Carta</span></div>
+  <div id="fixedLayers"></div>
+</aside>
 
-  <details><summary>Carta</summary><div class="sec">
-    <label class="f">Titolo<input type="text" id="title"></label>
-    <label class="f">Sottotitolo<input type="text" id="subtitle"></label>
-    <label class="f">Fonte (in basso a destra, vuoto = nessuna scritta)<input type="text" id="source" placeholder="Nessuna"></label>
-    <div class="row2">
-      <label class="f">Zona
-        <select id="view">
-          <option value="mondo">Mondo</option>
-          <option value="europa">Europa</option>
-          <option value="italia">Italia</option>
-          <option value="mediterraneo">Mediterraneo allargato</option>
-          <option value="mareneroucraina">Ucraina e Mar Nero</option>
-          <option value="mo">Medio Oriente</option>
-          <option value="eurasia">Eurasia</option>
-          <option value="asiaor">Asia orientale e Pacifico</option>
-          <option value="africa">Africa</option>
-          <option value="americhe">Americhe</option>
-        </select></label>
-      <label class="f">Formato
-        <select id="format">
-          <option value="fit">Adatta alla finestra</option>
-          <option value="16:10">Orizzontale 16:10</option>
-          <option value="16:9">Orizzontale 16:9</option>
-          <option value="4:3">Orizzontale 4:3</option>
-          <option value="1:1">Quadrato</option>
-          <option value="3:4">Verticale 3:4</option>
-        </select></label>
+<main id="stage">
+  <div id="bar">
+    <div class="g" id="tools">
+      <button class="ib" data-t="select" data-ic="select" data-tip="Seleziona, sposta e modifica (V)"></button>
+      <button class="ib on" data-t="paint" data-ic="paint" data-tip="Colora Stati, regioni, province e altro (C)"></button>
+      <button class="ib" data-t="free" data-ic="free" data-tip="Mano libera"></button>
+      <button class="ib" data-t="line" data-ic="line" data-tip="Linea o freccia, anche curva"></button>
+      <button class="ib" data-t="area" data-ic="area" data-tip="Area, anche curva e con maschera"></button>
+      <button class="ib" data-t="text" data-ic="text" data-tip="Testo"></button>
+      <button class="ib" data-t="sym" data-ic="sym" data-tip="Simboli e icone"></button>
+      <button class="ib" id="imgBtn" data-ic="img" data-tip="Carica un’immagine da sovrapporre alla mappa"></button>
+      <button class="ib" data-t="erase" data-ic="erase" data-tip="Gomma: cancella un oggetto"></button>
     </div>
-  </div></details>
+    <input type="file" id="imgIn" accept="image/*" style="display:none">
+    <span class="sep"></span>
+    <div class="g">
+      <button class="ib" id="undo" data-ic="undo" data-tip="Annulla (Ctrl+Z)"></button>
+      <button class="ib" id="redo" data-ic="redo" data-tip="Ripristina (Ctrl+Maiusc+Z)"></button>
+    </div>
+    <span class="sep"></span>
+    <div class="g">
+      <button class="ib" id="zin" data-ic="plus" data-tip="Ingrandisci"></button>
+      <button class="ib" id="zout" data-ic="minus" data-tip="Riduci"></button>
+      <button class="ib" id="zreset" data-ic="reset" data-tip="Torna alla vista iniziale"></button>
+      <button class="primary pbtn" id="finish" style="display:none">Fine</button>
+    </div>
+  </div>
+  <div id="hint"></div>
+  <div id="wrap">
+    <svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
+    <textarea id="txtin" rows="1" placeholder="Scrivi e premi Invio"></textarea>
+    <div id="tip"></div>
+  </div>
+  <div id="tl" hidden>
+    <div class="tl-bar">
+      <button class="ib" id="tlPlay" data-tip="Riproduci / pausa"></button>
+      <button class="ib" id="tlStart" data-tip="Torna all’inizio"></button>
+      <span class="tl-time" id="tlTime">0,0 s</span>
+      <label class="tl-dur">Durata<input type="number" id="tlDur" min="1" max="300" step="1"> s</label>
+      <button class="pbtn" id="tlCam" data-tip="Salva l’inquadratura attuale in questo istante: tra due inquadrature la carta si sposta da sola">◆ Inquadratura qui</button>
+      <button class="pbtn" id="tlCamDel" style="display:none">Togli inquadratura</button>
+      <span class="tl-sp"></span>
+      <button class="ib" id="tlClose" data-tip="Chiudi la timeline"></button>
+    </div>
+    <div class="tl-body"><div class="tl-labs" id="tlLabs"></div><div class="tl-trks" id="tlTrks"></div></div>
+  </div>
+</main>
+<aside id="props" aria-label="Proprietà">
+  <div class="ph" id="propTitle">Esporta</div>
 
-  <details><summary>Mappe esterne</summary><div class="sec">
-    <div class="note">Aggiungi alla carta mappe già pronte (territori de facto, guerra in Ucraina) o importa file GeoJSON, KML e immagini: diventano oggetti modificabili, con la fonte indicata sulla carta.</div>
-    <button class="primary pbtn" id="extOpen"><svg viewBox="0 0 24 24" id="extIc"></svg>Aggiungi mappe esterne</button>
-  </div></details>
-
-  <details id="secAnim"><summary>Animazioni</summary><div class="sec">
+  <section class="psec" id="pAnim"><h3>Animazioni</h3><div class="sec">
     <div class="note">Crea un video della carta: icone e frecce che si muovono, compaiono e scompaiono, confini che cambiano e inquadratura che si sposta, lungo una timeline.</div>
     <button class="primary pbtn" id="animToggle" style="display:none">Apri la timeline</button>
     <div id="animPanel" style="display:none;gap:10px">
@@ -280,25 +344,6 @@ body.mode-anim #secAnim>summary{display:none}
         <button class="pbtn" id="animBorder">+ Confine mobile</button>
       </div>
       <div class="note">Porta l’indicatore rosso della timeline sull’istante che vuoi, poi sposta, ridimensiona, rimodella o colora: si crea un fotogramma chiave (◆) e tra un fotogramma e l’altro tutto si muove da solo. Gli oggetti creati dopo l’inizio compaiono in quell’istante. Anche i paesi colorati a metà video cambiano colore in quel momento.</div>
-      <div id="animSel" style="display:none">
-        <div class="note" id="animSelName" style="font-weight:600;color:var(--ink)"></div>
-        <div class="row2">
-          <label class="f">Compare a (s)<input type="number" id="anIn" min="0" step="0.1"></label>
-          <label class="f">Scompare a (s)<input type="number" id="anOut" min="0" step="0.1" placeholder="Alla fine"></label>
-        </div>
-        <label class="f">Effetto di comparsa
-          <select id="anFx">
-            <option value="fade">Dissolvenza</option>
-            <option value="pop">Comparsa con rimbalzo</option>
-            <option value="draw">Disegno progressivo (frecce e linee)</option>
-            <option value="none">Nessuno</option>
-          </select></label>
-        <div class="icrow" style="flex-wrap:wrap">
-          <button class="pbtn" id="anInNow">Compare adesso</button>
-          <button class="pbtn" id="anOutNow">Scompare adesso</button>
-          <button class="pbtn" id="anClear">Togli animazione</button>
-        </div>
-      </div>
       <div class="row2">
         <label class="f">Risoluzione del video
           <select id="anRes"><option value="1920">Full HD (1920 px)</option><option value="1280">HD (1280 px)</option><option value="3840">4K (3840 px)</option></select></label>
@@ -307,88 +352,18 @@ body.mode-anim #secAnim>summary{display:none}
       </div>
       <button class="primary pbtn" id="anExport" style="width:100%"><svg viewBox="0 0 24 24" id="anExportIc"></svg>Esporta video (MP4)</button>
     </div>
-  </div></details>
+  </div></section>
 
-  <details><summary>Stile della mappa</summary><div class="sec">
-    <label class="f">Visuale
-      <select id="proj">
-        <option value="conic">Piatta · conica conforme</option>
-        <option value="merc">Piatta · Mercatore</option>
-        <option value="natural">Piatta · naturale (mondo)</option>
-        <option value="azim">Piatta · azimutale equivalente</option>
-        <option value="ortho">Sfera (globo)</option>
-      </select></label>
-    <label class="f">Tavolozza di partenza
-      <select id="theme">
-        <option value="atlante">Roman</option>
-        <option value="minimal">Minimalista</option>
-        <option value="fisica">Fisica (satellitare)</option>
-        <option value="carta">Carta antica</option>
-        <option value="bianco">Bianco e grigio</option>
-        <option value="notte">Notte</option>
-      </select></label>
-    <div class="row2">
-      <label class="f">Mare<input type="color" id="cSea"></label>
-      <label class="f">Paesi (colore base)<input type="color" id="cLand"></label>
-      <label class="f">Confini<input type="color" id="cBorder"></label>
-      <label class="f">Testi<input type="color" id="cText"></label>
+  <section class="psec" id="pObj"><div class="sec">
+    <div class="objact" id="objAct">
+      <input type="text" id="oName" placeholder="Nome dell’oggetto" aria-label="Nome dell’oggetto">
+      <button class="ib sm" id="oEye" data-tip="Mostra / nascondi"></button>
+      <button class="ib sm" id="oLock" data-tip="Blocca / sblocca"></button>
+      <button class="ib sm" id="oUp" data-tip="Porta avanti"></button>
+      <button class="ib sm" id="oDown" data-tip="Porta indietro"></button>
+      <button class="ib sm" id="oDel" data-tip="Elimina"></button>
     </div>
-    <label class="f">Carattere
-      <select id="font"></select></label>
-    <label class="f">Touchpad e rotella
-      <select id="nav">
-        <option value="auto">Automatico: due dita spostano, pizzico ingrandisce</option>
-        <option value="pan">Due dita sempre spostano</option>
-        <option value="zoom">La rotella sempre ingrandisce</option>
-      </select></label>
-    <div class="note">I caratteri dipendono da quelli installati sul tuo computer; nell’immagine esportata compaiono come li vedi qui.</div>
-  </div></details>
 
-  <details><summary>Testi della mappa</summary><div class="sec">
-    <label class="f">Quale testo vuoi formattare
-      <select id="txKey">
-        <option value="states">Nomi degli Stati</option>
-        <option value="sub">Nomi di regioni e province</option>
-        <option value="geo">Nomi di mari, monti, pianure, laghi e fiumi</option>
-        <option value="title">Titolo</option>
-        <option value="subtitle">Sottotitolo</option>
-        <option value="legend">Legenda</option>
-        <option value="source">Fonte</option>
-      </select></label>
-    <div id="txMap"></div>
-    <button id="txReset" class="pbtn">Ripristina questo stile</button>
-  </div></details>
-
-  <details id="secColora"><summary>Colora</summary><div class="sec">
-    <label class="f">Cosa vuoi colorare
-      <select id="layerSel">
-        <option value="" hidden>Elemento geografico (sezione sotto)</option>
-        <optgroup label="Confini">
-          <option value="countries">Stati</option>
-          <option value="regions">Regioni e sotto-stati</option>
-          <option value="provinces">Province</option>
-          <option value="contested">Territori contesi</option>
-        </optgroup>
-      </select></label>
-    <label class="chk" id="wholeRow" style="display:none"><input type="checkbox" id="whole"> Colora tutto lo Stato in un clic</label>
-    <div class="note" id="layerNote"></div>
-    <div id="cats"></div>
-    <div class="icrow">
-      <button id="addCat" class="ib" data-ic="plus" data-tip="Nuova categoria"></button>
-      <button id="noBrush" class="ib" data-ic="erase" data-tip="Rimuovi paese"></button>
-    </div>
-  </div></details>
-
-  <details><summary>Elementi geografici</summary><div class="sec">
-    <div class="note">Scegli cosa mostrare. Spunta per mostrare o nascondere gli elementi. “Aa” mostra i nomi, indipendentemente dagli elementi. Il secchiello attiva la colorazione; con lo strumento Seleziona li modifichi uno a uno.</div>
-    <div class="georow"><label class="chk"><input type="checkbox" id="sMt"> Catene montuose</label><span class="gb"><button class="ib sm" data-nm="mount" data-tip="Mostra i nomi: le catene montuose"><b>Aa</b></button><button class="ib sm" data-colora="mount" data-ic="paint" data-tip="Colora le catene montuose"></button></span></div>
-    <div class="georow"><label class="chk"><input type="checkbox" id="sPn"> Pianure, altopiani e deserti</label><span class="gb"><button class="ib sm" data-nm="plain" data-tip="Mostra i nomi: pianure, altopiani e deserti"><b>Aa</b></button><button class="ib sm" data-colora="plain" data-ic="paint" data-tip="Colora pianure, altopiani e deserti"></button></span></div>
-    <div class="georow"><label class="chk"><input type="checkbox" id="sLk"> Laghi</label><span class="gb"><button class="ib sm" data-nm="lakes" data-tip="Mostra i nomi: i laghi"><b>Aa</b></button><button class="ib sm" data-colora="lakes" data-ic="paint" data-tip="Colora i laghi"></button></span></div>
-    <div class="georow"><label class="chk"><input type="checkbox" id="sRv"> Fiumi</label><span class="gb"><button class="ib sm" data-nm="rivers" data-tip="Mostra i nomi: i fiumi"><b>Aa</b></button><button class="ib sm" data-colora="rivers" data-ic="paint" data-tip="Colora i fiumi"></button></span></div>
-    <div class="georow"><label class="chk"><input type="checkbox" id="sSa"> Mari, golfi e stretti</label><span class="gb"><button class="ib sm" data-nm="seas" data-tip="Mostra i nomi: mari, golfi e stretti"><b>Aa</b></button><button class="ib sm" data-colora="seas" data-ic="paint" data-tip="Colora mari, golfi e stretti"></button></span></div>
-  </div></details>
-
-  <details><summary>Oggetti e disegno</summary><div class="sec">
     <div class="note" id="ctxNote"></div>
 
     <div class="grp" id="gFeat">
@@ -481,11 +456,55 @@ body.mode-anim #secAnim>summary{display:none}
       <div class="note">Trascina l’immagine per spostarla e i quadratini agli angoli per ridimensionarla. Puoi disegnarci sopra: i disegni restano sulla mappa.</div>
     </div>
 
-    <h4 style="margin:4px 0 0;font:600 12.5px sans-serif;color:var(--mute)">Tutti gli oggetti</h4>
-    <div id="objList"></div>
-  </div></details>
+    <div id="animSel" style="display:none">
+        <h4>Animazione</h4>
+        <div class="note" id="animSelName" style="font-weight:600;color:var(--ink)"></div>
+      <div class="row2">
+          <label class="f">Compare a (s)<input type="number" id="anIn" min="0" step="0.1"></label>
+          <label class="f">Scompare a (s)<input type="number" id="anOut" min="0" step="0.1" placeholder="Alla fine"></label>
+        </div>
+        <label class="f">Effetto di comparsa
+          <select id="anFx">
+            <option value="fade">Dissolvenza</option>
+            <option value="pop">Comparsa con rimbalzo</option>
+            <option value="draw">Disegno progressivo (frecce e linee)</option>
+            <option value="none">Nessuno</option>
+          </select></label>
+        <div class="icrow" style="flex-wrap:wrap">
+          <button class="pbtn" id="anInNow">Compare adesso</button>
+          <button class="pbtn" id="anOutNow">Scompare adesso</button>
+          <button class="pbtn" id="anClear">Togli animazione</button>
+        </div>
+      </div>
+  </div></section>
 
-  <details><summary>Legenda</summary><div class="sec">
+  <section class="psec" id="pGroup"><div class="sec">
+    <label class="f">Nome del gruppo<input type="text" id="gName"></label>
+    <div class="row2">
+      <label class="chk"><input type="checkbox" id="gVis"> Visibile</label>
+      <label class="chk"><input type="checkbox" id="gLock"> Bloccato</label>
+    </div>
+    <div class="note" id="gInfo"></div>
+    <div class="icrow" style="flex-wrap:wrap">
+      <button class="pbtn" id="gUngroup">Separa il gruppo</button>
+      <button class="pbtn" id="gDel">Elimina gruppo e contenuto</button>
+    </div>
+    <div class="note">Trascina oggetti e altri gruppi nell’elenco a sinistra per metterli dentro o fuori dal gruppo.</div>
+  </div></section>
+
+  <section class="psec" id="pTitle"><div class="sec">
+    <label class="f">Titolo<input type="text" id="title"></label>
+    <label class="f">Sottotitolo<input type="text" id="subtitle"></label>
+    <label class="chk"><input type="checkbox" id="sTi"> Mostra il titolo</label>
+    <label class="chk"><input type="checkbox" id="sTb"> Barra colorata accanto al titolo</label>
+    <label class="chk"><input type="checkbox" id="sTbx"> Riquadro dietro il titolo</label>
+  </div></section>
+
+  <section class="psec" id="pSource"><div class="sec">
+    <label class="f">Fonte (in basso a destra, vuoto = nessuna scritta)<input type="text" id="source" placeholder="Nessuna"></label>
+  </div></section>
+
+  <section class="psec" id="pLegend"><div class="sec">
     <label class="chk"><input type="checkbox" id="lgShow"> Mostra la legenda</label>
     <label class="f">Titolo della legenda<input type="text" id="lgTitle"></label>
     <div class="row2">
@@ -503,25 +522,103 @@ body.mode-anim #secAnim>summary{display:none}
       <button class="ib" id="lgAdd" data-ic="plus" data-tip="Aggiungi una voce libera"></button>
       <button class="ib" id="lgRestore" data-ic="undo" data-tip="Ripristina le voci eliminate"></button>
     </div>
-  </div></details>
+  </div></section>
 
-  <details><summary>Mostra</summary><div class="sec">
-    <label class="chk"><input type="checkbox" id="sCb"> Confini tra gli Stati</label>
-    <label class="chk"><input type="checkbox" id="sCo"> Linee di costa</label>
-    <label class="chk"><input type="checkbox" id="sCl"> Nomi degli Stati</label>
-    <label class="chk"><input type="checkbox" id="sRl"> Nomi delle regioni</label>
-    <label class="chk"><input type="checkbox" id="sPl"> Nomi delle province</label>
-    <label class="chk"><input type="checkbox" id="sRb"> Confini delle regioni</label>
-    <label class="chk"><input type="checkbox" id="sPb"> Confini delle province</label>
-    <label class="chk"><input type="checkbox" id="sCa"> Evidenzia i territori contesi</label>
-    <label class="chk"><input type="checkbox" id="sGr"> Reticolato</label>
-    <label class="chk"><input type="checkbox" id="sFr"> Cornice</label>
-    <label class="chk"><input type="checkbox" id="sTi"> Titolo</label>
-    <label class="chk"><input type="checkbox" id="sTb"> Barra colorata accanto al titolo</label>
-    <label class="chk"><input type="checkbox" id="sTbx"> Riquadro dietro il titolo</label>
-  </div></details>
+  <section class="psec" id="pCarta"><h3>Carta</h3><div class="sec"><div class="row2">
+      <label class="f">Zona
+        <select id="view">
+          <option value="mondo">Mondo</option>
+          <option value="europa">Europa</option>
+          <option value="italia">Italia</option>
+          <option value="mediterraneo">Mediterraneo allargato</option>
+          <option value="mareneroucraina">Ucraina e Mar Nero</option>
+          <option value="mo">Medio Oriente</option>
+          <option value="eurasia">Eurasia</option>
+          <option value="asiaor">Asia orientale e Pacifico</option>
+          <option value="africa">Africa</option>
+          <option value="americhe">Americhe</option>
+        </select></label>
+      <label class="f">Formato
+        <select id="format">
+          <option value="fit">Adatta alla finestra</option>
+          <option value="16:10">Orizzontale 16:10</option>
+          <option value="16:9">Orizzontale 16:9</option>
+          <option value="4:3">Orizzontale 4:3</option>
+          <option value="1:1">Quadrato</option>
+          <option value="3:4">Verticale 3:4</option>
+        </select></label>
+    </div>
+  
+    <label class="f">Visuale
+      <select id="proj">
+        <option value="conic">Piatta · conica conforme</option>
+        <option value="merc">Piatta · Mercatore</option>
+        <option value="natural">Piatta · naturale (mondo)</option>
+        <option value="azim">Piatta · azimutale equivalente</option>
+        <option value="ortho">Sfera (globo)</option>
+      </select></label>
+    <label class="f">Tavolozza di partenza
+      <select id="theme">
+        <option value="atlante">Roman</option>
+        <option value="minimal">Minimalista</option>
+        <option value="fisica">Fisica (satellitare)</option>
+        <option value="carta">Carta antica</option>
+        <option value="bianco">Bianco e grigio</option>
+        <option value="notte">Notte</option>
+      </select></label>
+    <div class="row2">
+      <label class="f">Mare<input type="color" id="cSea"></label>
+      <label class="f">Paesi (colore base)<input type="color" id="cLand"></label>
+      <label class="f">Confini<input type="color" id="cBorder"></label>
+      <label class="f">Testi<input type="color" id="cText"></label>
+    </div>
+    <label class="f">Carattere
+      <select id="font"></select></label>
+    <label class="f">Touchpad e rotella
+      <select id="nav">
+        <option value="auto">Automatico: due dita spostano, pizzico ingrandisce</option>
+        <option value="pan">Due dita sempre spostano</option>
+        <option value="zoom">La rotella sempre ingrandisce</option>
+      </select></label>
+    <div class="note">I caratteri dipendono da quelli installati sul tuo computer; nell’immagine esportata compaiono come li vedi qui.</div>
+  </div></section>
 
-  <details><summary>Esporta e salva</summary><div class="sec">
+  <section class="psec" id="pColora"><h3>Colora</h3><div class="sec">
+    <label class="f">Cosa vuoi colorare
+      <select id="layerSel">
+        <option value="" hidden>Elemento geografico (sezione sotto)</option>
+        <optgroup label="Confini">
+          <option value="countries">Stati</option>
+          <option value="regions">Regioni e sotto-stati</option>
+          <option value="provinces">Province</option>
+          <option value="contested">Territori contesi</option>
+        </optgroup>
+      </select></label>
+    <label class="chk" id="wholeRow" style="display:none"><input type="checkbox" id="whole"> Colora tutto lo Stato in un clic</label>
+    <div class="note" id="layerNote"></div>
+    <div id="cats"></div>
+    <div class="icrow">
+      <button id="addCat" class="ib" data-ic="plus" data-tip="Nuova categoria"></button>
+      <button id="noBrush" class="ib" data-ic="erase" data-tip="Rimuovi paese"></button>
+    </div>
+  </div></section>
+
+  <section class="psec" id="pTx"><h3>Testi</h3><div class="sec">
+    <label class="f">Quale testo vuoi formattare
+      <select id="txKey">
+        <option value="states">Nomi degli Stati</option>
+        <option value="sub">Nomi di regioni e province</option>
+        <option value="geo">Nomi di mari, monti, pianure, laghi e fiumi</option>
+        <option value="title">Titolo</option>
+        <option value="subtitle">Sottotitolo</option>
+        <option value="legend">Legenda</option>
+        <option value="source">Fonte</option>
+      </select></label>
+    <div id="txMap"></div>
+    <button id="txReset" class="pbtn">Ripristina questo stile</button>
+  </div></section>
+
+  <section class="psec" id="pExport"><h3>Esporta e salva</h3><div class="sec">
     <label class="f">Risoluzione dell’immagine
       <select id="scale">
         <option value="1">Normale</option>
@@ -538,56 +635,34 @@ body.mode-anim #secAnim>summary{display:none}
     <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
     <button class="primary pbtn" id="publishMap" style="width:100%;margin-top:10px" data-tip="Pubblica la mappa nella sezione Mappe del sito: la vedranno tutti">Pubblica sul sito</button>
     <div class="note">Il lavoro si salva da solo in questo browser. Dati geografici: Natural Earth (pubblico dominio). Confini e territori contesi seguono la loro rappresentazione: controlla che corrispondano a ciò che vuoi mostrare.</div>
-  </div></details>
-</aside>
+  </div></section>
 
-<main id="stage">
-  <div id="bar">
-    <div class="g" id="tools">
-      <button class="ib" data-t="select" data-ic="select" data-tip="Seleziona, sposta e modifica (V)"></button>
-      <button class="ib on" data-t="paint" data-ic="paint" data-tip="Colora Stati, regioni, province e altro (C)"></button>
-      <button class="ib" data-t="free" data-ic="free" data-tip="Mano libera"></button>
-      <button class="ib" data-t="line" data-ic="line" data-tip="Linea o freccia, anche curva"></button>
-      <button class="ib" data-t="area" data-ic="area" data-tip="Area, anche curva e con maschera"></button>
-      <button class="ib" data-t="text" data-ic="text" data-tip="Testo"></button>
-      <button class="ib" data-t="sym" data-ic="sym" data-tip="Simboli e icone"></button>
-      <button class="ib" id="imgBtn" data-ic="img" data-tip="Carica un’immagine da sovrapporre alla mappa"></button>
-      <button class="ib" data-t="erase" data-ic="erase" data-tip="Gomma: cancella un oggetto"></button>
-    </div>
-    <input type="file" id="imgIn" accept="image/*" style="display:none">
-    <span class="sep"></span>
-    <div class="g">
-      <button class="ib" id="undo" data-ic="undo" data-tip="Annulla (Ctrl+Z)"></button>
-      <button class="ib" id="redo" data-ic="redo" data-tip="Ripristina (Ctrl+Maiusc+Z)"></button>
-    </div>
-    <span class="sep"></span>
-    <div class="g">
-      <button class="ib" id="zin" data-ic="plus" data-tip="Ingrandisci"></button>
-      <button class="ib" id="zout" data-ic="minus" data-tip="Riduci"></button>
-      <button class="ib" id="zreset" data-ic="reset" data-tip="Torna alla vista iniziale"></button>
-      <button class="primary pbtn" id="finish" style="display:none">Fine</button>
-    </div>
-  </div>
-  <div id="hint"></div>
-  <div id="wrap">
-    <svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
-    <textarea id="txtin" rows="1" placeholder="Scrivi e premi Invio"></textarea>
-    <div id="tip"></div>
-  </div>
-  <div id="tl" hidden>
-    <div class="tl-bar">
-      <button class="ib" id="tlPlay" data-tip="Riproduci / pausa"></button>
-      <button class="ib" id="tlStart" data-tip="Torna all’inizio"></button>
-      <span class="tl-time" id="tlTime">0,0 s</span>
-      <label class="tl-dur">Durata<input type="number" id="tlDur" min="1" max="300" step="1"> s</label>
-      <button class="pbtn" id="tlCam" data-tip="Salva l’inquadratura attuale in questo istante: tra due inquadrature la carta si sposta da sola">◆ Inquadratura qui</button>
-      <button class="pbtn" id="tlCamDel" style="display:none">Togli inquadratura</button>
-      <span class="tl-sp"></span>
-      <button class="ib" id="tlClose" data-tip="Chiudi la timeline"></button>
-    </div>
-    <div class="tl-body"><div class="tl-labs" id="tlLabs"></div><div class="tl-trks" id="tlTrks"></div></div>
-  </div>
-</main>
+  <section class="psec" id="pMostra"><h3>Mostra</h3><div class="sec">
+    <div class="shsearch"><input type="search" id="shSearch" placeholder="Cerca uno Stato, una regione, un mare, un fiume…" aria-label="Cerca un nome da mostrare sulla carta" autocomplete="off"></div>
+    <div id="shRes"></div>
+    <h4 class="sh4">Nomi sulla carta</h4>
+    <label class="chk"><input type="checkbox" id="sCl"> Nomi degli Stati</label>
+    <label class="chk"><input type="checkbox" id="sRl"> Nomi delle regioni</label>
+    <label class="chk"><input type="checkbox" id="sPl"> Nomi delle province</label>
+    <div class="note">Mari, monti, pianure, laghi e fiumi: “Aa” mostra tutti i nomi, la spunta mostra l’elemento. Con la ricerca qui sopra puoi mostrare anche un solo nome.</div>
+    <div class="georow"><label class="chk"><input type="checkbox" id="sMt"> Catene montuose</label><span class="gb"><button class="ib sm" data-nm="mount" data-tip="Mostra i nomi: le catene montuose"><b>Aa</b></button><button class="ib sm" data-colora="mount" data-ic="paint" data-tip="Colora le catene montuose"></button></span></div>
+    <div class="georow"><label class="chk"><input type="checkbox" id="sPn"> Pianure, altopiani e deserti</label><span class="gb"><button class="ib sm" data-nm="plain" data-tip="Mostra i nomi: pianure, altopiani e deserti"><b>Aa</b></button><button class="ib sm" data-colora="plain" data-ic="paint" data-tip="Colora pianure, altopiani e deserti"></button></span></div>
+    <div class="georow"><label class="chk"><input type="checkbox" id="sLk"> Laghi</label><span class="gb"><button class="ib sm" data-nm="lakes" data-tip="Mostra i nomi: i laghi"><b>Aa</b></button><button class="ib sm" data-colora="lakes" data-ic="paint" data-tip="Colora i laghi"></button></span></div>
+    <div class="georow"><label class="chk"><input type="checkbox" id="sRv"> Fiumi</label><span class="gb"><button class="ib sm" data-nm="rivers" data-tip="Mostra i nomi: i fiumi"><b>Aa</b></button><button class="ib sm" data-colora="rivers" data-ic="paint" data-tip="Colora i fiumi"></button></span></div>
+    <div class="georow"><label class="chk"><input type="checkbox" id="sSa"> Mari, golfi e stretti</label><span class="gb"><button class="ib sm" data-nm="seas" data-tip="Mostra i nomi: mari, golfi e stretti"><b>Aa</b></button><button class="ib sm" data-colora="seas" data-ic="paint" data-tip="Colora mari, golfi e stretti"></button></span></div>
+  
+    <h4 class="sh4">Elementi della carta</h4>
+
+    <label class="chk"><input type="checkbox" id="sCb"> Confini tra gli Stati</label>
+    <label class="chk"><input type="checkbox" id="sCo"> Linee di costa</label>
+    <label class="chk"><input type="checkbox" id="sRb"> Confini delle regioni</label>
+    <label class="chk"><input type="checkbox" id="sPb"> Confini delle province</label>
+    <label class="chk"><input type="checkbox" id="sCa"> Evidenzia i territori contesi</label>
+    <label class="chk"><input type="checkbox" id="sGr"> Reticolato</label>
+    <label class="chk"><input type="checkbox" id="sFr"> Cornice</label>
+  
+  </div></section>
+</aside>
 </div>
 <div id="toast"></div>
 <div id="tip2"></div>
@@ -605,6 +680,7 @@ const $=s=>document.querySelector(s);
 const NS="http://www.w3.org/2000/svg";
 const pc=window.polygonClipping;
 let mode="map"; /* "map" = Creatore mappe, "anim" = Animazioni */
+let selPanel=null; /* voce fissa selezionata nei livelli: title, legend, source, base, cats, group:<id> */
 
 /* ================= dati ================= */
 const J=id=>JSON.parse($(id).textContent);
@@ -683,7 +759,7 @@ const IC={
 };
 const icon=n=>'<svg viewBox="0 0 24 24">'+(IC[n]||"")+'</svg>';
 document.querySelectorAll("[data-ic]").forEach(b=>{b.innerHTML=icon(b.dataset.ic)});
-$("#expPngIc").innerHTML=IC.download;$("#anExportIc").innerHTML=IC.download;$("#extIc").innerHTML=IC.plus;
+$("#expPngIc").innerHTML=IC.download;$("#anExportIc").innerHTML=IC.download;$("#extIc").innerHTML='<path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v13.5M15 6.5V20" fill="none" stroke="currentColor" stroke-width="2"/>';
 
 /* tooltip a icona */
 const tip2=$("#tip2");
@@ -837,13 +913,13 @@ function emptyFills(){const o={};LAYERS.forEach(l=>{o[l]={}});return o}
 function freshState(){
   return {
     title:"Titolo della carta", subtitle:"Sottotitolo o data", source:"",
-    view:"europa", proj:"conic", format:"fit", layoutv:3, relief:false, anim:{dur:10,cam:[],fev:[],base:null}, font:"Times New Roman",
+    view:"europa", proj:"conic", format:"fit", layoutv:3, relief:false, anim:{dur:10,cam:[],fev:[],base:null}, groups:[], lbl:{}, font:"Times New Roman",
     colors:Object.assign({},TH.atlante), theme:"atlante",
     layer:"countries", whole:false, gs:{mount:{},plain:{},lakes:{},rivers:{},seas:{}},
     cats:PALETTE.slice(0,2).map((c,i)=>({id:"k"+(i+1),name:"Categoria "+(i+1),color:c,hatch:false})), catv:2,
     nav:"auto", tx:cloneTX(), active:"k1", fills:emptyFills(), ann:[], nid:1, images:{}, custom:[], iconv:2,
     legend:{show:true,title:"Legenda",pos:"bl",scale:100,hidden:{},labels:{},order:[],custom:[]},
-    show:{cl:true,rl:false,pl:false,gn:false,rb:false,pb:false,ca:false,nm:{mount:false,plain:false,lakes:false,rivers:false,seas:false},cb:true,co:true,lk:true,rv:false,mt:false,pn:false,sa:false,gr:true,fr:true,ti:true,tb:true,tbx:true},
+    show:{src:true,cl:false,rl:false,pl:false,gn:false,rb:false,pb:false,ca:false,nm:{mount:false,plain:false,lakes:false,rivers:false,seas:false},cb:true,co:true,lk:true,rv:false,mt:false,pn:false,sa:false,gr:true,fr:true,ti:true,tb:true,tbx:true},
     opt:{sq:false,sqc:"#ffffff",c:"#9e2b25",w:4,dash:false,arrow:"end",curve:false,fo:25,fc:"",fs:"solid",ns:false,mask:{type:"none",ids:[]},k:"star",ss:30,ts:18,font:"",up:true,bold:true,op:100,it:false,ul:false,sc:false,ls:0,lh:1.15,al:"center",bw:0,rot:0,arc:0,op2:100,hw:3,hc:"",sh:false,shc:"#000000",shb:2,shd:2,bx:false,bxc:"#ffffff",bxo:85,bxb:"",bxp:6,bxr:3},
     T:{k:1,x:0,y:0}
   };
@@ -1140,33 +1216,36 @@ const lightFill=color=>d3.lab(color).l<58;
 function drawLabels(){
   gL.selectAll("*").remove();
   const k=S.T.k,T=S.T;
-  function put(f,text,layer,st){
+  const LB=S.lbl||{},want=(l,f,def)=>{const v=LB[l+":"+f.properties.id];return v===undefined?def:v};
+  function put(f,text,layer,st,force){
     if(!text)return;
     const fs=st.ts;info(f);
     const c=f._c,b=f._b; if(!c||isNaN(c[0])||!b||isNaN(b[0][0]))return;
     const sx=c[0]*k+T.x, sy=c[1]*k+T.y; if(sx<-20||sy<-20||sx>W+20||sy>H+20)return;
     const bw=(b[1][0]-b[0][0])*k, bh=(b[1][1]-b[0][1])*k;
-    if(bw<text.length*(fs*(st.up?.62:.5)+(st.ls||0))||bh<fs*1.5)return;
+    if(!force&&(bw<text.length*(fs*(st.up?.62:.5)+(st.ls||0))||bh<fs*1.5))return;
     const cid=S.fills[layer][f.properties.id], cat=cid&&catById(cid), light=cat&&!cat.hatch&&lightFill(cat.color);
     const tx=gL.append("text").attr("transform","translate("+c[0]+","+c[1]+") scale("+(1/k)+")")
       .attr("text-anchor","middle").attr("dominant-baseline","central").text(txu(st,text));
     applyTx(tx,st,{light});
   }
   const stS=S.tx.states,stR=S.tx.sub,stG=S.tx.geo;
-  if(S.show.pl||S.layer==="provinces")DATA.provinces.forEach(f=>put(f,f.properties.n,"provinces",stR));
-  if(S.show.rl||S.layer==="regions")DATA.regions.forEach(f=>put(f,f.properties.n,"regions",stR));
-  ["seas","mount","plain","lakes"].forEach(l=>{ if(S.show.nm[l])DATA[l].forEach(f=>{const st=S.gs[l][f.properties.id];if(!(st&&st.hide))put(f,f.properties.n,l,stG)}) });
-  if(S.show.nm.rivers)DATA.rivers.forEach(f=>{
+  const lay=(list,l,def,st)=>list.forEach(f=>{const w=want(l,f,def);if(w)put(f,f.properties.n,l,st,LB[l+":"+f.properties.id]===true)});
+  lay(DATA.provinces,"provinces",S.show.pl||S.layer==="provinces",stR);
+  lay(DATA.regions,"regions",S.show.rl||S.layer==="regions",stR);
+  ["seas","mount","plain","lakes"].forEach(l=>DATA[l].forEach(f=>{const st=S.gs[l][f.properties.id];if(st&&st.hide)return;if(want(l,f,!!S.show.nm[l]))put(f,f.properties.n,l,stG,LB[l+":"+f.properties.id]===true)}));
+  DATA.rivers.forEach(f=>{
+    if(!want("rivers",f,!!S.show.nm.rivers))return;
     const text=f.properties.n,st=S.gs.rivers[f.properties.id];if(!text||(st&&st.hide))return;
     if(f._lv!==ver){tmp.setAttribute("d",pd(f));const L=tmp.getTotalLength();if(L>0){const p=tmp.getPointAtLength(L/2);f._lm=[p.x,p.y];f._ll=L}else f._lm=null;f._lv=ver}
     const m=f._lm;if(!m)return;
     const sx=m[0]*k+T.x,sy=m[1]*k+T.y;if(sx<-20||sy<-20||sx>W+20||sy>H+20)return;
-    if(f._ll*k<text.length*(stG.ts*.55+(stG.ls||0)))return;
+    if(LB["rivers:"+f.properties.id]!==true&&f._ll*k<text.length*(stG.ts*.55+(stG.ls||0)))return;
     const rs=Object.assign({},stG,{c:stG.c||"#2f6590"});
     const tx=gL.append("text").attr("transform","translate("+m[0]+","+m[1]+") scale("+(1/k)+")").attr("text-anchor","middle").attr("dominant-baseline","central").text(txu(stG,text));
     applyTx(tx,rs);
   });
-  if(S.show.cl)countries.forEach(f=>put(f,f.properties.n,"countries",stS));
+  lay(countries,"countries",!!S.show.cl,stS);
 }
 
 /* ================= oggetti: geometria ================= */
@@ -1271,7 +1350,8 @@ function drawAnn(){
   list.forEach(a=>{
     const tv=a.id>0?ANIM.tv.get(a.id):null;
     if(tv&&tv.op<=0&&!(a.id===selId&&!ANIM.playing&&!ANIM.exporting))return;
-    const g=gA.append("g"); if(a.id>0)g.attr("data-id",a.id);
+    if(a.id>0&&isHidden(a))return;
+    const g=gA.append("g"); if(a.id>0){g.attr("data-id",a.id);if(isLocked(a))g.attr("pointer-events","none")}
     if(tv){const op=tv.op<=0?.25:tv.op;if(op<.999)g.attr("opacity",op)}
     if(a.t==="img"){
       const p1=P(a.a),p2=P(a.b),src=S.images[a.src]; if(!p1||!p2||!src)return;
@@ -1408,7 +1488,7 @@ function drawHandles(){
     gH.append("circle").attr("data-h","v").attr("data-i",i).attr("cx",p[0]).attr("cy",p[1]).attr("r",5/k).attr("fill","#fff").attr("stroke",acc).attr("stroke-width",1.8/k).style("cursor","move");
   });
 }
-function select(o){selId=o?o.id:null;selFeat=null;drawHandles();syncOpt();renderObjList()}
+function select(o){selId=o?o.id:null;selFeat=null;selPanel=null;drawHandles();syncOpt();renderObjList()}
 
 /* ================= titolo, legenda, fonte ================= */
 function legendEntries(){
@@ -1418,6 +1498,7 @@ function legendEntries(){
   LAYERS.forEach(l=>{for(const id in S.fills[l]){const c=S.fills[l][id];used[c]=1;if(l!=="contested")solid[c]=1}});
   S.cats.forEach(c=>{ if(used[c.id])add({key:"cat:"+c.id,kind:"swatch",color:c.color,hatch:c.hatch||!solid[c.id],cid:c.id,label:c.name||"Senza nome"}) });
   S.ann.forEach(a=>{
+    if(isHidden(a))return;
     if(a.t==="sym")add({key:"sym:"+a.k+":"+a.c,kind:"icon",k:a.k,color:a.c,label:symLabel(a.k)});
     else if(a.t==="line")add({key:"line:"+a.c+":"+(a.dash?1:0)+":"+a.arrow,kind:"line",color:a.c,dash:a.dash,arrow:a.arrow,label:a.arrow&&a.arrow!=="none"?"Freccia":"Linea"});
     else if(a.t==="free")add({key:"free:"+a.c,kind:"line",color:a.c,dash:a.dash,arrow:"none",label:"Tracciato"});
@@ -1490,7 +1571,7 @@ function drawOverlay(){
     if(L.pos==="bl"){x=30;y=H-30-oh}else if(L.pos==="br"){x=W-30-ow;y=H-46-oh}else{x=W-30-ow;y=30}
     g2.attr("transform","translate("+x+","+y+") scale("+sc+")");
   }
-  if(S.source){
+  if(S.source&&S.show.src!==false){
     const sR=S.tx.source;
     const tx=ov.append("text").attr("x",W-24).attr("y",H-20).attr("text-anchor","end").text(txu(sR,S.source));
     applyTx(tx,sR);
@@ -1562,10 +1643,10 @@ $("#zreset").onclick=()=>svg.transition().duration(250).call(zoom.transform,d3.z
 function resetView(){S.T={k:1,x:0,y:0};svg.call(zoom.transform,d3.zoomIdentity)}
 
 /* ================= storia e salvataggio ================= */
-const snap=()=>JSON.stringify({cats:S.cats,fills:S.fills,ann:S.ann,legend:S.legend,gs:S.gs,nid:S.nid,anim:S.anim});
+const snap=()=>JSON.stringify({cats:S.cats,fills:S.fills,ann:S.ann,legend:S.legend,gs:S.gs,nid:S.nid,anim:S.anim,groups:S.groups,lbl:S.lbl});
 function pushH(){hist.push(snap());if(hist.length>80)hist.shift();redo.length=0}
 function applySnap(s){
-  const o=JSON.parse(s);S.cats=o.cats;S.fills=o.fills;S.ann=o.ann;S.legend=o.legend;if(o.gs)S.gs=o.gs;S.nid=Math.max(S.nid,o.nid);if(o.anim)S.anim=o.anim;animResync();
+  const o=JSON.parse(s);S.cats=o.cats;S.fills=o.fills;S.ann=o.ann;S.legend=o.legend;if(o.gs)S.gs=o.gs;S.nid=Math.max(S.nid,o.nid);if(o.anim)S.anim=o.anim;if(o.groups)S.groups=o.groups;if(o.lbl)S.lbl=o.lbl;animResync();
   if(S.active&&!catById(S.active))S.active=S.cats.length?S.cats[0].id:null;
   if(selId&&!byId(selId))selId=null;
   renderCats();drawBase();drawLabels();drawAnn();drawHandles();syncOpt();afterChange();
@@ -1640,7 +1721,7 @@ $("#addCat").onclick=()=>{
   S.cats.push({id,name:"Categoria "+n,color,hatch:false});
   S.active=id;drawDefs();renderCats();save();
 };
-$("#secColora").addEventListener("toggle",function(){if(this.open&&tool!=="paint")setTool("paint")});
+
 $("#noBrush").onclick=()=>{S.active=null;if(tool!=="paint")setTool("paint");renderCats();save()};
 
 const GEOKEY={mount:["mt","#sMt"],plain:["pn","#sPn"],lakes:["lk","#sLk"],rivers:["rv","#sRv"],seas:["sa","#sSa"]};
@@ -1817,6 +1898,7 @@ function renderChips(){
   });
 }
 function objName(a){
+  if(a.nm)return a.nm;
   switch(a.t){
     case "text":return "Testo: "+String(a.text||"").replace(/\n/g," ").slice(0,22);
     case "sym":return symLabel(a.k);
@@ -1849,6 +1931,7 @@ function syncOpt(){
   $("#ctxNote").textContent=fe?("Selezionato: "+((featNode()||{properties:{}}).properties.n||GEO_NAME[selFeat.layer])+" ("+GEO_NAME[selFeat.layer].toLowerCase()+"). Le modifiche valgono solo per questo elemento."):o?("Selezionato: "+objName(o)+". Le modifiche qui sotto si applicano a questo oggetto."):(kind?"Impostazioni per i prossimi oggetti che disegni.":"Scegli uno strumento di disegno, oppure seleziona un oggetto sulla mappa per modificarlo.");
   document.querySelectorAll("#symGrid button").forEach(b=>b.classList.toggle("on",b.dataset.k===v.k));
   if(typeof animSyncSel==="function")animSyncSel();
+  renderProps();
 }
 
 /* simboli */
@@ -1928,22 +2011,6 @@ function addImageFile(f){
 }
 
 /* elenco oggetti */
-function renderObjList(){
-  const box=$("#objList");box.innerHTML="";
-  if(!S.ann.length){const n=document.createElement("div");n.className="note";n.textContent="Ancora nessun oggetto.";box.appendChild(n);return}
-  for(let i=S.ann.length-1;i>=0;i--){
-    const a=S.ann[i],row=document.createElement("div");row.className="orow"+(a.id===selId?" on":"");
-    const ti=document.createElement("span");ti.innerHTML='<svg class="t" viewBox="0 0 24 24">'+(IC[a.t==="sym"?"sym":a.t]||IC.area)+"</svg>";
-    const nm=document.createElement("span");nm.className="nm";nm.textContent=objName(a);
-    nm.onclick=()=>{if(tool!=="select")setTool("select");select(a)};
-    const mk=(ic,tp,fn)=>{const b=document.createElement("button");b.className="ib sm";b.innerHTML=icon(ic);b.setAttribute("data-tip",tp);b.onclick=fn;return b};
-    row.append(ti,nm,
-      mk("up","Porta avanti",()=>{if(i<S.ann.length-1){pushH();const t=S.ann[i];S.ann[i]=S.ann[i+1];S.ann[i+1]=t;drawAnn();drawHandles();afterChange()}}),
-      mk("down","Porta indietro",()=>{if(i>0){pushH();const t=S.ann[i];S.ann[i]=S.ann[i-1];S.ann[i-1]=t;drawAnn();drawHandles();afterChange()}}),
-      mk("trash","Elimina",()=>{pushH();S.ann.splice(i,1);if(selId===a.id)selId=null;drawAnn();drawHandles();syncOpt();afterChange()}));
-    box.appendChild(row);
-  }
-}
 
 /* ================= pannello: legenda ================= */
 let lgSig="";
@@ -2772,7 +2839,7 @@ $("#tlCam").onclick=()=>{pushH();const t=r2(ANIM.t),c=S.anim.cam.find(x=>Math.ab
   toast(S.anim.cam.length>1?"Inquadratura salvata: tra due inquadrature la carta si sposta da sola":"Inquadratura salvata. Ora vai più avanti, sposta o ingrandisci la carta e salvane un’altra")};
 $("#tlCamDel").onclick=()=>{pushH();S.anim.cam=S.anim.cam.filter(c=>Math.abs(c.t-ANIM.t)>=.03);renderTimeline();save()};
 function viewCenterLL(){const k=S.T.k;return proj.invert([(W/2-S.T.x)/k,(H/2-S.T.y)/k])}
-function openObjSection(){const d=$("#gSym")&&$("#gSym").closest("details");if(d&&!d.open)d.open=true}
+function openObjSection(){}
 $("#animIcon").onclick=()=>{const ll=viewCenterLL();if(!ll){toast("Sposta la vista su una zona visibile");return}
   if(!ICON_BY[S.opt.k]&&!S.custom.find(c=>c.id===S.opt.k))S.opt.k="square";
   S.opt.sq=true;setTool("select");commit({t:"sym",p:ll,k:S.opt.k,s:Math.max(36,S.opt.ss||36),c:S.opt.c,sq:true,sqc:S.opt.sqc||"#ffffff"});openObjSection();
@@ -2825,8 +2892,9 @@ function setMode(m){
   mode=m;document.body.classList.toggle("mode-anim",m==="anim");
   $("#modeName").textContent=m==="anim"?"Animazioni":"Creatore mappe";
   document.querySelectorAll("#modeMenu button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
-  if(m==="anim"){$("#secAnim").open=true;if(!ANIM.open)setTimeline(true);renderAnimGrid();$("#side").scrollTop=0}
+  if(m==="anim"){if(!ANIM.open)setTimeline(true);renderAnimGrid()}
   else if(ANIM.open)setTimeline(false);
+  renderProps();
 }
 function modeMenu(open){$("#modeMenu").hidden=!open;$("#modeBtn").setAttribute("aria-expanded",String(open));if(open){const b=$("#modeMenu button.on")||$("#modeMenu button");b.focus()}}
 $("#modeBtn").onclick=e=>{e.stopPropagation();modeMenu($("#modeMenu").hidden)};
@@ -2869,6 +2937,229 @@ $("#animSz").oninput=function(){const v=+this.value;if(v>=4&&v<=600)aoSet("sz",v
 $("#animCol").oninput=function(){aoSet("c",this.value)};
 $("#animSq").onchange=function(){aoSet("sq",this.checked)};
 $("#animSqc").oninput=function(){aoSet("sqc",this.value)};
+
+/* ================= livelli (come in Figma): gruppi-cartella, visibilità, blocco ================= */
+function LI(n){switch(n){ /* icone dei livelli (funzione: disponibile anche prima dell'avvio) */
+  case "eye":return '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
+  case "eyeoff":return '<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.5 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';
+  case "lock":return '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
+  case "unlock":return '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>';
+  case "folder":return '<path d="M3 6.5h6l2 2h10v10.5H3z"/>';
+  case "folderplus":return '<path d="M3 6.5h6l2 2h10v10.5H3z"/><path d="M12 11.5v5M9.5 14h5"/>';
+  case "caret":return '<path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+  case "title":return '<path d="M5 7V5h14v2M12 5v14M9 19h6"/>';
+  case "legend":return '<rect x="4" y="5" width="4" height="4"/><rect x="4" y="15" width="4" height="4"/><path d="M11 7h9M11 17h9"/>';
+  case "source":return '<path d="M5 19h14M7 15l5-10 5 10M9 11.5h6"/>';
+  case "base":return '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>';
+  case "cats":return '<path d="M4.5 12.5l7.5-8 7 7.5-8 7.5z"/><path d="M19.2 15.6s2 2.2 2 3.6a2 2 0 0 1-4 0c0-1.4 2-3.6 2-3.6z"/>';
+}return ""}
+function svgI(n,cls){return '<svg viewBox="0 0 24 24" class="'+(cls||"")+'">'+(LI(n)||IC[n]||IC.area)+"</svg>"}
+function grpById(id){return (S.groups||[]).find(g=>g.id===id)}
+function grpChain(gid){const out=[];let g=grpById(gid),n=0;while(g&&n++<64){out.push(g);g=grpById(g.p)}return out}
+function isHidden(o){return !!o.hide||grpChain(o.g).some(g=>g.hide)}
+function isLocked(o){return !!o.lock||grpChain(o.g).some(g=>g.lock)}
+function grpObjs(gid){return S.ann.filter(o=>o.g&&(o.g===gid||grpChain(o.g).some(g=>g.id===gid)))}
+function itemObjs(it){return it.kind==="grp"?grpObjs(it.id):[byId(it.id)].filter(Boolean)}
+function parentOf(it){return it.kind==="grp"?(grpById(it.id)||{}).p:(byId(it.id)||{}).g}
+function cleanGroups(){ /* riferimenti a gruppi che non esistono più */
+  S.groups=S.groups||[];const ids=new Set(S.groups.map(g=>g.id));
+  S.ann.forEach(o=>{if(o.g&&!ids.has(o.g))delete o.g});S.groups.forEach(g=>{if(g.p&&!ids.has(g.p))delete g.p});
+}
+function layerTree(){
+  cleanGroups();
+  const z=new Map();S.ann.forEach((o,i)=>z.set(o,i));
+  const node=it=>{const objs=itemObjs(it);it.z=objs.length?Math.max(...objs.map(o=>z.get(o))):1e9+(S.groups.indexOf(grpById(it.id)));return it};
+  const kids=pid=>{
+    const list=S.groups.filter(g=>(g.p||null)===(pid||null)).map(g=>node({kind:"grp",id:g.id}))
+      .concat(S.ann.filter(o=>(o.g||null)===(pid||null)).map(o=>node({kind:"obj",id:o.id})));
+    return list.sort((a,b)=>b.z-a.z);
+  };
+  return kids;
+}
+var lyrDrag=null;
+function lrButton(ic,on,tip,fn){const b=document.createElement("button");b.type="button";b.className="lb"+(on?" act":"");b.innerHTML=svgI(ic);b.setAttribute("data-tip",tip);b.setAttribute("aria-label",tip);
+  b.onclick=e=>{e.stopPropagation();fn()};b.ondblclick=e=>e.stopPropagation();return b}
+function renameInline(span,cur,done){
+  const inp=document.createElement("input");inp.type="text";inp.value=cur;span.innerHTML="";span.appendChild(inp);inp.focus();inp.select();
+  let ok=true;const fin=()=>{if(!ok)return;ok=false;done(inp.value.trim());};
+  inp.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")fin();else if(e.key==="Escape"){ok=false;renderObjList()}};inp.onblur=fin;inp.onclick=e=>e.stopPropagation();
+}
+function renderObjList(){
+  const box=$("#layers");if(!box)return;box.innerHTML="";
+  const kids=layerTree();let count=0;
+  const row=(it,depth)=>{
+    count++;
+    const isG=it.kind==="grp",g=isG?grpById(it.id):null,o=isG?null:byId(it.id);if(!g&&!o)return;
+    const r=document.createElement("div");r.className="lr";r.setAttribute("role","treeitem");r.tabIndex=0;r.style.paddingLeft=(6+depth*16)+"px";r.draggable=true;
+    const hidden=isG?(g.hide||grpChain(g.p).some(x=>x.hide)):isHidden(o);
+    if(hidden)r.classList.add("hid");
+    if(isG?selPanel==="group:"+g.id:o.id===selId)r.classList.add("on");
+    const car=document.createElement("button");car.type="button";car.className="car"+(isG&&!g.open?" cl":"");
+    if(isG){car.innerHTML=svgI("caret");car.setAttribute("aria-label",g.open?"Chiudi il gruppo":"Apri il gruppo");car.onclick=e=>{e.stopPropagation();g.open=!g.open;renderObjList();save()};r.setAttribute("aria-expanded",String(!!g.open))}
+    else car.style.visibility="hidden";
+    const ic=document.createElement("span");ic.innerHTML=svgI(isG?"folder":(o.t==="sym"?"sym":o.t==="img"?"img":o.t),"lic");
+    const nm=document.createElement("span");nm.className="lnm";nm.textContent=isG?g.name:objName(o);
+    r.append(car,ic.firstChild,nm,
+      lrButton((isG?g.lock:o.lock)?"lock":"unlock",isG?g.lock:o.lock,(isG?g.lock:o.lock)?"Sblocca":"Blocca (non si può più selezionare o spostare sulla carta)",()=>{pushH();if(isG)g.lock=!g.lock;else o.lock=!o.lock;drawAnn();drawHandles();renderObjList();syncOpt();save()}),
+      lrButton((isG?g.hide:o.hide)?"eyeoff":"eye",isG?g.hide:o.hide,(isG?g.hide:o.hide)?"Mostra":"Nascondi",()=>{pushH();if(isG)g.hide=!g.hide;else o.hide=!o.hide;drawAnn();drawHandles();afterChange()}));
+    const pick=()=>{if(isG){setPanel("group:"+g.id)}else{if(tool!=="select")setTool("select");select(o)}};
+    r.onclick=pick;
+    r.onkeydown=e=>{if(e.target!==r)return;if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}else if(e.key==="F2"){e.preventDefault();startRename()}else if(isG&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){g.open=e.key==="ArrowRight";renderObjList();save()}};
+    const startRename=()=>renameInline(nm,isG?g.name:objName(o),v=>{pushH();if(isG)g.name=v||g.name;else{if(v&&v!==objName(Object.assign({},o,{nm:""})))o.nm=v;else delete o.nm}afterChange();renderTimeline&&ANIM.open&&renderTimeline()});
+    nm.ondblclick=e=>{e.stopPropagation();startRename()};
+    r.ondragstart=e=>{lyrDrag={kind:it.kind,id:it.id};e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain","livello")}catch(x){}};
+    r.ondragend=()=>{lyrDrag=null;box.querySelectorAll(".lr").forEach(x=>x.classList.remove("dt","db","di"))};
+    const zone=e=>{const b=r.getBoundingClientRect(),y=(e.clientY-b.top)/b.height;return isG?(y<.28?"before":y>.72&&!g.open?"after":y>.72?"in":"in"):(y<.5?"before":"after")};
+    r.ondragover=e=>{if(!lyrDrag||(lyrDrag.kind===it.kind&&lyrDrag.id===it.id))return;e.preventDefault();const zn=zone(e);r.classList.toggle("dt",zn==="before");r.classList.toggle("db",zn==="after");r.classList.toggle("di",zn==="in")};
+    r.ondragleave=()=>r.classList.remove("dt","db","di");
+    r.ondrop=e=>{e.preventDefault();const zn=zone(e);r.classList.remove("dt","db","di");if(lyrDrag)moveItem(lyrDrag,{kind:it.kind,id:it.id},zn)};
+    box.appendChild(r);
+    if(isG&&g.open)kids(g.id).forEach(c=>row(c,depth+1));
+  };
+  kids(null).forEach(c=>row(c,0));
+  if(!count){const n=document.createElement("div");n.className="empty";n.textContent="Ancora nessun oggetto. Disegna con gli strumenti in alto: ogni linea, area, testo o simbolo comparirà qui. Con la cartella crei un gruppo.";box.appendChild(n)}
+  /* trascinare su uno spazio vuoto: porta in cima, fuori dai gruppi */
+  box.ondragover=e=>{if(lyrDrag&&e.target===box)e.preventDefault()};
+  box.ondrop=e=>{if(!lyrDrag||e.target!==box)return;e.preventDefault();const it=lyrDrag;pushH();
+    if(it.kind==="grp")delete grpById(it.id).p;else delete byId(it.id).g;
+    const objs=itemObjs(it);S.ann=S.ann.filter(o=>objs.indexOf(o)<0).concat(objs);drawAnn();drawHandles();afterChange()};
+  renderFixedLayers();
+  renderProps();
+}
+function moveItem(it,tg,pos){
+  const newP=pos==="in"?tg.id:parentOf(tg);
+  if(it.kind==="grp"&&newP&&(newP===it.id||grpChain(newP).some(g=>g.id===it.id))){toast("Non puoi mettere un gruppo dentro sé stesso");return}
+  pushH();
+  if(it.kind==="grp"){const g=grpById(it.id);if(newP)g.p=newP;else delete g.p}
+  else{const o=byId(it.id);if(newP)o.g=newP;else delete o.g}
+  if(pos==="in"){const g=grpById(tg.id);if(g)g.open=true}
+  const objs=itemObjs(it),rest=S.ann.filter(o=>objs.indexOf(o)<0),tObjs=itemObjs(tg).filter(o=>objs.indexOf(o)<0);
+  if(objs.length&&tObjs.length){
+    const idx=tObjs.map(o=>rest.indexOf(o));
+    rest.splice(pos==="after"?Math.min(...idx):Math.max(...idx)+1,0,...objs);S.ann=rest;
+  }
+  drawAnn();drawHandles();afterChange();
+}
+function newGroup(){
+  pushH();S.groups=S.groups||[];
+  const n=S.groups.length+1,g={id:"g"+(S.nid++),name:"Gruppo "+n,open:true};
+  const o=sel();if(o){if(o.g)g.p=o.g;o.g=g.id}
+  S.groups.push(g);setPanel("group:"+g.id);afterChange();
+  const row=[...document.querySelectorAll("#layers .lr.on .lnm")][0];
+  if(row)renameInline(row,g.name,v=>{if(v){g.name=v}afterChange();renderProps()});
+}
+$("#lyrGroup").innerHTML=svgI("folderplus");$("#lyrGroup").onclick=newGroup;
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&(e.key==="g"||e.key==="G")&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){e.preventDefault();newGroup()}});
+/* voci fisse della carta */
+function renderFixedLayers(){
+  const box=$("#fixedLayers");if(!box)return;box.innerHTML="";
+  const items=[
+    ["title","title","Titolo",()=>S.show.ti!==false,v=>{S.show.ti=v;$("#sTi").checked=v}],
+    ["legend","legend","Legenda",()=>!!S.legend.show,v=>{S.legend.show=v;$("#lgShow").checked=v}],
+    ["source","source","Fonte",()=>S.show.src!==false,v=>{S.show.src=v}],
+    ["cats","cats","Colori dei paesi",null,null],
+    ["base","base","Mappa di base",null,null]];
+  items.forEach(([k,ic,name,get,set])=>{
+    const r=document.createElement("div");r.className="lr"+(selPanel===k||(k==="cats"&&!selPanel&&!sel()&&!selFeat&&tool==="paint")?" on":"");r.tabIndex=0;r.style.paddingLeft="6px";
+    const sp=document.createElement("span");sp.className="car";sp.style.visibility="hidden";
+    const nm=document.createElement("span");nm.className="lnm";nm.textContent=name;
+    if(get&&!get())r.classList.add("hid");
+    const tmp=document.createElement("span");tmp.innerHTML=svgI(ic,"lic");
+    r.append(sp,tmp.firstChild,nm);
+    if(get)r.append(lrButton(get()?"eye":"eyeoff",!get(),get()?"Nascondi":"Mostra",()=>{set(!get());drawOverlay();renderFixedLayers();save()}));
+    const pick=()=>{if(k==="cats"){selPanel=null;setTool("paint")}else setPanel(k)};
+    r.onclick=pick;r.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}};
+    box.appendChild(r);
+  });
+}
+function setPanel(p){
+  if(tool!=="select")setTool("select");
+  selId=null;selFeat=null;selPanel=p;closeText&&closeText();drawHandles();syncOpt();renderObjList();
+}
+/* pannello di destra */
+function txOnly(keys){
+  const sel_=$("#txKey");[...sel_.options].forEach(op=>{op.hidden=keys.indexOf(op.value)<0});
+  if(keys.indexOf(sel_.value)<0){sel_.value=keys[0];sel_.onchange()}
+  sel_.closest("label").style.display=keys.length>1?"":"none";
+}
+function renderProps(){
+  const TX_FOR={title:["title","subtitle"],legend:["legend"],source:["source"],base:["states","sub","geo"]};
+  const P_=id=>$(id);if(!P_("#pObj"))return;
+  const o=sel(),fe=selFeat,drawTool={free:1,line:1,area:1,text:1,sym:1}[tool];
+  let ctx;
+  if(o||fe)ctx="obj";
+  else if(selPanel&&selPanel.indexOf("group:")===0)ctx=grpById(selPanel.slice(6))?"group":"none";
+  else if(selPanel)ctx=selPanel;
+  else if(drawTool)ctx="obj";
+  else if(tool==="paint")ctx="cats";
+  else ctx="none";
+  const on={pAnim:mode==="anim"&&(ctx==="none"),pObj:ctx==="obj",pGroup:ctx==="group",pTitle:ctx==="title",pSource:ctx==="source",pLegend:ctx==="legend",
+    pCarta:ctx==="base",pColora:ctx==="cats",pTx:!!TX_FOR[ctx],pExport:ctx==="none",pMostra:ctx==="none"};
+  Object.keys(on).forEach(k=>{P_("#"+k).hidden=!on[k]});
+  if(TX_FOR[ctx])txOnly(TX_FOR[ctx]);
+  const toolName={free:"Mano libera",line:"Linea o freccia",area:"Area",text:"Testo",sym:"Simbolo"};
+  let title;
+  if(ctx==="obj")title=o?objName(o):fe?((featNode()||{properties:{}}).properties.n||GEO_NAME[fe.layer]||"Elemento"):"Nuovo oggetto: "+(toolName[tool]||"");
+  else if(ctx==="group")title=grpById(selPanel.slice(6)).name;
+  else title={title:"Titolo",source:"Fonte",legend:"Legenda",base:"Mappa di base",cats:"Colori dei paesi",none:mode==="anim"?"Animazioni ed esportazione":"Esporta e mostra"}[ctx];
+  P_("#propTitle").textContent=title;
+  P_("#objAct").style.display=o?"":"none";
+  if(o){
+    if(document.activeElement!==P_("#oName")){P_("#oName").value=o.nm||"";P_("#oName").placeholder=objName(Object.assign({},o,{nm:""}))}
+    P_("#oEye").innerHTML=svgI(o.hide?"eyeoff":"eye");P_("#oEye").classList.toggle("on",!!o.hide);
+    P_("#oLock").innerHTML=svgI(o.lock?"lock":"unlock");P_("#oLock").classList.toggle("on",!!o.lock);
+  }
+  if(ctx==="group"){const g=grpById(selPanel.slice(6));
+    if(document.activeElement!==P_("#gName"))P_("#gName").value=g.name;P_("#gVis").checked=!g.hide;P_("#gLock").checked=!!g.lock;
+    const n=grpObjs(g.id).length,sub=S.groups.filter(x=>grpChain(x.p).some(y=>y.id===g.id)).length;
+    P_("#gInfo").textContent=n?("Contiene "+n+(n===1?" oggetto":" oggetti")+(sub?" e "+sub+(sub===1?" gruppo":" gruppi"):"")+"."):"Il gruppo è vuoto: trascina qui dentro oggetti dall’elenco a sinistra.";}
+}
+$("#oUp").innerHTML=svgI("up");$("#oDown").innerHTML=svgI("down");$("#oDel").innerHTML=svgI("trash");
+$("#oName").oninput=function(){const o=sel();if(!o)return;editBegin();const v=this.value.trim();if(v)o.nm=v;else delete o.nm;renderObjList();$("#propTitle").textContent=objName(o);save()};
+$("#oEye").onclick=()=>{const o=sel();if(!o)return;pushH();o.hide=!o.hide;drawAnn();drawHandles();afterChange();renderProps()};
+$("#oLock").onclick=()=>{const o=sel();if(!o)return;pushH();o.lock=!o.lock;drawAnn();drawHandles();afterChange();renderProps()};
+const zMove=d=>{const o=sel();if(!o)return;const i=S.ann.indexOf(o),j=i+d;if(j<0||j>=S.ann.length)return;pushH();S.ann[i]=S.ann[j];S.ann[j]=o;drawAnn();drawHandles();afterChange()};
+$("#oUp").onclick=()=>zMove(1);$("#oDown").onclick=()=>zMove(-1);
+$("#oDel").onclick=()=>{const o=sel();if(!o)return;pushH();S.ann.splice(S.ann.indexOf(o),1);selId=null;drawAnn();drawHandles();syncOpt();afterChange()};
+function curG(){return selPanel&&selPanel.indexOf("group:")===0?grpById(selPanel.slice(6)):null}
+$("#gName").oninput=function(){const g=curG();if(!g)return;editBegin();g.name=this.value||g.name;renderObjList();$("#propTitle").textContent=g.name;save()};
+$("#gVis").onchange=function(){const g=curG();if(!g)return;pushH();g.hide=!this.checked;drawAnn();drawHandles();afterChange()};
+$("#gLock").onchange=function(){const g=curG();if(!g)return;pushH();g.lock=this.checked;drawAnn();drawHandles();afterChange()};
+$("#gUngroup").onclick=()=>{const g=curG();if(!g)return;pushH();S.ann.forEach(o=>{if(o.g===g.id){if(g.p)o.g=g.p;else delete o.g}});S.groups.forEach(x=>{if(x.p===g.id){if(g.p)x.p=g.p;else delete x.p}});S.groups=S.groups.filter(x=>x!==g);selPanel=null;drawAnn();syncOpt();afterChange()};
+$("#gDel").onclick=()=>{const g=curG();if(!g)return;const objs=grpObjs(g.id);if(objs.length&&!confirm("Eliminare il gruppo e i suoi "+objs.length+" oggetti?"))return;pushH();
+  const dead=new Set([g.id].concat(S.groups.filter(x=>grpChain(x.p).some(y=>y.id===g.id)).map(x=>x.id)));S.ann=S.ann.filter(o=>objs.indexOf(o)<0);S.groups=S.groups.filter(x=>!dead.has(x.id));selPanel=null;drawAnn();syncOpt();afterChange()};
+/* ricerca dei nomi da mostrare */
+const SH_LAYERS=[["countries","Stato"],["regions","Regione"],["provinces","Provincia"],["seas","Mare, golfo o stretto"],["mount","Catena montuosa"],["plain","Pianura o deserto"],["lakes","Lago"],["rivers","Fiume"]];
+const norm=t=>String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+let shIndex=null;
+function shBuild(){shIndex=[];SH_LAYERS.forEach(([l,kind])=>{(l==="countries"?countries:DATA[l]).forEach(f=>{const n=f.properties.n;if(n)shIndex.push({l,kind,f,n,q:norm(n)})})})}
+function shDefault(l){return l==="countries"?!!S.show.cl:l==="regions"?!!S.show.rl:l==="provinces"?!!S.show.pl:!!S.show.nm[l]}
+function shOn(e){const v=(S.lbl||{})[e.l+":"+e.f.properties.id];return v===undefined?shDefault(e.l):v}
+function renderSearch(){
+  const box=$("#shRes");if(!box)return;box.innerHTML="";const q=norm($("#shSearch").value.trim());
+  if(!shIndex)shBuild();
+  let list;
+  if(q.length<2){const keys=Object.keys(S.lbl||{});if(!keys.length)return;
+    list=shIndex.filter(e=>(e.l+":"+e.f.properties.id) in S.lbl);
+    const h=document.createElement("div");h.className="note";h.textContent="Nomi scelti uno per uno:";box.appendChild(h)}
+  else{const ws=e=>{const i=e.q.indexOf(q);return i===0?0:(" "+e.q).indexOf(" "+q)>=0||e.q.indexOf("-"+q)>=0||e.q.indexOf("'"+q)>=0?1:-1};
+    const seen=new Set();list=shIndex.map(e=>[e,ws(e)]).filter(x=>x[1]>=0).sort((a,b)=>a[1]-b[1]||a[0].n.length-b[0].n.length).map(x=>x[0])
+      .filter(e=>{const k=e.l+"|"+e.n;if(seen.has(k))return false;seen.add(k);return true}).slice(0,40);
+    if(!list.length){const n=document.createElement("div");n.className="note";n.textContent="Nessun nome trovato.";box.appendChild(n);return}}
+  list.forEach(e=>{
+    const r=document.createElement("div");r.className="sr";
+    const n=document.createElement("span");n.className="n";n.textContent=e.n;n.title="Vai a "+e.n;
+    n.onclick=()=>{fitToGeo(e.l==="countries"?mainPoly(e.f):e.f)};
+    const k=document.createElement("span");k.className="k";k.textContent=e.kind;
+    const b=document.createElement("button");b.type="button";b.className="ib sm"+(shOn(e)?" on":"");b.innerHTML="<b>Aa</b>";
+    b.setAttribute("data-tip",shOn(e)?"Nascondi il nome":"Mostra il nome sulla carta");b.setAttribute("aria-pressed",String(shOn(e)));
+    b.onclick=()=>{const key=e.l+":"+e.f.properties.id,v=!shOn(e);S.lbl=S.lbl||{};if(v===shDefault(e.l))delete S.lbl[key];else S.lbl[key]=v;
+      if(e.l!=="countries"&&e.l!=="regions"&&e.l!=="provinces"){const st=S.gs[e.l]&&S.gs[e.l][e.f.properties.id];if(v&&st&&st.hide)delete st.hide}
+      drawLabels();renderSearch();save()};
+    r.append(n,k,b);box.appendChild(r);
+  });
+}
+$("#shSearch").oninput=renderSearch;
 /* ================= mappe esterne ================= */
 const NE_SRC="Fonte: Natural Earth (dati di pubblico dominio)";
 const DEFACTO=[
