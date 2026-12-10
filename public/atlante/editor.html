@@ -1622,9 +1622,9 @@ function drawHandles(){
     gH.append("circle").attr("data-h","v").attr("data-i",i).attr("cx",p[0]).attr("cy",p[1]).attr("r",5/k).attr("fill","#fff").attr("stroke",acc).attr("stroke-width",1.8/k).style("cursor","move");
   });
 }
-var pTab="file";
+var pTab="map";
 document.querySelectorAll("#pTabs button").forEach(b=>b.onclick=()=>{pTab=b.dataset.tab;renderProps()});
-function select(o){selId=o?o.id:null;selFeat=null;selPanel=null;pTab=o?"map":"file";drawHandles();syncOpt();renderObjList()}
+function select(o){selId=o?o.id:null;selFeat=null;selPanel=null;drawHandles();syncOpt();renderObjList()}
 
 /* ================= titolo, legenda, fonte ================= */
 function legendEntries(all){
@@ -1909,7 +1909,7 @@ function setTool(t){
   $("#hint").textContent=HINTS[t];
   svgNode.style.cursor=toolCursor();
   closeText();
-  if(t!=="select"){selId=null;selFeat=null;pTab="map"}
+  if(t!=="select"){selId=null;selFeat=null}
   updateGeoHit();markBuckets();drawAnn();drawHandles();syncOpt();renderObjList();
 }
 document.querySelectorAll("#tools button[data-t]").forEach(b=>{b.onclick=()=>setTool(b.dataset.t)});
@@ -1957,7 +1957,7 @@ function featDefaults(l,f){
 }
 function featStyle(){const f=featNode();return f?(S.gs[selFeat.layer][selFeat.id]||featDefaults(selFeat.layer,f)):null}
 function ensureFeatStyle(){const f=featNode(),gs=S.gs[selFeat.layer];if(!gs[selFeat.id])gs[selFeat.id]=featDefaults(selFeat.layer,f);return gs[selFeat.id]}
-function selectFeat(l,id){selId=null;selFeat={layer:l,id};pTab="map";drawHandles();syncOpt();renderObjList()}
+function selectFeat(l,id){selId=null;selFeat={layer:l,id};drawHandles();syncOpt();renderObjList()}
 function featToObjects(){
   const f=featNode();if(!f)return;
   const st=ensureFeatStyle(),g=f.geometry,out=[];
@@ -2289,7 +2289,7 @@ function scrDist(a,b){const A=P(a),B=P(b);if(!A||!B)return 0;return Math.hypot(A
 function cancelDraft(){draft=null;$("#finish").style.display="none"}
 function commit(a){
   pushH();a.id=S.nid++;Object.keys(a).forEach(k=>{if(k[0]==="_")delete a[k]});
-  S.ann.push(a);joinPoints(a);selId=a.id;selFeat=null;draft=null;pTab="map";$("#finish").style.display="none";drawAnn();drawHandles();syncOpt();afterChange();
+  S.ann.push(a);joinPoints(a);selId=a.id;selFeat=null;draft=null;$("#finish").style.display="none";drawAnn();drawHandles();syncOpt();afterChange();
 }
 function finishDraft(){
   if(!draft||(draft.t!=="area"&&draft.t!=="line"))return;
@@ -2327,7 +2327,7 @@ function selectDown(e){
 svgNode.addEventListener("click",e=>{
   if(tool!=="select"||e.button)return;
   if(e.target.closest&&(e.target.closest("g[data-id]")||e.target.closest("[data-h]")))return;
-  setTimeout(()=>{if(mode!=="anim"&&tool==="select"&&!sel()&&!selPanel){pTab="map";renderProps()}},0);
+  setTimeout(()=>{if(mode!=="anim"&&tool==="select"&&!sel()&&!selPanel){renderProps()}},0);
 });
 svg.on("pointerdown",e=>{
   if(e.button||spaceDown)return;
@@ -3684,7 +3684,7 @@ function renderFixedRows(box){
   const sp=document.createElement("div");sp.className="lr-sep";box.appendChild(sp);
 }
 function setPanel(p){
-  if(tool!=="select")setTool("select");pTab="map";
+  if(tool!=="select")setTool("select");
   selId=null;selFeat=null;selPanel=p;closeText&&closeText();drawHandles();syncOpt();renderObjList();
 }
 /* pannello di destra */
