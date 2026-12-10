@@ -48,7 +48,12 @@ label.f{display:grid;gap:4px;font-size:12.5px;color:var(--mute)}
 input[type=text],input[type=number],select,textarea{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);color:var(--ink);font:inherit}
 textarea{resize:vertical;min-height:54px}
 input[type=range]{width:100%;margin:0}
-input[type=color]{width:100%;min-width:34px;height:30px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--panel2);cursor:pointer}
+input[type=color]{-webkit-appearance:none;appearance:none;width:26px;min-width:26px;height:26px;padding:2px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);cursor:pointer;justify-self:start}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:0;border-radius:4px}
+input[type=color]::-moz-color-swatch{border:0;border-radius:4px}
+label.f:has(>input[type=color]){grid-template-columns:auto 1fr;align-items:center;column-gap:8px}
+label.f:has(>input[type=color])>input[type=color]{order:-1}
 button{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:7px 10px;cursor:pointer}
 button:hover{border-color:var(--mute)}
 button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
@@ -69,7 +74,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .cat.on{border-color:var(--accent);background:var(--panel2)}
 .cat .pick{width:26px;height:26px;padding:0;border-radius:50%;border:2px solid var(--line)}
 .cat.on .pick{border-color:var(--accent)}
-.cat input[type=color]{width:34px}
+.cat input[type=color]{width:26px}
 .cat .ht{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--mute)}
 .cat .x{padding:2px 0;border:0;background:none;color:var(--mute);font-size:18px;line-height:1}
 .ib.sm.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
@@ -83,7 +88,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .txf .rv input{width:96px}
 .txf .rv span{min-width:36px;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
 .txf .cr{display:flex;gap:8px;align-items:center}
-.txf .cr input[type=color]{width:56px;flex:none}
+.txf .cr input[type=color]{width:26px;flex:none}
 .txf .cr label{display:flex;gap:5px;align-items:center;color:var(--ink);font-size:12.5px}
 .txh{margin:8px 0 0;font:600 12.5px sans-serif;color:var(--mute);border-top:1px solid var(--line);padding-top:8px}
 #txAnn,#txMap{display:grid;gap:8px}
@@ -3199,7 +3204,8 @@ function renderObjList(){
     if(isG){car.innerHTML=svgI("caret");car.setAttribute("aria-label",g.open?"Chiudi il gruppo":"Apri il gruppo");car.onclick=e=>{e.stopPropagation();g.open=!g.open;renderObjList();save()};r.setAttribute("aria-expanded",String(!!g.open))}
     else car.style.visibility="hidden";
     const nm=document.createElement("span");nm.className="lnm";nm.textContent=isG?g.name:objName(o);
-    r.append(car,nm);
+    if(isG)r.append(car,nm);
+    else{const ic=document.createElement("span");ic.innerHTML=svgI({free:"free",line:"line",area:"area",text:"text",sym:"sym",img:"img"}[o.t]||"area","lic");ic.firstChild.setAttribute("aria-hidden","true");r.append(car,ic.firstChild,nm)}
     if(mode==="anim"){
       const inTl=isG?grpObjs(g.id).length>0&&grpObjs(g.id).every(x=>x.an):!!o.an;
       r.append(lrButton(inTl?"key":"plus",inTl,inTl?"È nella timeline":"Aggiungi alla timeline",()=>{if(!inTl)addToTimeline(isG?grpObjs(g.id):[o])}));
