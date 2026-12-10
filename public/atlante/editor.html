@@ -15,7 +15,7 @@
   /* stessi colori e caratteri del sito (src/styles.css, tema «rv») */
   --ink:#141212; --mute:#6b6866; --line:#e7e3da; --panel:#fdfcf9; --panel2:#ffffff;
   --accent:#6e6a8c; --accent-ink:#ffffff; --accent-soft:#e7e5ee; --stage:#f4f1ea; --focus:#141212; --rec:#e2523e;
-  --tip:#141212; --sel:#6e6a8c;
+  --tip:#141212; --sel:#6e6a8c; --sep:#e7e3da;
   --font-ui:"Archivo","Helvetica Neue",Arial,sans-serif; --font-head:"Fraunces",Georgia,"Times New Roman",serif;
   color-scheme: light;
   box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
@@ -23,12 +23,12 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --ink:#f1eee8; --mute:#b0aca6; --line:#3a3632; --panel:#1a1817; --panel2:#24211f;
-    --accent:#b4b0cc; --accent-ink:#141212; --accent-soft:#34313f; --stage:#0f0e0d; --focus:#f1eee8; --rec:#e2523e; --tip:#000000; --sel:#b4b0cc; color-scheme: dark;
+    --accent:#b4b0cc; --accent-ink:#141212; --accent-soft:#34313f; --stage:#0f0e0d; --focus:#f1eee8; --rec:#e2523e; --tip:#000000; --sel:#b4b0cc; --sep:rgba(255,255,255,.4); color-scheme: dark;
   }
 }
 :root[data-theme="dark"]{
   --ink:#f1eee8; --mute:#b0aca6; --line:#3a3632; --panel:#1a1817; --panel2:#24211f;
-  --accent:#b4b0cc; --accent-ink:#141212; --accent-soft:#34313f; --stage:#0f0e0d; --focus:#f1eee8; --rec:#e2523e; --tip:#000000; --sel:#b4b0cc; color-scheme: dark;
+  --accent:#b4b0cc; --accent-ink:#141212; --accent-soft:#34313f; --stage:#0f0e0d; --focus:#f1eee8; --rec:#e2523e; --tip:#000000; --sel:#b4b0cc; --sep:rgba(255,255,255,.4); color-scheme: dark;
 }
 *{box-sizing:border-box}
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -259,8 +259,8 @@ body.mode-anim #tools [data-t="paint"],body.mode-anim #tools [data-t="free"],bod
 .ptabs button[aria-selected="true"]{color:var(--ink);background:var(--accent-soft)}
 #props .ph{order:-1}
 .dlrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.dlrow .pbtn{width:100%;justify-content:center}
-.dlrow select{height:100%;min-height:34px}
+.dlrow:has(#scaleRow[style*="none"]){grid-template-columns:1fr}
+hr.fsep{border:0;border-top:1px solid var(--sep,var(--line));margin:6px 0;width:100%}
 .pbtn.openf{width:100%;justify-content:center;gap:8px;border:1.5px solid var(--ink);font-weight:600;background:var(--panel2)}
 .pbtn.openf:hover{background:var(--ink);color:var(--panel2)}
 .pbtn.openf svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -731,22 +731,21 @@ body.cam-rec #props{display:none}
   <section class="psec" id="pExport"><h3>Esporta</h3><div class="sec">
     <label class="f">Nome del file<input type="text" id="fName" autocomplete="off" spellcheck="false"></label>
     <div class="dlrow">
-      <button class="primary pbtn" id="expPng" data-tip="Scarica la mappa nel formato scelto"><svg viewBox="0 0 24 24" id="expPngIc"></svg>Scarica</button>
-      <select id="expFmt" aria-label="Formato del file">
-        <option value="png">PNG</option>
-        <option value="jpg">JPG</option>
-        <option value="svg">SVG</option>
-        <option value="json">Progetto (.json)</option>
-      </select>
+      <label class="f" id="scaleRow">Qualità
+        <select id="scale">
+          <option value="1">Normale</option>
+          <option value="2" selected>Alta (2×)</option>
+          <option value="3">Stampa (3×)</option>
+        </select></label>
+      <label class="f">Formato
+        <select id="expFmt">
+          <option value="png">PNG</option>
+          <option value="jpg">JPG</option>
+          <option value="svg">SVG</option>
+          <option value="json">Progetto (.json)</option>
+        </select></label>
     </div>
-    <label class="f" id="scaleRow">Risoluzione dell’immagine
-      <select id="scale">
-        <option value="1">Normale</option>
-        <option value="2" selected>Alta (2×)</option>
-        <option value="3">Stampa (3×)</option>
-      </select></label>
-    <button class="pbtn openf" id="openProj"><svg viewBox="0 0 24 24" id="openIc"></svg>Apri un file</button>
-    <button class="pbtn" id="newMap" style="width:100%">Nuova carta</button>
+    <button class="primary pbtn" id="expPng" style="width:100%;justify-content:center" data-tip="Esporta la mappa nel formato scelto"><svg viewBox="0 0 24 24" id="expPngIc"></svg>Esporta</button>
     <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
     <div id="vidExp" style="display:none;gap:10px;margin-top:12px">
       <div class="row2">
@@ -757,7 +756,10 @@ body.cam-rec #props{display:none}
       </div>
       <button class="primary pbtn" id="anExport" style="width:100%"><svg viewBox="0 0 24 24" id="anExportIc"></svg>Esporta video (MP4)</button>
     </div>
-    <button class="primary pbtn" id="publishMap" style="width:100%;margin-top:10px" data-tip="Pubblica la mappa nella sezione Mappe del sito: la vedranno tutti">Pubblica sul sito</button>
+    <button class="primary pbtn" id="publishMap" style="width:100%" data-tip="Pubblica la mappa nella sezione Mappe del sito: la vedranno tutti">Pubblica sul sito</button>
+    <hr class="fsep">
+    <button class="pbtn openf" id="openProj"><svg viewBox="0 0 24 24" id="openIc"></svg>Apri un file</button>
+    <button class="pbtn" id="newMap" style="width:100%">Nuova carta</button>
     <div class="note">Il lavoro si salva da solo in questo browser. Dati geografici: Natural Earth (pubblico dominio). Confini e territori contesi seguono la loro rappresentazione: controlla che corrispondano a ciò che vuoi mostrare.</div>
   </div></section>
 
@@ -2708,6 +2710,7 @@ $("#expPng").onclick=async()=>{
   if(S.relief)renderRelief();
 };
 $("#expFmt").onchange=function(){$("#scaleRow").style.display=(this.value==="png"||this.value==="jpg")?"":"none"};
+$("#scaleRow").style.display="";
 $("#fName").oninput=function(){const v=this.value;if(!v.trim()||v===S.title)delete S.fname;else S.fname=v;save()};
 $("#fName").onblur=function(){syncFName()};
 $("#openIc").innerHTML='<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>';
