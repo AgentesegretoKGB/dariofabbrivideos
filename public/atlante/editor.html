@@ -85,6 +85,26 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .note{font-size:12px;color:var(--mute);line-height:1.45}
 .grp{display:grid;gap:10px;padding:10px;border:1px solid var(--line);border-radius:8px;background:color-mix(in srgb,var(--panel2) 55%,transparent)}
 .grp h4{margin:0;font:600 12.5px sans-serif;color:var(--mute)}
+.modesw{position:relative}
+#modeBtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:auto;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font:700 22px/1.15 Georgia,"Times New Roman",serif;color:var(--ink);text-align:left}
+#modeBtn:hover{border-color:var(--accent)}
+#modeBtn .tri{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid currentColor;flex:none;transition:transform .15s}
+#modeBtn[aria-expanded="true"] .tri{transform:rotate(180deg)}
+#modeMenu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;background:var(--panel2);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.16);padding:5px;display:grid;gap:3px}
+#modeMenu[hidden]{display:none}
+#modeMenu button{display:grid;gap:2px;height:auto;text-align:left;padding:9px 11px;border:0;border-radius:7px;background:none;font:700 16px Georgia,"Times New Roman",serif;color:var(--ink)}
+#modeMenu button small{font:400 12.5px system-ui,sans-serif;color:var(--mute)}
+#modeMenu button:hover,#modeMenu button.on{background:var(--panel)}
+#modeMenu button.on{box-shadow:inset 3px 0 0 var(--accent)}
+body.mode-anim #side>details:not(#secAnim){display:none}
+body:not(.mode-anim) #secAnim{display:none}
+body.mode-anim #secAnim>summary{display:none}
+#animGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:4px}
+#animGrid button{padding:3px;height:40px;display:flex;align-items:center;justify-content:center;position:relative}
+#animGrid svg,#animGrid img{width:28px;height:28px;object-fit:contain}
+#animGrid .cx{position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:var(--ink);color:var(--panel);font-size:11px;line-height:15px;text-align:center;display:none}
+#animGrid button:hover .cx{display:block}
+#animGrid .up{border-style:dashed;color:var(--mute);font-size:22px}
 #symGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:4px}
 #symGrid button{padding:3px;height:40px;display:flex;align-items:center;justify-content:center;position:relative}
 #symGrid button.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--panel2)}
@@ -195,7 +215,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 <body>
 <div id="app">
 <aside id="side">
-  <header><h1>Creatore mappe</h1></header>
+  <header><div class="modesw">
+    <h1 style="margin:0"><button type="button" id="modeBtn" aria-haspopup="menu" aria-expanded="false"><span id="modeName">Creatore mappe</span><span class="tri" aria-hidden="true"></span></button></h1>
+    <div id="modeMenu" role="menu" hidden>
+      <button type="button" role="menuitem" data-m="map">Creatore mappe<small>Disegna, colora e scrivi sulla carta</small></button>
+      <button type="button" role="menuitem" data-m="anim">Animazioni<small>Icone, frecce e confini che si muovono, timeline e video</small></button>
+    </div>
+  </div></header>
 
   <details><summary>Carta</summary><div class="sec">
     <label class="f">Titolo<input type="text" id="title"></label>
@@ -234,10 +260,22 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 
   <details id="secAnim"><summary>Animazioni</summary><div class="sec">
     <div class="note">Crea un video della carta: icone e frecce che si muovono, compaiono e scompaiono, confini che cambiano e inquadratura che si sposta, lungo una timeline.</div>
-    <button class="primary pbtn" id="animToggle">Apri la timeline</button>
-    <div id="animPanel" style="display:none">
+    <button class="primary pbtn" id="animToggle" style="display:none">Apri la timeline</button>
+    <div id="animPanel" style="display:none;gap:10px">
+      <div class="f" style="font-weight:600">Icone</div>
+      <div class="note" style="margin-top:-6px">Clicca un’icona per metterla al centro della vista, poi trascinala dove vuoi. Con <b>+</b> carichi la tua icona: SVG (vettoriale, sfondo trasparente), PNG o JPG.</div>
+      <div id="animGrid"></div>
+      <input type="file" id="animUp" accept="image/*,.svg" style="display:none">
+      <div class="row2">
+        <label class="f">Grandezza (px)<input type="number" id="animSz" min="8" max="400" step="2" value="40"></label>
+        <label class="f">Colore<input type="color" id="animCol" value="#9e2b25"></label>
+      </div>
+      <div class="row2">
+        <label class="chk"><input type="checkbox" id="animSq" checked> Dentro un riquadro</label>
+        <label class="f" id="animSqcRow">Sfondo<input type="color" id="animSqc" value="#ffffff"></label>
+      </div>
       <div class="icrow" style="flex-wrap:wrap">
-        <button class="pbtn" id="animIcon">+ Icona quadrata</button>
+        <button class="pbtn" id="animIcon" style="display:none">+ Icona quadrata</button>
         <button class="pbtn" id="animArrow">+ Freccia</button>
         <button class="pbtn" id="animBorder">+ Confine mobile</button>
       </div>
@@ -566,6 +604,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 const $=s=>document.querySelector(s);
 const NS="http://www.w3.org/2000/svg";
 const pc=window.polygonClipping;
+let mode="map"; /* "map" = Creatore mappe, "anim" = Animazioni */
 
 /* ================= dati ================= */
 const J=id=>JSON.parse($(id).textContent);
@@ -1827,7 +1866,7 @@ function renderSymGrid(){
     const im=document.createElement("img");im.src=cs.tint?(tinted(cs,c)||cs.url):cs.url;im.alt=cs.name;b.appendChild(im);
     const x=document.createElement("span");x.className="cx";x.textContent="×";b.appendChild(x);
     b.onclick=ev=>{
-      if(ev.target===x){S.custom=S.custom.filter(k=>k.id!==cs.id);if(S.opt.k===cs.id)S.opt.k="star";renderSymGrid();drawAnn();afterChange();return}
+      if(ev.target===x){S.custom=S.custom.filter(k=>k.id!==cs.id);if(S.opt.k===cs.id)S.opt.k="star";renderSymGrid();if(typeof renderAnimGrid==="function")renderAnimGrid();drawAnn();afterChange();return}
       setProp("k",cs.id);if(!sel()&&tool!=="sym")setTool("sym");else syncOpt();
     };
     box.appendChild(b);
@@ -1851,21 +1890,20 @@ function readImage(file,maxDim,cb){
   };
   r.readAsDataURL(file);
 }
-$("#symUp").onchange=function(){
-  const f=this.files[0];if(!f)return;
+/* carica un'icona personalizzata: gli SVG restano vettoriali (sfondo trasparente), le altre immagini diventano PNG */
+function addCustomIcon(f,done){
+  const nm=f.name.replace(/\.[^.]+$/,"")||"Icona";
   if(f.type==="image/svg+xml"||/\.svg$/i.test(f.name)){
     const rd=new FileReader();rd.onload=()=>{const url=String(rd.result),im=new Image();
-      im.onload=()=>{const w=im.naturalWidth||100,h=im.naturalHeight||100,id="u"+(S.nid++);
-        S.custom.push({id,name:f.name.replace(/\.[^.]+$/,"")||"Icona",url,w,h,tint:false,vec:true});
-        setProp("k",id);renderSymGrid();if(!sel()&&tool!=="sym")setTool("sym");else syncOpt();toast("Icona vettoriale aggiunta (sfondo trasparente)");save()};
+      im.onload=()=>{const id="u"+(S.nid++);S.custom.push({id,name:nm,url,w:im.naturalWidth||100,h:im.naturalHeight||100,tint:false,vec:true});save();done(id,true)};
       im.onerror=()=>toast("Non riesco a leggere questo SVG");im.src=url};
-    rd.readAsDataURL(f);this.value="";return;
+    rd.readAsDataURL(f);return;
   }
-  readImage(f,160,(url,w,h)=>{
-    const id="u"+(S.nid++);
-    S.custom.push({id,name:f.name.replace(/\.[^.]+$/,"")||"Icona",url,w,h,tint:false});
-    setProp("k",id);renderSymGrid();if(!sel()&&tool!=="sym")setTool("sym");else syncOpt();toast("Simbolo aggiunto");save();
-  });
+  readImage(f,256,(url,w,h)=>{const id="u"+(S.nid++);S.custom.push({id,name:nm,url,w,h,tint:false});save();done(id,false)});
+}
+$("#symUp").onchange=function(){
+  const f=this.files[0];if(!f)return;
+  addCustomIcon(f,(id,vec)=>{setProp("k",id);renderSymGrid();if(typeof renderAnimGrid==="function")renderAnimGrid();if(!sel()&&tool!=="sym")setTool("sym");else syncOpt();toast(vec?"Icona vettoriale aggiunta (sfondo trasparente)":"Simbolo aggiunto")});
   this.value="";
 };
 $("#otint").onchange=function(){
@@ -2702,19 +2740,20 @@ function togglePlay(){
   requestAnimationFrame(step);
 }
 function setTimeline(on){
-  ANIM.open=on;$("#tl").hidden=!on;$("#animPanel").style.display=on?"":"none";$("#animToggle").textContent=on?"Chiudi la timeline":"Apri la timeline";
+  ANIM.open=on;$("#tl").hidden=!on;$("#animPanel").style.display=on?"grid":"none";$("#animToggle").textContent=on?"Chiudi la timeline":"Apri la timeline";
   if(on){if(!S.anim.base)S.anim.base=cloneFills(S.fills);renderTimeline();toast("Timeline aperta: sposta l’indicatore rosso e poi muovi gli oggetti")}
   else stopPlay();
   applyTime(on?ANIM.t:0);
 }
 function animSyncSel(){
-  const o=sel(),box=$("#animSel");if(!box)return;
+  const o=sel(),box=$("#animSel");if(!box)return;if(mode==="anim")renderAnimGrid();
   box.style.display=(o&&ANIM.open)?"":"none";if(!o)return;
   const an=o.an||{in:0,out:null,fx:defFx(o)};
   $("#animSelName").textContent="Animazione di: "+objName(o);
   if(document.activeElement!==$("#anIn"))$("#anIn").value=an.in||0;
   if(document.activeElement!==$("#anOut"))$("#anOut").value=an.out==null?"":an.out;
   $("#anFx").value=an.fx||"fade";$("#anClear").disabled=!o.an;
+  if(o.t==="sym"){AO.sz=o.s;AO.c=o.c;AO.sq=!!o.sq;AO.sqc=o.sqc||"#ffffff";$("#animSz").value=Math.round(o.s);$("#animCol").value=o.c;$("#animSq").checked=AO.sq;$("#animSqc").value=AO.sqc;$("#animSqcRow").style.visibility=AO.sq?"":"hidden"}
 }
 function ensureAn(o){if(!o.an)o.an={in:0,out:null,fx:defFx(o),keys:[]};return o.an}
 function anEdit(fn){const o=sel();if(!o)return;pushH();fn(ensureAn(o));applyTime(ANIM.t);renderTimeline();save()}
@@ -2725,8 +2764,7 @@ $("#anInNow").onclick=()=>anEdit(an=>{an.in=r2(ANIM.t);if(an.out!=null&&an.out<a
 $("#anOutNow").onclick=()=>anEdit(an=>{an.out=Math.max(an.in||0,r2(ANIM.t))});
 $("#anClear").onclick=()=>{const o=sel();if(!o||!o.an)return;pushH();delete o.an;applyTime(ANIM.t);renderTimeline();save();toast("Animazione tolta: l’oggetto resta fermo e sempre visibile")};
 $("#animToggle").onclick=()=>setTimeline(!ANIM.open);
-$("#secAnim").addEventListener("toggle",function(){if(this.open&&!ANIM.open)setTimeline(true)});
-$("#tlClose").onclick=()=>setTimeline(false);
+
 $("#tlPlay").onclick=togglePlay;
 $("#tlStart").onclick=()=>{stopPlay();applyTime(0,{cam:true})};
 $("#tlDur").onchange=function(){const v=Math.round(+this.value);if(!(v>=1&&v<=300)){this.value=S.anim.dur;return}S.anim.dur=v;applyTime(Math.min(ANIM.t,v));renderTimeline();save()};
@@ -2781,6 +2819,56 @@ $("#anExport").onclick=async()=>{
 };
 setIc($("#tlPlay"),PLAY_IC);setIc($("#tlStart"),'<path d="M6 5v14M18 5l-9 7 9 7z"/>');setIc($("#tlClose"),'<path d="M6 6l12 12M18 6L6 18"/>');
 
+
+/* --- riquadro in alto: Creatore mappe / Animazioni --- */
+function setMode(m){
+  mode=m;document.body.classList.toggle("mode-anim",m==="anim");
+  $("#modeName").textContent=m==="anim"?"Animazioni":"Creatore mappe";
+  document.querySelectorAll("#modeMenu button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
+  if(m==="anim"){$("#secAnim").open=true;if(!ANIM.open)setTimeline(true);renderAnimGrid();$("#side").scrollTop=0}
+  else if(ANIM.open)setTimeline(false);
+}
+function modeMenu(open){$("#modeMenu").hidden=!open;$("#modeBtn").setAttribute("aria-expanded",String(open));if(open){const b=$("#modeMenu button.on")||$("#modeMenu button");b.focus()}}
+$("#modeBtn").onclick=e=>{e.stopPropagation();modeMenu($("#modeMenu").hidden)};
+document.querySelectorAll("#modeMenu button").forEach(b=>b.onclick=()=>{modeMenu(false);setMode(b.dataset.m);$("#modeBtn").focus()});
+document.addEventListener("click",e=>{if(!$("#modeMenu").hidden&&!e.target.closest(".modesw"))modeMenu(false)});
+$("#modeMenu").addEventListener("keydown",e=>{
+  const bs=[...document.querySelectorAll("#modeMenu button")],i=bs.indexOf(document.activeElement);
+  if(e.key==="Escape"){modeMenu(false);$("#modeBtn").focus()}
+  else if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();bs[(i+(e.key==="ArrowDown"?1:bs.length-1))%bs.length].focus()}
+});
+$("#tlClose").onclick=()=>setMode("map");
+/* libreria di icone per le animazioni */
+const AO={sz:40,c:"#9e2b25",sq:true,sqc:"#ffffff"};
+function animAddIcon(k){
+  const ll=viewCenterLL();if(!ll){toast("Sposta la vista su una zona visibile");return}
+  S.opt.k=k;setTool("select");
+  commit({t:"sym",p:ll,k,s:AO.sz,c:AO.c,sq:AO.sq,sqc:AO.sqc});
+  const n=S.ann[S.ann.length-1];if(n&&n.t==="sym")select(n);
+  renderAnimGrid();toast("Icona aggiunta: trascinala dove vuoi");
+}
+function renderAnimGrid(){
+  const box=$("#animGrid");if(!box)return;box.innerHTML="";
+  const o=sel(),cur=o&&o.t==="sym"?o.k:null;
+  const up=document.createElement("button");up.type="button";up.className="up";up.textContent="+";up.setAttribute("data-tip","Carica la tua icona (SVG, PNG, JPG)");up.onclick=()=>$("#animUp").click();box.appendChild(up);
+  S.custom.forEach(cs=>{
+    const b=document.createElement("button");b.type="button";b.dataset.k=cs.id;b.setAttribute("data-tip",cs.name);
+    const im=document.createElement("img");im.src=cs.url;im.alt=cs.name;b.appendChild(im);
+    const x=document.createElement("span");x.className="cx";x.textContent="×";b.appendChild(x);
+    b.onclick=ev=>{if(ev.target===x){S.custom=S.custom.filter(k=>k.id!==cs.id);if(S.opt.k===cs.id)S.opt.k="star";renderSymGrid();renderAnimGrid();drawAnn();afterChange();return}animAddIcon(cs.id)};
+    box.appendChild(b);
+  });
+  ICONS.forEach(ic=>{const b=document.createElement("button");b.type="button";b.dataset.k=ic.id;b.setAttribute("data-tip",ic.name);
+    b.innerHTML='<svg viewBox="0 0 24 24">'+ic.f(AO.c)+"</svg>";b.onclick=()=>animAddIcon(ic.id);box.appendChild(b)});
+  box.querySelectorAll("button[data-k]").forEach(b=>b.classList.toggle("on",b.dataset.k===cur));
+}
+$("#animUp").onchange=function(){const f=this.files[0];if(!f)return;
+  addCustomIcon(f,(id,vec)=>{renderSymGrid();animAddIcon(id);toast(vec?"Icona vettoriale aggiunta: sfondo trasparente, nitida a ogni grandezza":"Icona aggiunta")});this.value=""};
+const aoSet=(k,v)=>{AO[k]=v;const o=sel();if(o&&o.t==="sym"){const pk={sz:"s",c:"c",sq:"sq",sqc:"sqc"}[k];pushH();o[pk]=v;drawAnn();afterChange()}if(k==="c")renderAnimGrid();$("#animSqcRow").style.visibility=AO.sq?"":"hidden"};
+$("#animSz").oninput=function(){const v=+this.value;if(v>=4&&v<=600)aoSet("sz",v)};
+$("#animCol").oninput=function(){aoSet("c",this.value)};
+$("#animSq").onchange=function(){aoSet("sq",this.checked)};
+$("#animSqc").oninput=function(){aoSet("sqc",this.value)};
 /* ================= mappe esterne ================= */
 const NE_SRC="Fonte: Natural Earth (dati di pubblico dominio)";
 const DEFACTO=[
