@@ -239,6 +239,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .tlmenu .btns{display:flex;gap:6px;justify-content:space-between}
 .afx{display:grid;gap:8px}
 .afx+.afx{border-top:1px solid var(--line);padding-top:14px}
+.afx+.afx.cont{border-top:0;padding-top:8px}
 .afx-h{font:600 12px var(--font-ui);text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
 .afx-pick{display:flex;align-items:center;justify-content:space-between;width:100%;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--ink);font:500 14px var(--font-ui);cursor:pointer;text-align:left}
 .afx-pick:hover,.afx-pick[aria-expanded="true"]{border-color:var(--accent)}
@@ -605,7 +606,7 @@ body.cam-rec #props{visibility:hidden;pointer-events:none}
   </div></section>
 
   <section class="psec" id="pSource"><div class="sec">
-    <label class="f">Fonte (in basso a destra, vuoto = nessuna scritta)<input type="text" id="source" placeholder="Nessuna"></label>
+    <label class="f">Testo della fonte<input type="text" id="source" placeholder="Es. Fonte: ISTAT"></label>
   </div></section>
 
   <section class="psec" id="pLegend"><div class="sec">
@@ -1004,7 +1005,7 @@ const TXD={
   title:Object.assign({},TXBASE,{ts:30,bold:true,hw:0}),
   subtitle:Object.assign({},TXBASE,{ts:16,it:true,hw:0}),
   legend:Object.assign({},TXBASE,{ts:15,hw:0}),
-  source:Object.assign({},TXBASE,{ts:12,it:true,op2:80,hw:0})
+  source:Object.assign({},TXBASE,{ts:18,it:true,op2:90,hw:0})
 };
 const TXA_DEF=Object.assign({},TXBASE,{hw:3,bold:true,al:"center",bw:0,lh:1.15,rot:0,arc:0,bx:false,bxc:"#ffffff",bxo:85,bxb:"",bxw:1.5,bxp:6,bxr:3});
 const TEXT_KEYS=["font","up","bold","it","ul","sc","ls","lh","al","bw","rot","arc","op2","hw","hc","sh","shc","shb","shd","bx","bxc","bxo","bxb","bxw","bxp","bxr"];
@@ -1590,7 +1591,7 @@ function drawAnn0(){
 
 /* ================= selezione e maniglie ================= */
 function drawHandles(){
-  gH.selectAll("*").remove();
+  gH.selectAll("*").remove();try{srcSel()}catch(e){}
   if(selFeat&&tool==="select"){
     const f=DATA[selFeat.layer].find(x=>x.properties.id===selFeat.id), k=S.T.k;
     if(f)gH.append("path").attr("d",pd(f)).attr("fill","none").attr("stroke","#6e6a8c").attr("stroke-width",2/k).attr("stroke-dasharray",(5/k)+","+(3/k)).attr("pointer-events","none");
@@ -1713,8 +1714,20 @@ function drawOverlay(){
   }
   if(S.source&&S.show.src!==false){
     const sR=S.tx.source;
-    const tx=ov.append("text").attr("x",W-24).attr("y",H-20).attr("text-anchor","end").text(txu(sR,S.source));
+    const tx=ov.append("text").attr("class","src-tx").attr("x",W-24).attr("y",H-20).attr("text-anchor","end").text(txu(sR,S.source));
     applyTx(tx,sR);
+  }
+  srcSel();
+}
+function srcSel(){
+  ov.selectAll(".src-sel").remove();
+  if(typeof selPanel==="undefined"||selPanel!=="source")return;
+  const t=ov.select(".src-tx").node();let bb;
+  if(t)try{bb=t.getBBox()}catch(e){}
+  if(!bb||!bb.width)bb={x:W-24-160,y:H-20-14,width:160,height:18};
+  ov.append("rect").attr("class","src-sel").attr("x",bb.x-5).attr("y",bb.y-4).attr("width",bb.width+10).attr("height",bb.height+8).attr("rx",3)
+    .attr("fill","none").attr("stroke","#6e6a8c").attr("stroke-width",1.5).attr("stroke-dasharray","5,3");
+  if(!t){ov.append("text").attr("class","src-sel").attr("x",W-24).attr("y",H-20).attr("text-anchor","end").attr("font-size",14).attr("font-style","italic").attr("fill","#6e6a8c").text("Scrivi la fonte a destra");
   }
 }
 
@@ -1819,6 +1832,8 @@ function mergeState(o){
   if(![d.T.k,d.T.x,d.T.y].every(Number.isFinite)||d.T.k<.004||d.T.k>400)d.T={k:1,x:0,y:0};
   if(!o.layoutv){if(d.format==="16:10")d.format="fit";d.layoutv=2}
   d.iconv=2;
+  if(!o.srcv&&d.tx&&d.tx.source&&d.tx.source.ts===12){d.tx.source.ts=18;d.tx.source.op2=90}
+  d.srcv=1;
   if(!o.catv){
     // le carte salvate prima avevano 6 categorie predefinite: tolgo quelle mai toccate né usate (dalla 3 in poi)
     const used=new Set();LAYERS.forEach(l=>{for(const id in (d.fills[l]||{}))used.add(d.fills[l][id])});
@@ -2691,7 +2706,7 @@ function syncFName(){const i=$("#fName");if(i&&document.activeElement!==i){i.val
 function svgString(w,h){
   const c=svgNode.cloneNode(true);
   c.removeAttribute("style");c.setAttribute("xmlns",NS);c.setAttribute("width",w);c.setAttribute("height",h);
-  ["#gH","#gS"].forEach(s=>{const n=c.querySelector(s);if(n)n.remove()});
+  ["#gH","#gS"].forEach(s=>{const n=c.querySelector(s);if(n)n.remove()});c.querySelectorAll(".src-sel").forEach(n=>n.remove());
   return '<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(c);
 }
 async function saveFile(name,blob){
@@ -2962,18 +2977,18 @@ function computeTV(o,t){
     else if(ofx==="draw"){if(lin)dp=Math.min(dp,e);else op=Math.min(op,e)}
   }
   /* effetti durante */
-  const mfx=an.mfx||"none";
-  if(mfx!=="none"){
-    const m0=an.m0!=null?an.m0:tin,m1=an.m1!=null?an.m1:(isFinite(tout)?tout:S.anim.dur);
+  getMids(an).forEach(m=>{
+    const mfx=m.fx||"none";if(mfx==="none")return;
+    const m0=m.m0!=null?m.m0:tin,m1=m.m1!=null?m.m1:(isFinite(tout)?tout:S.anim.dur);
     if(t>=m0-1e-6&&t<=m1+1e-6){
-      const sp=an.ms||1,ph=(t-m0)*sp*2*Math.PI,I=(an.mi!=null?an.mi:30)/100,w=.5*(1-Math.cos(ph));
+      const sp=m.ms||1,ph=(t-m0)*sp*2*Math.PI,I=(m.mi!=null?m.mi:30)/100,w=.5*(1-Math.cos(ph));
       if(mfx==="pulse"){const f=1+I*w;if(o.t==="sym")sc*=f;else zs*=f}
       else if(mfx==="blink")op*=1-I*w;
       else if(mfx==="shake")dx+=Math.sin(ph)*I*24;
       else if(mfx==="float")dy-=Math.sin(ph)*I*24;
       else if(mfx==="spin")rot+=(t-m0)*sp*360;
     }
-  }
+  });
   return {op:Math.max(0,op),sc:Math.max(0,sc),dp,dx,dy,rot,zs:Math.max(0,zs)};
 }
 function applyTvTransforms(){
@@ -3141,9 +3156,9 @@ function renderTimeline(){
     if((an.fx||"none")!=="none"&&(an.fd!=null||(an.in||0)>0))lst.push({k:"in",lab:"Entrata",cls:"fin",name:nm("in",an.fx),
       get:()=>{const d=an.fd!=null?an.fd:(AFX_DUR[an.fx]||.4);return [an.in||0,(an.in||0)+d]},
       set:(a,b,mode)=>{if(mode!=="r")an.in=Math.max(0,a);an.fd=Math.max(.05,r2(b-an.in));if(an.out!=null&&an.out<an.in)an.out=Math.min(dur,an.in+an.fd)}});
-    if((an.mfx||"none")!=="none")lst.push({k:"mid",lab:"Animazione",cls:"fmid",name:nm("mid",an.mfx),
-      get:()=>[an.m0!=null?an.m0:(an.in||0),an.m1!=null?an.m1:((an.out==null||an.out==="")?dur:+an.out)],
-      set:(a,b)=>{const end=(an.out==null||an.out==="")?dur:+an.out,len=b-a;let a2=Math.max(an.in||0,a),b2=Math.min(end,b);if(len>0&&b2-a2<len-1e-6){if(a2===(an.in||0))b2=Math.min(end,a2+len);else a2=Math.max(an.in||0,b2-len)}an.m0=r2(a2);an.m1=r2(Math.max(a2+.05,b2))}});
+    getMids(an).forEach(m=>{if((m.fx||"none")==="none")return;lst.push({k:"mid",m,lab:"Animazione",cls:"fmid",name:nm("mid",m.fx),
+      get:()=>[m.m0!=null?m.m0:(an.in||0),m.m1!=null?m.m1:((an.out==null||an.out==="")?dur:+an.out)],
+      set:(a,b)=>{const end=(an.out==null||an.out==="")?dur:+an.out,len=b-a;let a2=Math.max(an.in||0,a),b2=Math.min(end,b);if(len>0&&b2-a2<len-1e-6){if(a2===(an.in||0))b2=Math.min(end,a2+len);else a2=Math.max(an.in||0,b2-len)}m.m0=r2(a2);m.m1=r2(Math.max(a2+.05,b2))}})});
     const ofx=afxOut(an);
     if(ofx!=="none"&&an.out!=null&&an.out!=="")lst.push({k:"out",lab:"Uscita",cls:"fout",name:nm("out",ofx),
       get:()=>{const d=an.od!=null?an.od:(AFX_DUR[ofx]||.4);return [+an.out-d,+an.out]},
@@ -3172,7 +3187,7 @@ function renderTimeline(){
       b.oncontextmenu=ev=>tlMenu(ev,fx.lab+": "+fx.name,[
         {label:"Inizio (s)",type:"num",step:.1,half:true,get:()=>r2(fx.get()[0]),set:v=>{if(v==null||!isFinite(v))return;const g=fx.get();fx.set(r2(v),r2(v+(g[1]-g[0])),"m")}},
         {label:"Durata (s)",type:"num",step:.1,half:true,get:()=>r2(fx.get()[1]-fx.get()[0]),set:v=>{if(!(v>0))return;const g=fx.get();if(fx.k==="out")fx.set(r2(g[1]-v),g[1],"l");else fx.set(g[0],r2(g[0]+v),"r")}}
-      ],()=>{if(fx.k==="in"){an.fx="none";an.in=0;delete an.fd}else if(fx.k==="out"){an.ofx="none";an.out=null;delete an.od}else{delete an.mfx;delete an.m0;delete an.m1}},"Togli l’effetto");
+      ],()=>{if(fx.k==="in"){an.fx="none";an.in=0;delete an.fd}else if(fx.k==="out"){an.ofx="none";an.out=null;delete an.od}else{an.mids=getMids(an).filter(x=>x!==fx.m)}},"Togli l’effetto");
     });
   }
   if(rows.length<=1){const em=document.createElement("div");em.className="tl-empty";em.textContent="Porta l’indicatore rosso su un istante e sposta un oggetto o la carta: comparirà qui un blocco di animazione. Clic destro su un blocco per i parametri.";trks.appendChild(em);labs.appendChild(document.createElement("div"))}
@@ -3214,12 +3229,18 @@ const AFX={
 const AFX_DUR={fade:.5,pop:.45,zoom:.5,slide:.6,draw:1.2,shrink:.4};
 const DIRS_IN=[["left","Da sinistra"],["right","Da destra"],["up","Dall’alto"],["down","Dal basso"]],DIRS_OUT=[["left","Verso sinistra"],["right","Verso destra"],["up","Verso l’alto"],["down","Verso il basso"]];
 function afxList(kind,o){const lin=o.t==="line"||o.t==="free";return AFX[kind].filter(x=>!x[2]||lin).map(x=>[x[0],x[1]])}
+function getMids(an){
+  if(!an)return [];
+  if(!Array.isArray(an.mids)){an.mids=[];if(an.mfx&&an.mfx!=="none")an.mids.push({fx:an.mfx,m0:an.m0,m1:an.m1,ms:an.ms,mi:an.mi});}
+  ["mfx","m0","m1","ms","mi"].forEach(k=>{delete an[k]});
+  return an.mids;
+}
 function afxOut(an){return an.ofx!==undefined?an.ofx:((an.fx||"none")==="none"?"none":"fade")}
 var afxOpen={};
 function renderAnimObj(o){
   const box=$("#afxBox");if(!box)return;
   const an=o.an||{},dur=S.anim.dur,AN=()=>((byId(o.id)||o).an||{});
-  const sig=JSON.stringify([o.id,o.t,an.fx||"none",afxOut(an),an.mfx||"none",afxOpen,!!o.an]);
+  const sig=JSON.stringify([o.id,o.t,an.fx||"none",afxOut(an),getMids(an).map(m=>m.fx),afxOpen,!!o.an]);
   if(box.dataset.sig===sig&&box._sync){box._sync.forEach(f=>f());return}
   box.dataset.sig=sig;box.innerHTML="";const syncs=box._sync=[];
   const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -3232,18 +3253,18 @@ function renderAnimObj(o){
     return l};
   const sel_=(label,opts,get,set,full)=>{const l=el("label","f"+(full?" full":""));l.append(document.createTextNode(label));const s_=el("select");
     opts.forEach(x=>{const op=el("option",null,x[1]);op.value=x[0];s_.appendChild(op)});s_.value=get();syncs.push(()=>{s_.value=get()});s_.onchange=()=>anEdit(a=>set(a,s_.value));l.appendChild(s_);return l};
-  const block=(key,title,list,cur,choose,params)=>{
-    const b=el("div","afx"),h=el("div","afx-h",title),name=(list.find(x=>x[0]===cur)||list[0])[1];
+  const block=(key,title,list,cur,choose,params,emptyLabel)=>{
+    const b=el("div","afx"),h=el("div","afx-h",title),name=(cur==="none"&&emptyLabel)?emptyLabel:(list.find(x=>x[0]===cur)||list[0])[1];
     const pk=el("button","afx-pick"+(cur!=="none"?" set":""));pk.type="button";pk.setAttribute("aria-expanded",String(!!afxOpen[key]));
     pk.innerHTML="<span></span>"+'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';pk.firstChild.textContent=name;
     const op=el("div","afx-opts");op.hidden=!afxOpen[key];
     list.forEach(x=>{const bt=el("button",x[0]===cur?"on":"",x[1]);bt.type="button";bt.onclick=()=>{afxOpen[key]=false;choose(x[0])};op.appendChild(bt)});
     pk.onclick=()=>{afxOpen[key]=!afxOpen[key];renderAnimObj(o)};
-    b.append(h,pk,op);
+    if(title)b.append(h);else b.classList.add("cont");b.append(pk,op);
     if(cur!=="none"&&params){const pr=el("div","afx-par");params(pr);b.appendChild(pr)}
     box.appendChild(b);
   };
-  const fx=an.fx||"none",ofx=afxOut(an),mfx=an.mfx||"none";
+  const fx=an.fx||"none",ofx=afxOut(an),mids=getMids(an);
   block("in","Effetti in entrata",afxList("in",o),fx,v=>anEdit(a=>{if(a.ofx===undefined)a.ofx="none";a.fx=v;if(v==="none"){a.in=0;delete a.fd}else{if(a.fd==null)a.fd=AFX_DUR[v]||.5;if(a.in==null)a.in=0}}),pr=>{
     pr.append(num("Inizio (s)",()=>AN().in||0,(a,x)=>{a.in=Math.max(0,Math.min(dur,x||0));if(a.out!=null&&a.out<a.in)a.out=null},{now:1,min:0,full:1}),
       num("Durata (s)",()=>AN().fd!=null?an.fd:AFX_DUR[fx],(a,x)=>{if(x>0)a.fd=x},{min:.05}),
@@ -3257,12 +3278,16 @@ function renderAnimObj(o){
       sel_("Andamento",EASE_OPTS.map(e=>[e[0],e[1].split(" (")[0]]),()=>AN().oe||"out",(a,v)=>{a.oe=v}));
     if(ofx==="slide")pr.append(sel_("Direzione",DIRS_OUT,()=>AN().odir||"down",(a,v)=>{a.odir=v}),num("Distanza (px)",()=>AN().odist||80,(a,x)=>{if(x>0)a.odist=x},{step:5,min:1}));
   });
-  block("mid","Animazioni",AFX.mid,mfx,v=>anEdit(a=>{if(v==="none"){delete a.mfx;delete a.m0;delete a.m1}else{a.mfx=v;if(a.ms==null)a.ms=v==="spin"?.5:1;if(a.mi==null)a.mi=30}}),pr=>{
-    pr.append(num("Da (s)",()=>AN().m0!=null?an.m0:(an.in||0),(a,x)=>{if(x==null)delete a.m0;else a.m0=Math.max(0,Math.min(dur,x))},{now:1,min:0,full:1}),
-      num("A (s)",()=>AN().m1,(a,x)=>{if(x==null)delete a.m1;else a.m1=Math.max(0,Math.min(dur,x))},{now:1,min:0,full:1,ph:"Alla fine"}),
-      num(mfx==="spin"?"Giri al secondo":"Volte al secondo",()=>AN().ms||1,(a,x)=>{if(x>0)a.ms=x},{step:.1,min:.05}));
-    if(mfx!=="spin")pr.append(num("Intensità (%)",()=>AN().mi!=null?an.mi:30,(a,x)=>{if(x!=null)a.mi=Math.max(1,Math.min(100,x))},{step:5,min:1,max:100}));
-  });
+  const MID=(a,i)=>getMids(a)[i]||{};
+  const midParams=(i,mfx)=>pr=>{
+    pr.append(num("Da (s)",()=>{const m=MID(AN(),i);return m.m0!=null?m.m0:(AN().in||0)},(a,x)=>{const m=MID(a,i);if(x==null)delete m.m0;else m.m0=Math.max(0,Math.min(dur,x))},{now:1,min:0,full:1}),
+      num("A (s)",()=>MID(AN(),i).m1,(a,x)=>{const m=MID(a,i);if(x==null)delete m.m1;else m.m1=Math.max(0,Math.min(dur,x))},{now:1,min:0,full:1,ph:"Alla fine"}),
+      num(mfx==="spin"?"Giri al secondo":"Volte al secondo",()=>MID(AN(),i).ms||1,(a,x)=>{if(x>0)MID(a,i).ms=x},{step:.1,min:.05}));
+    if(mfx!=="spin")pr.append(num("Intensità (%)",()=>{const m=MID(AN(),i);return m.mi!=null?m.mi:30},(a,x)=>{if(x!=null)MID(a,i).mi=Math.max(1,Math.min(100,x))},{step:5,min:1,max:100}));
+  };
+  const newMid=(a,v)=>{const m={fx:v,ms:v==="spin"?.5:1,mi:30};if(getMids(a).length&&ANIM.t>(a.in||0))m.m0=r2(ANIM.t);return m};
+  mids.forEach((m,i)=>block("mid"+i,i===0?"Animazioni":"",AFX.mid,m.fx||"none",v=>anEdit(a=>{const L=getMids(a);if(v==="none")L.splice(i,1);else{L[i].fx=v;if(v==="spin"&&L[i].ms==null)L[i].ms=.5}}),midParams(i,m.fx)));
+  block("midAdd",mids.length?"":"Animazioni",AFX.mid.filter(x=>x[0]!=="none"),"none",v=>anEdit(a=>{getMids(a).push(newMid(a,v))}),null,mids.length?"+ Aggiungi un’animazione":"Nessuna");
 }
 function ensureAn(o){if(!o.an)o.an={in:0,out:null,fx:"none",ofx:"none",keys:[]};return o.an}
 function anEdit(fn){const o=sel();if(!o)return;pushH();fn(ensureAn(o));applyTime(ANIM.t);renderTimeline();save()}
