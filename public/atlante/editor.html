@@ -98,6 +98,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 #modeMenu button.on{box-shadow:inset 3px 0 0 var(--accent)}
 #props{overflow-y:auto;overflow-x:hidden;background:var(--panel);border-left:1px solid var(--line);padding:0 0 24px}
 #props .ph{position:sticky;top:0;z-index:5;background:var(--panel);padding:14px 18px 10px;border-bottom:1px solid var(--line);font:700 17px/1.2 Georgia,"Times New Roman",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#props{display:flex;flex-direction:column}
+#props>*{flex:none}
+#pAnim{order:1}#pObj,#pGroup,#pTitle,#pSource,#pLegend,#pLgEntry,#pColora{order:2}#pTx{order:3}#pExport{order:4}#pMostra{order:5}#pCarta{order:6}
 .psec{border-bottom:1px solid var(--line)}
 .psec[hidden]{display:none}
 .psec>h3{margin:0;padding:12px 18px 6px;font:700 13px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
@@ -127,7 +130,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .lr.dt::before,.lr.db::after{content:"";position:absolute;left:8px;right:4px;height:2px;background:var(--accent);border-radius:1px}
 .lr.dt::before{top:-1px}.lr.db::after{bottom:-1px}
 .lr.di{box-shadow:inset 0 0 0 2px var(--accent)}
-#fixedLayers{padding:0 6px}
+.lr-sep{height:1px;background:var(--line);margin:6px 4px}
 .shsearch input{width:100%;height:36px;padding:0 10px 0 34px;border:1px solid var(--line);border-radius:9px;background:var(--panel2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 10px center/16px;color:var(--ink);font:inherit;font-size:14px}
 .shsearch input:focus{outline:2px solid color-mix(in srgb,var(--accent) 45%,transparent);border-color:var(--accent)}
 #shRes{display:grid;gap:2px;max-height:280px;overflow:auto}
@@ -282,8 +285,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     <button class="ib sm" id="extOpen" data-tip="Aggiungi mappe esterne: territori de facto, guerra in Ucraina, file GeoJSON, KML e immagini"><svg viewBox="0 0 24 24" id="extIc"></svg></button>
   </div>
   <div id="layers" role="tree" aria-label="Livelli"></div>
-  <div class="lyr-bar lyr-sub"><span class="lyr-h">Carta</span></div>
-  <div id="fixedLayers"></div>
 </aside>
 
 <main id="stage">
@@ -507,11 +508,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
   </div></section>
 
   <section class="psec" id="pTitle"><div class="sec">
-    <label class="f">Titolo<input type="text" id="title"></label>
-    <label class="f">Sottotitolo<input type="text" id="subtitle"></label>
-    <label class="chk"><input type="checkbox" id="sTi"> Mostra il titolo</label>
-    <label class="chk"><input type="checkbox" id="sTb"> Barra colorata accanto al titolo</label>
-    <label class="chk"><input type="checkbox" id="sTbx"> Riquadro dietro il titolo</label>
+    <label class="f" id="rowTitle">Titolo<input type="text" id="title"></label>
+    <label class="f" id="rowSub">Sottotitolo<input type="text" id="subtitle"></label>
+    <div id="rowTiShow" style="display:grid;gap:8px">
+      <label class="chk"><input type="checkbox" id="sTi"> Mostra il titolo</label>
+      <label class="chk"><input type="checkbox" id="sTb"> Barra colorata accanto al titolo</label>
+      <label class="chk"><input type="checkbox" id="sTbx"> Riquadro dietro il titolo</label>
+    </div>
+    <label class="f" id="rowBar">Colore della barra<input type="color" id="tbColor"></label>
+    <div class="row2" id="rowBox">
+      <label class="f">Colore del riquadro<input type="color" id="tbxColor"></label>
+      <label class="f">Opacità (%)<input type="number" id="tbxOp" min="0" max="100" step="5"></label>
+    </div>
   </div></section>
 
   <section class="psec" id="pSource"><div class="sec">
@@ -519,8 +527,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
   </div></section>
 
   <section class="psec" id="pLegend"><div class="sec">
-    <label class="chk"><input type="checkbox" id="lgShow"> Mostra la legenda</label>
-    <label class="f">Titolo della legenda<input type="text" id="lgTitle"></label>
+    <label class="chk" id="rowLgShow"><input type="checkbox" id="lgShow"> Mostra la legenda</label>
+    <label class="f" id="rowLgTitle">Titolo della legenda<input type="text" id="lgTitle"></label>
+    <div id="rowLgMain" style="display:grid;gap:10px">
     <div class="row2">
       <label class="f">Posizione
         <select id="lgPos">
@@ -536,6 +545,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
       <button class="ib" id="lgAdd" data-ic="plus" data-tip="Aggiungi una voce libera"></button>
       <button class="ib" id="lgRestore" data-ic="undo" data-tip="Ripristina le voci eliminate"></button>
     </div>
+    </div>
+  </div></section>
+
+  <section class="psec" id="pLgEntry"><div class="sec">
+    <label class="f">Testo della voce<input type="text" id="leLabel"></label>
+    <div class="icrow">
+      <button class="pbtn" id="leUp">Sposta su</button>
+      <button class="pbtn" id="leDown">Sposta giù</button>
+    </div>
+    <div class="note">La voce si nasconde con l’occhio nell’elenco a sinistra. Il suo simbolo segue il colore dell’oggetto o della categoria.</div>
   </div></section>
 
   <section class="psec" id="pCarta"><h3>Carta</h3><div class="sec"><div class="row2">
@@ -932,8 +951,8 @@ function freshState(){
     layer:"countries", whole:false, gs:{mount:{},plain:{},lakes:{},rivers:{},seas:{}},
     cats:PALETTE.slice(0,2).map((c,i)=>({id:"k"+(i+1),name:"Categoria "+(i+1),color:c,hatch:false})), catv:2,
     nav:"auto", tx:cloneTX(), active:"k1", fills:emptyFills(), ann:[], nid:1, images:{}, custom:[], iconv:2,
-    legend:{show:true,title:"Legenda",pos:"bl",scale:100,hidden:{},labels:{},order:[],custom:[]},
-    show:{src:true,cl:false,rl:false,pl:false,gn:false,rb:false,pb:false,ca:false,nm:{mount:false,plain:false,lakes:false,rivers:false,seas:false},cb:true,co:true,lk:true,rv:false,mt:false,pn:false,sa:false,gr:true,fr:true,ti:true,tb:true,tbx:true},
+    legend:{show:false,title:"Legenda",pos:"bl",scale:100,hidden:{},labels:{},order:[],custom:[]},
+    show:{src:true,tt:true,st:true,cl:false,rl:false,pl:false,gn:false,rb:false,pb:false,ca:false,nm:{mount:false,plain:false,lakes:false,rivers:false,seas:false},cb:true,co:true,lk:true,rv:false,mt:false,pn:false,sa:false,gr:true,fr:true,ti:false,tb:true,tbx:true},
     opt:{sq:false,sqc:"#ffffff",c:"#9e2b25",w:4,dash:false,arrow:"end",curve:false,fo:25,fc:"",fs:"solid",ns:false,mask:{type:"none",ids:[]},k:"star",ss:30,ts:18,font:"",up:true,bold:true,op:100,it:false,ul:false,sc:false,ls:0,lh:1.15,al:"center",bw:0,rot:0,arc:0,op2:100,hw:3,hc:"",sh:false,shc:"#000000",shb:2,shd:2,bx:false,bxc:"#ffffff",bxo:85,bxb:"",bxp:6,bxr:3},
     T:{k:1,x:0,y:0}
   };
@@ -1505,7 +1524,7 @@ function drawHandles(){
 function select(o){selId=o?o.id:null;selFeat=null;selPanel=null;drawHandles();syncOpt();renderObjList()}
 
 /* ================= titolo, legenda, fonte ================= */
-function legendEntries(){
+function legendEntries(all){
   const L=S.legend, out=[], seen={};
   const add=e=>{if(seen[e.key])return;seen[e.key]=1;out.push(e)};
   const used={},solid={};
@@ -1519,7 +1538,7 @@ function legendEntries(){
     else if(a.t==="area")add({key:"area:"+a.c+":"+(a.fc||"")+":"+(a.fs||"solid"),kind:"area",color:a.c,fc:a.fc,fs:a.fs,fo:a.fo,ns:a.ns,label:"Area"});
   });
   L.custom.forEach(c=>add({key:c.key,kind:"swatch",color:c.color,custom:true,label:c.label}));
-  let res=out.filter(e=>!L.hidden[e.key]).map(e=>{e.label=(L.labels[e.key]!=null)?L.labels[e.key]:e.label;return e});
+  let res=out.filter(e=>all||!L.hidden[e.key]).map(e=>{e.label=(L.labels[e.key]!=null)?L.labels[e.key]:e.label;return e});
   out.forEach(e=>{if(L.order.indexOf(e.key)<0)L.order.push(e.key)});
   res.sort((a,b)=>L.order.indexOf(a.key)-L.order.indexOf(b.key));
   return res;
@@ -1547,24 +1566,25 @@ function drawOverlay(){
   ov.selectAll("*").remove();
   const C=S.colors,dv=derived(),ff=FF();
   if(S.show.fr)ov.append("rect").attr("x",10).attr("y",10).attr("width",W-20).attr("height",H-20).attr("fill","none").attr("stroke",C.text).attr("stroke-width",1.4);
-  if(S.show.ti&&(S.title||S.subtitle)){
-    const sT=S.tx.title,sS=S.tx.subtitle;
+  const showT=S.show.tt!==false&&!!S.title,showS=S.show.st!==false&&!!S.subtitle;
+  if(S.show.ti&&(showT||showS)){
+    const sT=S.tx.title,sS=S.tx.subtitle,TT=showT?S.title:"",SS=showS?S.subtitle:"";
     const g=ov.append("g").attr("transform","translate(30,30)");
     const box=S.show.tbx!==false, bar=S.show.tb!==false;
-    const r=g.append("rect").attr("fill",dv.paper).attr("fill-opacity",.94).attr("stroke",C.border).attr("stroke-width",.9).attr("display",box?null:"none");
-    const br=g.append("rect").attr("width",8).attr("fill","#9e2b25").attr("display",bar?null:"none");
-    const x0=bar?24:(box?16:2), tY=8+sT.ts*1.05, sY=tY+6+sS.ts*1.1;
-    const tt=g.append("text").attr("x",x0).attr("y",tY).text(txu(sT,S.title));
+    const r=g.append("rect").attr("fill",S.tbxc||dv.paper).attr("fill-opacity",S.tbxo!=null?S.tbxo/100:.94).attr("stroke",C.border).attr("stroke-width",.9).attr("display",box?null:"none");
+    const br=g.append("rect").attr("width",8).attr("fill",S.tbc||"#9e2b25").attr("display",bar?null:"none");
+    const x0=bar?24:(box?16:2), tY=TT?8+sT.ts*1.05:0, sY=(TT?tY+6:8)+sS.ts*1.1;
+    const tt=g.append("text").attr("x",x0).attr("y",tY).text(txu(sT,TT));
     applyTx(tt,sT,{hw:(!box&&!sT.hw)?5:sT.hw});
-    const st=g.append("text").attr("x",x0).attr("y",sY).text(txu(sS,S.subtitle));
+    const st=g.append("text").attr("x",x0).attr("y",sY).text(txu(sS,SS));
     applyTx(st,sS,{hw:(!box&&!sS.hw)?5:sS.hw});
-    const w1=tt.node().getComputedTextLength(), w2=S.subtitle?st.node().getComputedTextLength():0;
-    const bw=Math.max(w1,w2)+x0+24, bh=S.subtitle?sY+19:tY+18;
+    const w1=TT?tt.node().getComputedTextLength():0, w2=SS?st.node().getComputedTextLength():0;
+    const bw=Math.max(w1,w2)+x0+24, bh=SS?sY+19:tY+18;
     r.attr("width",bw).attr("height",bh); br.attr("height",bh);
   }
   const L=S.legend, ents=L.show?legendEntries():[];
   if(L.show&&ents.length){
-    const sL=S.tx.legend, sc=L.scale/100, g2=ov.append("g"), rh=Math.max(26,sL.ts*1.7), pad=14, hasT=!!L.title;
+    const sL=S.tx.legend, sc=L.scale/100, g2=ov.append("g"), rh=Math.max(26,sL.ts*1.7), pad=14, hasT=!!L.title&&L.tshow!==false;
     const box=g2.append("rect").attr("fill",dv.paper).attr("fill-opacity",.95).attr("stroke",C.border).attr("stroke-width",.9/sc);
     let maxw=0, y0=pad;
     if(hasT){
@@ -2062,7 +2082,15 @@ function renderLegendUI(force){
 }
 $("#lgAdd").onclick=()=>{S.legend.custom.push({key:"u"+(S.nid++),label:"Nuova voce",color:"#888888"});drawOverlay();renderLegendUI(true);save()};
 $("#lgRestore").onclick=()=>{S.legend.hidden={};drawOverlay();renderLegendUI(true);save()};
-$("#lgShow").onchange=function(){S.legend.show=this.checked;drawOverlay();save()};
+$("#lgShow").onchange=function(){S.legend.show=this.checked;drawOverlay();renderObjList();save()};
+$("#tbColor").oninput=function(){S.tbc=this.value;drawOverlay();save()};
+$("#tbxColor").oninput=function(){S.tbxc=this.value;drawOverlay();save()};
+$("#tbxOp").oninput=function(){const v=+this.value;if(isFinite(v)){S.tbxo=Math.max(0,Math.min(100,v));drawOverlay();save()}};
+function curLgKey(){return selPanel&&selPanel.indexOf("legend.e:")===0?selPanel.slice(9):null}
+$("#leLabel").oninput=function(){const k=curLgKey();if(!k)return;const c=S.legend.custom.find(x=>x.key===k);if(c)c.label=this.value;else S.legend.labels[k]=this.value;drawOverlay();renderLegendUI(true);renderObjList();save()};
+const leMove=d=>{const k=curLgKey();if(!k)return;const ents=legendEntries(true),i=ents.findIndex(e=>e.key===k),j=i+d;if(i<0||j<0||j>=ents.length)return;
+  const L=S.legend,a=L.order.indexOf(ents[i].key),b=L.order.indexOf(ents[j].key);L.order[a]=ents[j].key;L.order[b]=ents[i].key;drawOverlay();renderLegendUI(true);renderObjList();save()};
+$("#leUp").onclick=()=>leMove(-1);$("#leDown").onclick=()=>leMove(1);
 $("#lgTitle").oninput=function(){S.legend.title=this.value;drawOverlay();save()};
 $("#lgPos").onchange=function(){S.legend.pos=this.value;drawOverlay();save()};
 $("#lgScale").oninput=function(){const n=+this.value;if(this.value===""||!isFinite(n)||n<10)return;S.legend.scale=n;drawOverlay();save()};
@@ -2400,8 +2428,8 @@ window.addEventListener("keyup",e=>{
 
 /* ================= pannello: mappa e stile ================= */
 function bindInput(id,fn){const el=$(id);el.addEventListener("input",()=>{fn(el);save()});el.addEventListener("change",()=>{fn(el);save()})}
-bindInput("#title",el=>{S.title=el.value;drawOverlay()});
-bindInput("#subtitle",el=>{S.subtitle=el.value;drawOverlay()});
+bindInput("#title",el=>{S.title=el.value;if(el.value&&!S.show.ti){S.show.ti=true;$("#sTi").checked=true;renderObjList()}drawOverlay()});
+bindInput("#subtitle",el=>{S.subtitle=el.value;if(el.value&&!S.show.ti){S.show.ti=true;$("#sTi").checked=true;renderObjList()}drawOverlay()});
 bindInput("#source",el=>{S.source=el.value;drawOverlay()});
 $("#view").onchange=function(){S.view=this.value;resetView();fullRender();save()};
 $("#proj").onchange=function(){S.proj=this.value;resetView();fullRender();save()};
@@ -2414,7 +2442,7 @@ $("#font").onchange=function(){S.font=this.value;restyle()};
 $("#nav").onchange=function(){S.nav=this.value;save()};
 function syncColors(){$("#cSea").value=S.colors.sea;$("#cLand").value=S.colors.land;$("#cBorder").value=S.colors.border;$("#cText").value=S.colors.text}
 const SHOWMAP={sCl:"cl",sRl:"rl",sPl:"pl",sRb:"rb",sPb:"pb",sCa:"ca",sLk:"lk",sRv:"rv",sGr:"gr",sFr:"fr",sTi:"ti",sTb:"tb",sTbx:"tbx",sCb:"cb",sCo:"co",sMt:"mt",sPn:"pn",sSa:"sa"};
-Object.keys(SHOWMAP).forEach(id=>{$("#"+id).onchange=function(){S.show[SHOWMAP[id]]=this.checked;drawBase();drawLabels();drawOverlay();save()}});
+Object.keys(SHOWMAP).forEach(id=>{$("#"+id).onchange=function(){S.show[SHOWMAP[id]]=this.checked;drawBase();drawLabels();drawOverlay();if(/^sT/.test(id))renderObjList();save()}});
 
 function fillSelects(){
   const mk=(sel_,list,blank)=>{const el=$(sel_);el.innerHTML="";if(blank){const o=document.createElement("option");o.value="";o.textContent=blank;el.appendChild(o)}list.forEach(f=>{const o=document.createElement("option");o.value=f[0];o.textContent=f[1]||f[0];el.appendChild(o)})};
@@ -3144,6 +3172,7 @@ function renameInline(span,cur,done){
 }
 function renderObjList(){
   const box=$("#layers");if(!box)return;box.innerHTML="";
+  renderFixedRows(box);
   const kids=layerTree();let count=0;
   const row=(it,depth)=>{
     count++;
@@ -3155,9 +3184,8 @@ function renderObjList(){
     const car=document.createElement("button");car.type="button";car.className="car"+(isG&&!g.open?" cl":"");
     if(isG){car.innerHTML=svgI("caret");car.setAttribute("aria-label",g.open?"Chiudi il gruppo":"Apri il gruppo");car.onclick=e=>{e.stopPropagation();g.open=!g.open;renderObjList();save()};r.setAttribute("aria-expanded",String(!!g.open))}
     else car.style.visibility="hidden";
-    const ic=document.createElement("span");ic.innerHTML=svgI(isG?"folder":(o.t==="sym"?"sym":o.t==="img"?"img":o.t),"lic");
     const nm=document.createElement("span");nm.className="lnm";nm.textContent=isG?g.name:objName(o);
-    r.append(car,ic.firstChild,nm);
+    r.append(car,nm);
     if(mode==="anim"){
       const inTl=isG?grpObjs(g.id).length>0&&grpObjs(g.id).every(x=>x.an):!!o.an;
       r.append(lrButton(inTl?"key":"plus",inTl,inTl?"È nella timeline":"Aggiungi alla timeline",()=>{if(!inTl)addToTimeline(isG?grpObjs(g.id):[o])}));
@@ -3180,13 +3208,12 @@ function renderObjList(){
     if(isG&&g.open)kids(g.id).forEach(c=>row(c,depth+1));
   };
   kids(null).forEach(c=>row(c,0));
-  if(!count){const n=document.createElement("div");n.className="empty";n.textContent="Ancora nessun oggetto. Disegna con gli strumenti in alto: ogni linea, area, testo o simbolo comparirà qui. Con la cartella crei un gruppo.";box.appendChild(n)}
+  if(!count){const n=document.createElement("div");n.className="empty";n.textContent="Disegna con gli strumenti in alto: ogni linea, area, testo o simbolo comparirà qui come elemento a sé. Con la cartella crei un gruppo.";box.appendChild(n)}
   /* trascinare su uno spazio vuoto: porta in cima, fuori dai gruppi */
   box.ondragover=e=>{if(lyrDrag&&e.target===box)e.preventDefault()};
   box.ondrop=e=>{if(!lyrDrag||e.target!==box)return;e.preventDefault();const it=lyrDrag;pushH();
     if(it.kind==="grp")delete grpById(it.id).p;else delete byId(it.id).g;
     const objs=itemObjs(it);S.ann=S.ann.filter(o=>objs.indexOf(o)<0).concat(objs);drawAnn();drawHandles();afterChange()};
-  renderFixedLayers();
   renderProps();
 }
 function moveItem(it,tg,pos){
@@ -3213,27 +3240,43 @@ function newGroup(){
 }
 $("#lyrGroup").innerHTML=svgI("folderplus");$("#lyrGroup").onclick=newGroup;
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&(e.key==="g"||e.key==="G")&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){e.preventDefault();newGroup()}});
-/* voci fisse della carta */
-function renderFixedLayers(){
-  const box=$("#fixedLayers");if(!box)return;box.innerHTML="";
-  const items=[
-    ["title","title","Titolo",()=>S.show.ti!==false,v=>{S.show.ti=v;$("#sTi").checked=v}],
-    ["legend","legend","Legenda",()=>!!S.legend.show,v=>{S.legend.show=v;$("#lgShow").checked=v}],
-    ["source","source","Fonte",()=>S.show.src!==false,v=>{S.show.src=v}],
-    ["cats","cats","Colori dei paesi",null,null],
-    ["base","base","Mappa di base",null,null]];
-  items.forEach(([k,ic,name,get,set])=>{
-    const r=document.createElement("div");r.className="lr"+(selPanel===k||(k==="cats"&&!selPanel&&!sel()&&!selFeat&&tool==="paint")?" on":"");r.tabIndex=0;r.style.paddingLeft="6px";
-    const sp=document.createElement("span");sp.className="car";sp.style.visibility="hidden";
+/* voci fisse della carta: titolo e legenda sono cartelle, ogni parte è un elemento a sé */
+var fixOpen;
+function renderFixedRows(box){
+  if(!fixOpen)fixOpen={title:false,legend:false};
+  const L=S.legend;
+  const mk=(key,name,depth,get,set,opt)=>{
+    opt=opt||{};
+    const r=document.createElement("div");r.className="lr"+(selPanel===key?" on":"");r.tabIndex=0;r.setAttribute("role","treeitem");r.style.paddingLeft=(6+depth*16)+"px";
+    if(get&&(!get()||(opt.parentOff&&opt.parentOff())))r.classList.add("hid");
+    const car=document.createElement("button");car.type="button";car.className="car"+(opt.folder&&!fixOpen[opt.folder]?" cl":"");
+    if(opt.folder){car.innerHTML=svgI("caret");car.setAttribute("aria-label",fixOpen[opt.folder]?"Chiudi":"Apri");r.setAttribute("aria-expanded",String(!!fixOpen[opt.folder]));
+      car.onclick=e=>{e.stopPropagation();fixOpen[opt.folder]=!fixOpen[opt.folder];renderObjList()}}
+    else car.style.visibility="hidden";
     const nm=document.createElement("span");nm.className="lnm";nm.textContent=name;
-    if(get&&!get())r.classList.add("hid");
-    const tmp=document.createElement("span");tmp.innerHTML=svgI(ic,"lic");
-    r.append(sp,tmp.firstChild,nm);
-    if(get)r.append(lrButton(get()?"eye":"eyeoff",!get(),get()?"Nascondi":"Mostra",()=>{set(!get());drawOverlay();renderFixedLayers();save()}));
-    const pick=()=>{if(k==="cats"){selPanel=null;setTool("paint")}else setPanel(k)};
-    r.onclick=pick;r.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}};
+    r.append(car,nm);
+    if(get)r.append(lrButton(get()?"eye":"eyeoff",!get(),get()?"Nascondi":"Mostra",()=>{set(!get());drawOverlay();syncOpt();renderObjList();save()}));
+    const pick=()=>setPanel(key);
+    r.onclick=pick;
+    r.onkeydown=e=>{if(e.target!==r)return;if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}else if(opt.folder&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){fixOpen[opt.folder]=e.key==="ArrowRight";renderObjList()}};
     box.appendChild(r);
-  });
+  };
+  const tiOff=()=>!S.show.ti;
+  mk("title","Titolo",0,()=>!!S.show.ti,v=>{S.show.ti=v},{folder:"title"});
+  if(fixOpen.title){
+    mk("title.tt","Titolo",1,()=>S.show.tt!==false,v=>{S.show.tt=v},{parentOff:tiOff});
+    mk("title.st","Sottotitolo",1,()=>S.show.st!==false,v=>{S.show.st=v},{parentOff:tiOff});
+    mk("title.tb","Barra colorata",1,()=>S.show.tb!==false,v=>{S.show.tb=v},{parentOff:tiOff});
+    mk("title.tbx","Riquadro",1,()=>S.show.tbx!==false,v=>{S.show.tbx=v},{parentOff:tiOff});
+  }
+  const lgOff=()=>!L.show;
+  mk("legend","Legenda",0,()=>!!L.show,v=>{L.show=v},{folder:"legend"});
+  if(fixOpen.legend){
+    mk("legend.title","Titolo della legenda",1,()=>L.tshow!==false,v=>{L.tshow=v},{parentOff:lgOff});
+    legendEntries(true).forEach(e=>mk("legend.e:"+e.key,e.label||"Voce",1,()=>!L.hidden[e.key],v=>{if(v)delete L.hidden[e.key];else L.hidden[e.key]=true;renderLegendUI(true)},{parentOff:lgOff}));
+  }
+  mk("source","Fonte",0,()=>S.show.src!==false,v=>{S.show.src=v});
+  const sp=document.createElement("div");sp.className="lr-sep";box.appendChild(sp);
 }
 function setPanel(p){
   if(tool!=="select")setTool("select");
@@ -3246,25 +3289,36 @@ function txOnly(keys){
   sel_.closest("label").style.display=keys.length>1?"":"none";
 }
 function renderProps(){
-  const TX_FOR={title:["title","subtitle"],legend:["legend"],source:["source"],base:["states","sub","geo"]};
+  const TX_FOR={title:["title","subtitle"],"title.tt":["title"],"title.st":["subtitle"],legend:["legend"],"legend.title":["legend"],source:["source"],none:["states","sub","geo"]};
   const P_=id=>$(id);if(!P_("#pObj"))return;
   const o=sel(),fe=selFeat,drawTool={free:1,line:1,area:1,text:1,sym:1}[tool];
   let ctx;
   if(o||fe)ctx="obj";
   else if(selPanel&&selPanel.indexOf("group:")===0)ctx=grpById(selPanel.slice(6))?"group":"none";
-  else if(selPanel)ctx=selPanel;
+  else if(selPanel)ctx=selPanel==="base"||selPanel==="cats"?"none":selPanel;
   else if(drawTool)ctx="obj";
   else if(tool==="paint")ctx="cats";
   else ctx="none";
-  const on={pAnim:mode==="anim"&&(ctx==="none"),pObj:ctx==="obj",pGroup:ctx==="group",pTitle:ctx==="title",pSource:ctx==="source",pLegend:ctx==="legend",
-    pCarta:ctx==="base",pColora:ctx==="cats",pTx:!!TX_FOR[ctx],pExport:ctx==="none",pMostra:ctx==="none"};
+  const lgE=ctx.indexOf("legend.e:")===0?ctx.slice(9):null;
+  const isT=ctx==="title"||ctx.indexOf("title.")===0;
+  const on={pAnim:mode==="anim"&&(ctx==="none"),pObj:ctx==="obj",pGroup:ctx==="group",pTitle:isT,pSource:ctx==="source",pLegend:ctx==="legend"||ctx==="legend.title",pLgEntry:!!lgE,
+    pCarta:ctx==="none",pColora:ctx==="cats",pTx:!!TX_FOR[ctx],pExport:ctx==="none",pMostra:ctx==="none"};
   Object.keys(on).forEach(k=>{P_("#"+k).hidden=!on[k]});
+  P_("#pTx").style.order=ctx==="none"?7:3;
+  const vis=(id,v)=>{P_(id).style.display=v?"":"none"};
+  if(isT){const all=ctx==="title";vis("#rowTitle",all||ctx==="title.tt");vis("#rowSub",all||ctx==="title.st");vis("#rowTiShow",all);vis("#rowBar",ctx==="title.tb");vis("#rowBox",ctx==="title.tbx");
+    P_("#tbColor").value=S.tbc||"#9e2b25";P_("#tbxColor").value=S.tbxc||(/^#[0-9a-f]{6}$/i.test(derived().paper)?derived().paper:"#ffffff");P_("#tbxOp").value=S.tbxo!=null?S.tbxo:94}
+  if(on.pLegend){const all=ctx==="legend";vis("#rowLgShow",all);vis("#rowLgTitle",true);vis("#rowLgMain",all)}
+  let lgEnt=null;
+  if(lgE){lgEnt=legendEntries(true).find(e=>e.key===lgE);if(!lgEnt){selPanel="legend";return renderProps()}
+    if(document.activeElement!==P_("#leLabel"))P_("#leLabel").value=lgEnt.label||""}
   if(TX_FOR[ctx])txOnly(TX_FOR[ctx]);
   const toolName={free:"Mano libera",line:"Linea o freccia",area:"Area",text:"Testo",sym:"Simbolo"};
   let title;
   if(ctx==="obj")title=o?objName(o):fe?((featNode()||{properties:{}}).properties.n||GEO_NAME[fe.layer]||"Elemento"):"Nuovo oggetto: "+(toolName[tool]||"");
   else if(ctx==="group")title=grpById(selPanel.slice(6)).name;
-  else title={title:"Titolo",source:"Fonte",legend:"Legenda",base:"Mappa di base",cats:"Colori dei paesi",none:mode==="anim"?"Animazioni ed esportazione":"Esporta e mostra"}[ctx];
+  else if(lgE)title="Voce: "+(lgEnt.label||"");
+  else title={title:"Titolo",source:"Fonte",legend:"Legenda","title.tt":"Titolo","title.st":"Sottotitolo","title.tb":"Barra colorata","title.tbx":"Riquadro","legend.title":"Titolo della legenda",cats:"Colori dei paesi",none:mode==="anim"?"Animazioni ed esportazione":"Esporta, mostra e carta"}[ctx];
   P_("#propTitle").textContent=title;
   P_("#objAct").style.display=o?"":"none";
   if(o){
@@ -3458,7 +3512,7 @@ function applyFront(fd,res){
   L.labels["area:"+FRONT_COL.occ+":"+FRONT_COL.occ+":solid"]="Occupato dalla Russia";
   L.labels["area:"+FRONT_COL.con+":"+FRONT_COL.con+":hatch"]="Zona contesa";
   L.labels["line:"+FRONT_COL.line+":0:none"]="Linea del fronte";
-  if(isNew){S.title="Guerra in Ucraina: la linea del fronte";S.subtitle="Situazione al "+when;$("#title").value=S.title;$("#subtitle").value=S.subtitle}
+  if(isNew){S.title="Guerra in Ucraina: la linea del fronte";S.subtitle="Situazione al "+when;S.show.ti=true;$("#title").value=S.title;$("#subtitle").value=S.subtitle}
   setSource("Fonte: Wikipedia, “Russo-Ukrainian war detailed map” (CC BY-SA 4.0), dati al "+when+"; linea ricavata dalle località, approssimata");
   L.show=true;
   syncUI();fullRender();fitToGeo({type:"FeatureCollection",features:objs.filter(o=>o.t==="area").map(o=>({type:"Feature",properties:{},geometry:{type:"Polygon",coordinates:[closeRing(o.pts)]}}))});afterChange();
@@ -3499,7 +3553,7 @@ function applyPreset(pr){
   fs.forEach(f=>{const n=f.properties.n;if(seen.has(n))return;seen.add(n);
     const ll=d3.geoCentroid(mainPoly(f));if(!ll||!isFinite(ll[0]))return;
     const o={id:S.nid++,t:"text",p:ll,text:n.charAt(0).toUpperCase()+n.slice(1),s:12,c:""};TEXT_KEYS.forEach(k=>{o[k]=TXA_DEF[k]});o.c=S.colors.text;o.s=12;S.ann.push(o)});
-  if(isNew){S.title=pr.title;S.subtitle=pr.subtitle;$("#title").value=S.title;$("#subtitle").value=S.subtitle}
+  if(isNew){S.title=pr.title;S.subtitle=pr.subtitle;S.show.ti=true;$("#title").value=S.title;$("#subtitle").value=S.subtitle}
   setSource(NE_SRC);
   S.legend.show=true;
   syncUI();fullRender();fitToGeo({type:"FeatureCollection",features:fs});afterChange();
