@@ -223,6 +223,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .tlmenu .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tlmenu input,.tlmenu select{height:30px;width:100%}
 .tlmenu .btns{display:flex;gap:6px;justify-content:space-between}
+.lmenu{position:fixed;z-index:85;min-width:250px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:5px;display:grid}
+.lmenu button{display:flex;justify-content:space-between;align-items:center;gap:16px;height:30px;padding:0 10px;border:0;border-radius:6px;background:none;color:var(--ink);font:13px var(--font-ui);text-align:left;cursor:pointer}
+.lmenu button:hover:not(:disabled),.lmenu button:focus-visible{background:var(--accent-soft);outline:none}
+.lmenu button:disabled{opacity:.4;cursor:default}
+.lmenu kbd{border:0;background:none;color:var(--mute);font-weight:500;padding:0;min-width:0}
+.lmenu hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
 .kbov{position:fixed;inset:0;z-index:90;background:var(--scrim,rgba(20,18,18,.45));display:grid;place-items:center;padding:16px}
 .kbbox{position:relative;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.25);width:min(860px,100%);max-height:88vh;overflow:auto;padding:20px 24px}
 .kbbox h3{margin:0 0 14px;font:700 22px var(--font-head)}
@@ -2450,7 +2456,8 @@ const typing=e=>{const t=e.target&&e.target.tagName;return t==="INPUT"||t==="SEL
 const KEYS_MAP=[
   ["V","Seleziona"],["C","Colora i paesi"],["F","Mano libera"],["L","Linea o freccia"],["A","Area"],["T","Testo"],["S","Simbolo"],["I","Immagine"],["E","Gomma"],
   ["Spazio (tenuto) + trascina","Sposta la carta"],["+ / −","Ingrandisci / riduci"],["0","Torna alla vista iniziale"],
-  ["Ctrl+Z","Annulla"],["Ctrl+Maiusc+Z / Ctrl+Y","Ripeti"],["Ctrl+D","Duplica l’oggetto"],["Canc","Elimina l’oggetto"],
+  ["Ctrl+Z","Annulla"],["Ctrl+Maiusc+Z / Ctrl+Y","Ripeti"],["Ctrl+D","Duplica l’oggetto"],["Ctrl+C / Ctrl+V","Copia / incolla l’elemento"],["Ctrl+Alt+C / Ctrl+Alt+V","Copia / incolla lo stile"],
+  ["Ctrl+] / Ctrl+[","Porta avanti / indietro"],["Ctrl+Maiusc+] / Ctrl+Maiusc+[","Porta in primo piano / in fondo"],["Canc","Elimina l’oggetto"],
   ["Frecce","Sposta l’oggetto di 1 px (con Maiusc 10 px)"],["H","Nascondi / mostra l’oggetto"],["Maiusc+L","Blocca / sblocca l’oggetto"],["F2","Rinomina l’oggetto"],
   ["Ctrl+G","Nuovo gruppo"],["Invio","Chiudi linea o area"],["Esc","Deseleziona"],["Ctrl+S","Salva il progetto"],["Ctrl+E","Esporta PNG"],["?","Mostra le scorciatoie"]];
 const KEYS_ANIM=[
@@ -2481,6 +2488,10 @@ window.addEventListener("keydown",e=>{
   if(mod&&kl==="z"){e.preventDefault();e.shiftKey?doRedo():doUndo();return}
   if(mod&&kl==="y"){e.preventDefault();doRedo();return}
   if(mod&&kl==="d"){e.preventDefault();dupSel();return}
+  if(mod&&e.altKey&&(e.code==="KeyC"||e.code==="KeyV")){e.preventDefault();const o=sel();if(o){if(e.code==="KeyC")styleCopy(o);else stylePaste(o)}return}
+  if(mod&&kl==="c"&&sel()){e.preventDefault();objCopy(sel());return}
+  if(mod&&kl==="v"&&clipObj){e.preventDefault();objPaste();return}
+  if(mod&&(e.code==="BracketRight"||e.code==="BracketLeft")&&sel()){e.preventDefault();const up=e.code==="BracketRight";zTo(sel(),e.shiftKey?(up?"top":"bottom"):(up?"up":"down"));return}
   if(mod&&kl==="s"){e.preventDefault();$("#saveProj").click();return}
   if(mod&&kl==="e"){e.preventDefault();(anim?$("#anExport"):$("#expPng")).click();return}
   if(mod||e.altKey)return;
@@ -3221,6 +3232,7 @@ $("#animSqc").oninput=function(){aoSet("sqc",this.value)};
 
 /* ================= livelli (come in Figma): gruppi-cartella, visibilità, blocco ================= */
 function LI(n){switch(n){ /* icone dei livelli (funzione: disponibile anche prima dell'avvio) */
+  case "dots":return '<circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/>';
   case "eye":return '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
   case "eyeoff":return '<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.5 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';
   case "lock":return '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
@@ -3289,10 +3301,14 @@ function renderObjList(){
       r.append(lrButton(inTl?"key":"plus",inTl,inTl?"È nella timeline":"Aggiungi alla timeline",()=>{if(!inTl)addToTimeline(isG?grpObjs(g.id):[o])}));
     }
     r.append(
+      ...(isG?[]:[lrButton("dots",false,"Altre azioni",()=>{})]),
       lrButton((isG?g.lock:o.lock)?"lock":"unlock",isG?g.lock:o.lock,(isG?g.lock:o.lock)?"Sblocca":"Blocca (non si può più selezionare o spostare sulla carta)",()=>{pushH();if(isG)g.lock=!g.lock;else o.lock=!o.lock;drawAnn();drawHandles();renderObjList();syncOpt();save()}),
       lrButton((isG?g.hide:o.hide)?"eyeoff":"eye",isG?g.hide:o.hide,(isG?g.hide:o.hide)?"Mostra":"Nascondi",()=>{pushH();if(isG)g.hide=!g.hide;else o.hide=!o.hide;drawAnn();drawHandles();afterChange()}));
     const pick=()=>{if(isG){setPanel("group:"+g.id)}else{if(tool!=="select")setTool("select");select(o)}};
     r.onclick=pick;
+    if(!isG){const db=r.querySelector('.lb[data-tip="Altre azioni"]');db.classList.add("dots");
+      const open=e=>{e.preventDefault();e.stopPropagation();if(o.id!==selId){if(tool!=="select")setTool("select");select(o)}objMenu(e,o,()=>startRename())};
+      db.onclick=open;r.oncontextmenu=open}
     r.onkeydown=e=>{if(e.target!==r)return;if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}else if(e.key==="F2"){e.preventDefault();startRename()}else if(isG&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){g.open=e.key==="ArrowRight";renderObjList();save()}};
     const startRename=()=>renameInline(nm,isG?g.name:objName(o),v=>{pushH();if(isG)g.name=v||g.name;else{if(v&&v!==objName(Object.assign({},o,{nm:""})))o.nm=v;else delete o.nm}afterChange();renderTimeline&&ANIM.open&&renderTimeline()});
     nm.ondblclick=e=>{e.stopPropagation();startRename()};
@@ -3314,6 +3330,48 @@ function renderObjList(){
     const objs=itemObjs(it);S.ann=S.ann.filter(o=>objs.indexOf(o)<0).concat(objs);drawAnn();drawHandles();afterChange()};
   renderProps();
 }
+/* menu "…" degli oggetti */
+let clipObj=null,clipStyle=null;
+const STYLE_SKIP={id:1,t:1,pts:1,p:1,a:1,b:1,nm:1,hide:1,lock:1,g:1,an:1,text:1,src:1,ar:1,k:1,mask:1};
+function objCopy(o){clipObj=JSON.parse(JSON.stringify(o));toast("Elemento copiato: Ctrl+V per incollarlo")}
+function objPaste(){if(!clipObj)return;pushH();const c=JSON.parse(JSON.stringify(clipObj));c.id=S.nid++;delete c.an;
+  if(c.g&&!grpById(c.g))delete c.g;S.ann.push(c);if(tool!=="select")setTool("select");select(c);nudgeSel(14,14);toast("Elemento incollato")}
+function styleCopy(o){clipStyle={};Object.keys(o).forEach(k=>{if(!STYLE_SKIP[k])clipStyle[k]=JSON.parse(JSON.stringify(o[k]))});toast("Stile copiato")}
+function stylePaste(o){if(!clipStyle)return;pushH();Object.keys(clipStyle).forEach(k=>{o[k]=JSON.parse(JSON.stringify(clipStyle[k]))});drawAnn();drawHandles();syncOpt();afterChange();toast("Stile incollato")}
+function zTo(o,where){const i=S.ann.indexOf(o);if(i<0)return;
+  if(where==="up"||where==="down"){const j=i+(where==="up"?1:-1);if(j<0||j>=S.ann.length)return;pushH();S.ann[i]=S.ann[j];S.ann[j]=o}
+  else{pushH();S.ann.splice(i,1);if(where==="top")S.ann.push(o);else S.ann.unshift(o)}
+  drawAnn();drawHandles();afterChange()}
+function objMenu(ev,o,rename){
+  closeObjMenu();
+  const m=document.createElement("div");m.className="lmenu";m.id="lmenu";m.setAttribute("role","menu");
+  const i=S.ann.indexOf(o),top=i===S.ann.length-1,bot=i===0;
+  const items=[["Rinomina","F2",rename],null,
+    ["Porta avanti","Ctrl+]",()=>zTo(o,"up"),top],["Porta indietro","Ctrl+[",()=>zTo(o,"down"),bot],
+    ["Porta in primo piano","Ctrl+Maiusc+]",()=>zTo(o,"top"),top],["Porta in fondo","Ctrl+Maiusc+[",()=>zTo(o,"bottom"),bot],null,
+    ["Copia l’elemento","Ctrl+C",()=>objCopy(o)],["Incolla l’elemento","Ctrl+V",objPaste,!clipObj],null,
+    ["Copia lo stile","Ctrl+Alt+C",()=>styleCopy(o)],["Incolla lo stile","Ctrl+Alt+V",()=>stylePaste(o),!clipStyle],null,
+    ["Elimina","Canc",()=>{pushH();S.ann.splice(S.ann.indexOf(o),1);selId=null;drawAnn();drawHandles();syncOpt();afterChange()}]];
+  items.forEach(it=>{
+    if(!it){const h=document.createElement("hr");m.appendChild(h);return}
+    const b=document.createElement("button");b.type="button";b.setAttribute("role","menuitem");b.disabled=!!it[3];
+    b.innerHTML='<span>'+it[0]+'</span><kbd>'+it[1]+'</kbd>';
+    b.onclick=e=>{e.stopPropagation();closeObjMenu();it[2]()};m.appendChild(b);
+  });
+  document.body.appendChild(m);
+  const bt=ev.currentTarget&&ev.currentTarget.getBoundingClientRect?ev.currentTarget.getBoundingClientRect():null;
+  let x=ev.type==="contextmenu"||!bt?ev.clientX:bt.left,y=ev.type==="contextmenu"||!bt?ev.clientY:bt.bottom+4;
+  const mb=m.getBoundingClientRect();x=Math.max(8,Math.min(x,innerWidth-mb.width-8));y=Math.max(8,Math.min(y,innerHeight-mb.height-8));
+  m.style.left=x+"px";m.style.top=y+"px";
+  const bs=[...m.querySelectorAll("button:not(:disabled)")];if(bs[0])bs[0].focus();
+  m.onkeydown=e=>{const k=bs.indexOf(document.activeElement);
+    if(e.key==="Escape"){e.preventDefault();closeObjMenu()}
+    else if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();bs[(k+(e.key==="ArrowDown"?1:bs.length-1))%bs.length].focus()}
+    e.stopPropagation()};
+  setTimeout(()=>document.addEventListener("pointerdown",objMenuOut,true),0);
+}
+function objMenuOut(e){if(!e.target.closest("#lmenu"))closeObjMenu()}
+function closeObjMenu(){const m=document.getElementById("lmenu");if(m)m.remove();document.removeEventListener("pointerdown",objMenuOut,true)}
 function moveItem(it,tg,pos){
   const newP=pos==="in"?tg.id:parentOf(tg);
   if(it.kind==="grp"&&newP&&(newP===it.id||grpChain(newP).some(g=>g.id===it.id))){toast("Non puoi mettere un gruppo dentro sé stesso");return}
@@ -3420,7 +3478,7 @@ function renderProps(){
   else if(lgE)title="Voce: "+(lgEnt.label||"");
   else title={title:"Titolo",source:"Fonte",legend:"Legenda","title.tt":"Titolo","title.st":"Sottotitolo","title.tb":"Barra colorata","title.tbx":"Riquadro","legend.title":"Titolo della legenda",cats:"Colori dei paesi",map:"Carta",animlib:"Icone animate",none:"Esporta"}[ctx];
   P_("#propTitle").textContent=title;
-  P_("#objAct").style.display=o?"":"none";
+  P_("#objAct").style.display="none";
   if(o){
     if(document.activeElement!==P_("#oName")){P_("#oName").value=o.nm||"";P_("#oName").placeholder=objName(Object.assign({},o,{nm:""}))}
     P_("#oEye").innerHTML=svgI(o.hide?"eyeoff":"eye");P_("#oEye").classList.toggle("on",!!o.hide);
