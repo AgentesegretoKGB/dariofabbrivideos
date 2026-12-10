@@ -115,7 +115,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 #props .ph{position:sticky;top:0;z-index:5;background:var(--panel);padding:14px 18px 10px;border-bottom:1px solid var(--line);font:700 17px/1.2 var(--font-head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #props{display:flex;flex-direction:column}
 #props>*{flex:none}
-#pAnim{order:1}#pObj,#pGroup,#pTitle,#pSource,#pLegend,#pLgEntry,#pColora{order:2}#pTx{order:3}#pExport{order:4}#pMostra{order:5}#pCarta{order:6}
+#pAnim{order:1}#pAnimObj{order:2}#pObj,#pGroup,#pTitle,#pSource,#pLegend,#pLgEntry,#pColora{order:2}#pTx{order:3}#pExport{order:4}#pMostra{order:5}#pCarta{order:6}
 .psec{border-bottom:1px solid var(--line)}
 .psec[hidden]{display:none}
 .psec>h3{margin:0;padding:12px 18px 6px;font:700 13px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
@@ -226,6 +226,25 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .tlmenu .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tlmenu input,.tlmenu select{height:30px;width:100%}
 .tlmenu .btns{display:flex;gap:6px;justify-content:space-between}
+.afx{display:grid;gap:8px}
+.afx+.afx{border-top:1px solid var(--line);padding-top:14px}
+.afx-h{font:600 12px var(--font-ui);text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.afx-pick{display:flex;align-items:center;justify-content:space-between;width:100%;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--ink);font:500 14px var(--font-ui);cursor:pointer;text-align:left}
+.afx-pick:hover,.afx-pick[aria-expanded="true"]{border-color:var(--accent)}
+.afx-pick.set{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.afx-pick svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .15s}
+.afx-pick[aria-expanded="true"] svg{transform:rotate(180deg)}
+.afx-opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.afx-opts[hidden]{display:none}
+.afx-opts button{height:34px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);font:13px var(--font-ui);cursor:pointer;padding:0 8px;text-align:left}
+.afx-opts button:hover{border-color:var(--accent)}
+.afx-opts button.on{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+.afx-par{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.afx-par .full{grid-column:1/-1}
+.afx-par .now{display:flex;gap:6px;align-items:end}
+.afx-par .now input{flex:1;min-width:0}
+.afx-par .now button{height:30px;padding:0 8px;font-size:12px}
+body.mode-anim #tools [data-t="paint"],body.mode-anim #tools [data-t="free"],body.mode-anim #tools [data-t="line"],body.mode-anim #tools [data-t="area"],body.mode-anim #tools [data-t="text"],body.mode-anim #tools [data-t="erase"],body.mode-anim #imgBtn{display:none}
 .lmenu{position:fixed;z-index:85;min-width:250px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:5px;display:grid}
 .lmenu button{display:flex;justify-content:space-between;align-items:center;gap:16px;height:30px;padding:0 10px;border:0;border-radius:6px;background:none;color:var(--ink);font:13px var(--font-ui);text-align:left;cursor:pointer}
 .lmenu button:hover:not(:disabled),.lmenu button:focus-visible{background:var(--accent-soft);outline:none}
@@ -401,6 +420,8 @@ body.cam-rec #props{display:none}
       <div class="note">Come in Fusion 360: porta l’indicatore rosso della timeline sull’istante che vuoi, poi sposta, ridimensiona o colora un oggetto, oppure sposta e ingrandisci la carta: si crea un blocco che finisce in quell’istante. Trascina i blocchi o i loro bordi per cambiare tempi e durata; clic destro su un blocco per i valori numerici. Con <b>+</b> nei livelli metti un oggetto nella timeline.</div>
     </div>
   </div></section>
+
+  <section class="psec" id="pAnimObj"><div class="sec" id="afxBox"></div></section>
 
   <section class="psec" id="pObj"><div class="sec">
     <div class="objact" id="objAct">
@@ -1417,7 +1438,8 @@ function areaFill(a,pid,k){
   return {defs:`<pattern id="${pid}" width="${s}" height="${s}" patternUnits="userSpaceOnUse"${fs==="dots"?"":' patternTransform="rotate(45)"'}>${inner}</pattern>`,fill:`url(#${pid})`};
 }
 function textLines(a){return String(a.text||"").split("\n")}
-function drawAnn(){
+function drawAnn(){drawAnn0();let n=0;try{n=ANIM.tv.size}catch(e){}if(n)applyTvTransforms()}
+function drawAnn0(){
   gA.selectAll("*").remove();
   gA.attr("pointer-events",(tool==="erase"||tool==="select")?"all":"none");
   const k=S.T.k, dv=derived(), list=S.ann.map(o=>o);
@@ -2273,7 +2295,7 @@ function selectDown(e){
 svgNode.addEventListener("click",e=>{
   if(tool!=="select"||e.button)return;
   if(e.target.closest&&(e.target.closest("g[data-id]")||e.target.closest("[data-h]")))return;
-  setTimeout(()=>{if(tool==="select"&&!sel()&&!selFeat&&!selPanel){selPanel="map";renderProps()}},0);
+  setTimeout(()=>{if(mode!=="anim"&&tool==="select"&&!sel()&&!selFeat&&!selPanel){selPanel="map";renderProps()}},0);
 });
 svg.on("pointerdown",e=>{
   if(e.button||spaceDown)return;
@@ -2353,7 +2375,7 @@ svg.on("dblclick",e=>{
     const hit=document.elementFromPoint(e.clientX,e.clientY)||e.target;
     const o=sel(),og=(e.target.closest&&e.target.closest("g[data-id]"))||(hit.closest&&hit.closest("g[data-id]"));
     if(!o||!og||+og.getAttribute("data-id")!==o.id)return;
-    if(o.t==="text")openText(e,null,o);
+    if(o.t==="text"){if(mode!=="anim")openText(e,null,o)}
     else if(o.pts){
       const xy=xyAt(e),pp=projPts(o);if(!pp)return;
       const closed=o.t==="area",n=pp.length;let best=-1,bd=1e12;
@@ -2519,7 +2541,7 @@ window.addEventListener("keydown",e=>{
   if(mod&&kl==="z"){e.preventDefault();e.shiftKey?doRedo():doUndo();return}
   if(mod&&kl==="y"){e.preventDefault();doRedo();return}
   if(mod&&kl==="d"){e.preventDefault();dupSel();return}
-  if(mod&&e.altKey&&(e.code==="KeyC"||e.code==="KeyV")){e.preventDefault();const o=sel();if(o){if(e.code==="KeyC")styleCopy(o);else stylePaste(o)}return}
+  if(mod&&e.altKey&&(e.code==="KeyC"||e.code==="KeyV")&&mode!=="anim"){e.preventDefault();const o=sel();if(o){if(e.code==="KeyC")styleCopy(o);else stylePaste(o)}return}
   if(mod&&kl==="c"&&sel()){e.preventDefault();objCopy(sel());return}
   if(mod&&kl==="v"&&clipObj){e.preventDefault();objPaste();return}
   if(mod&&(e.code==="BracketRight"||e.code==="BracketLeft")&&sel()){e.preventDefault();const up=e.code==="BracketRight";zTo(sel(),e.shiftKey?(up?"top":"bottom"):(up?"up":"down"));return}
@@ -2545,6 +2567,7 @@ window.addEventListener("keydown",e=>{
     if(kl==="r"&&!e.shiftKey){$("#tlCam").click();return}
     if(kl==="k"){const o=sel();if(o&&!o.an)addToTimeline([o]);return}
   }
+  if(mode==="anim"&&mod)return;
   if(e.shiftKey&&kl==="l"){const o=sel();if(o)$("#oLock").click();return}
   if(e.shiftKey)return;
   if(kl==="h"){const o=sel();if(o)$("#oEye").click();return}
@@ -2553,8 +2576,8 @@ window.addEventListener("keydown",e=>{
   if(k==="-"||k==="_"){$("#zout").click();return}
   if(k==="0"){$("#zreset").click();return}
   const T={v:"select",c:"paint",f:"free",l:"line",a:"area",t:"text",s:"sym",e:"erase"}[kl];
-  if(T){setTool(T);return}
-  if(kl==="i"){$("#imgBtn").click();return}
+  if(T){if(mode==="anim"&&T!=="select"&&T!=="sym")return;setTool(T);return}
+  if(kl==="i"&&mode!=="anim"){$("#imgBtn").click();return}
 });
 window.addEventListener("keyup",e=>{
   if(e.key===" "&&spaceDown){spaceDown=false;svgNode.style.cursor=toolCursor();
@@ -2859,18 +2882,56 @@ function animValueAt(o,t){
 }
 function computeTV(o,t){
   const an=o.an;if(!an)return null;
+  const lin=o.t==="line"||o.t==="free";
   const fx=an.fx||"fade",tin=an.in||0,tout=(an.out==null||an.out==="")?Infinity:+an.out;
   if(t<tin-1e-6||t>tout+1e-6)return {op:0,sc:1,dp:1};
-  let op=1,sc=1,dp=1;const ui=t-tin,uo=tout-t;
-  if(tin>0){
-    if(fx==="fade")op=Math.min(1,ui/FADE);
-    else if(fx==="pop"){if(o.t==="sym"){sc=d3.easeBackOut.overshoot(2.2)(Math.min(1,ui/.45));op=Math.min(1,ui/.12)}else op=Math.min(1,ui/FADE)}
-    else if(fx==="draw"){if(o.t==="line"||o.t==="free")dp=Math.min(1,ui/(an.dd||1.2));else op=Math.min(1,ui/FADE)}
+  let op=1,sc=1,dp=1,dx=0,dy=0,rot=0,zs=1;
+  const E=n=>({linear:x=>x,in:d3.easeCubicIn,out:d3.easeCubicOut,smooth:d3.easeCubicInOut}[n]||d3.easeCubicOut);
+  const dirv=(d,dist)=>({left:[-dist,0],right:[dist,0],up:[0,-dist],down:[0,dist]}[d]||[0,dist]);
+  /* entrata */
+  if(fx!=="none"&&(tin>0||an.fd!=null)){
+    const fd=an.fd!=null?an.fd:(fx==="pop"?.45:fx==="draw"?(an.dd||1.2):FADE),u=Math.min(1,Math.max(0,(t-tin)/Math.max(.01,fd))),e=E(an.fe)(u);
+    if(fx==="fade")op=e;
+    else if(fx==="pop"){const bo=d3.easeBackOut.overshoot(2.2)(u);if(o.t==="sym")sc=bo;else zs=bo;op=Math.min(1,u/.25)}
+    else if(fx==="zoom"){zs=e;op=Math.min(1,u*3)}
+    else if(fx==="slide"){const v=dirv(an.fdir,an.fdist||80);dx=v[0]*(1-e);dy=v[1]*(1-e);op=Math.min(1,u*2)}
+    else if(fx==="draw"){if(lin)dp=e;else op=e}
   }
-  if(isFinite(tout)&&fx!=="none"){if(fx==="pop"&&o.t==="sym")sc*=d3.easeCubicOut(Math.min(1,uo/.3));else op=Math.min(op,uo/FADE)}
-  return {op:Math.max(0,op),sc:Math.max(0,sc),dp};
+  /* uscita */
+  const ofx=an.ofx!==undefined?an.ofx:(fx==="none"?"none":(fx==="pop"&&o.t==="sym"?"shrink":"fade"));
+  if(isFinite(tout)&&ofx!=="none"){
+    const od=an.od!=null?an.od:(ofx==="shrink"?.3:FADE),u=Math.min(1,Math.max(0,(tout-t)/Math.max(.01,od))),e=1-E(an.oe)(1-u);
+    if(ofx==="fade")op=Math.min(op,e);
+    else if(ofx==="shrink"){if(o.t==="sym")sc*=e;else zs*=e}
+    else if(ofx==="slide"){const v=dirv(an.odir,an.odist||80);dx+=v[0]*(1-e);dy+=v[1]*(1-e);op=Math.min(op,Math.min(1,u*2))}
+    else if(ofx==="draw"){if(lin)dp=Math.min(dp,e);else op=Math.min(op,e)}
+  }
+  /* effetti durante */
+  const mfx=an.mfx||"none";
+  if(mfx!=="none"){
+    const m0=an.m0!=null?an.m0:tin,m1=an.m1!=null?an.m1:(isFinite(tout)?tout:S.anim.dur);
+    if(t>=m0-1e-6&&t<=m1+1e-6){
+      const sp=an.ms||1,ph=(t-m0)*sp*2*Math.PI,I=(an.mi!=null?an.mi:30)/100,w=.5*(1-Math.cos(ph));
+      if(mfx==="pulse"){const f=1+I*w;if(o.t==="sym")sc*=f;else zs*=f}
+      else if(mfx==="blink")op*=1-I*w;
+      else if(mfx==="shake")dx+=Math.sin(ph)*I*24;
+      else if(mfx==="float")dy-=Math.sin(ph)*I*24;
+      else if(mfx==="spin")rot+=(t-m0)*sp*360;
+    }
+  }
+  return {op:Math.max(0,op),sc:Math.max(0,sc),dp,dx,dy,rot,zs:Math.max(0,zs)};
 }
-const defFx=o=>(o.t==="line"||o.t==="free")?"draw":(o.t==="sym"?"pop":"fade");
+function applyTvTransforms(){
+  const k=S.T.k;
+  gA.selectAll("g[data-id]").each(function(){
+    const tv=ANIM.tv.get(+this.getAttribute("data-id"));
+    if(!tv||(!tv.dx&&!tv.dy&&!tv.rot&&(tv.zs==null||Math.abs(tv.zs-1)<1e-4)))return;
+    let b;try{b=this.getBBox()}catch(e){return}
+    const cx=b.x+b.width/2,cy=b.y+b.height/2,z=tv.zs==null?1:tv.zs;
+    this.setAttribute("transform","translate("+((tv.dx||0)/k)+","+((tv.dy||0)/k)+") translate("+cx+","+cy+") rotate("+(tv.rot||0)+") scale("+z+") translate("+(-cx)+","+(-cy)+")");
+  });
+}
+const defFx=o=>"none";
 function cloneFills(f){const o={};for(const l in f)o[l]=Object.assign({},f[l]);return o}
 function fillsAt(t){
   const b=Object.assign(emptyFills(),cloneFills(S.anim.base||S.fills));
@@ -2918,7 +2979,7 @@ function animRecord(){
     const t=ANIM.open?ANIM.t:0;
     S.ann.forEach(o=>{
       const v=animGetV(o),cur=JSON.stringify(v),prev=ANIM.snaps.get(o.id);
-      if(prev===undefined){if(ANIM.open&&t>.001&&o.id>0)o.an={in:r2(t),out:null,fx:defFx(o),keys:[{t:r2(t),v}]}}
+      if(prev===undefined){if(ANIM.open&&t>.001&&o.id>0)o.an={in:r2(t),out:null,fx:"none",ofx:"none",keys:[{t:r2(t),v}]}}
       else if(cur!==prev){
         if(o.an)upsertKey(o,t,v);
         else if(ANIM.open&&t>.001)o.an={in:0,out:null,fx:"fade",keys:[{t:0,v:JSON.parse(prev)},{t:r2(t),v}]};
@@ -3041,7 +3102,7 @@ function setTimeline(on){
 }
 function animSyncSel(){
   const o=sel(),box=$("#animSel");if(!box)return;if(mode==="anim")renderAnimGrid();
-  box.style.display=(o&&ANIM.open)?"":"none";if(!o)return;
+  box.style.display="none";if(!o)return;
   const an=o.an||{in:0,out:null,fx:defFx(o)};
   $("#animSelName").textContent="Animazione di: "+objName(o);
   if(document.activeElement!==$("#anIn"))$("#anIn").value=an.in||0;
@@ -3049,7 +3110,65 @@ function animSyncSel(){
   $("#anFx").value=an.fx||"fade";$("#anClear").disabled=!o.an;
   if(o.t==="sym"){AO.sz=o.s;AO.c=o.c;AO.sq=!!o.sq;AO.sqc=o.sqc||"#ffffff";$("#animSz").value=Math.round(o.s);$("#animCol").value=o.c;$("#animSq").checked=AO.sq;$("#animSqc").value=AO.sqc;$("#animSqcRow").style.visibility=AO.sq?"":"hidden"}
 }
-function ensureAn(o){if(!o.an)o.an={in:0,out:null,fx:defFx(o),keys:[]};return o.an}
+/* pannello effetti (Animazioni) */
+const AFX={
+  in:[["none","Nessuna"],["fade","Dissolvenza"],["pop","Comparsa con rimbalzo"],["zoom","Ingrandimento"],["slide","Scivola dentro"],["draw","Disegno progressivo",1]],
+  out:[["none","Nessuna"],["fade","Dissolvenza"],["shrink","Rimpicciolimento"],["slide","Scivola fuori"],["draw","Cancellazione progressiva",1]],
+  mid:[["none","Nessuno"],["pulse","Pulsazione"],["blink","Lampeggio"],["shake","Vibrazione"],["float","Fluttuazione"],["spin","Rotazione"]]};
+const AFX_DUR={fade:.5,pop:.45,zoom:.5,slide:.6,draw:1.2,shrink:.4};
+const DIRS_IN=[["left","Da sinistra"],["right","Da destra"],["up","Dall’alto"],["down","Dal basso"]],DIRS_OUT=[["left","Verso sinistra"],["right","Verso destra"],["up","Verso l’alto"],["down","Verso il basso"]];
+function afxList(kind,o){const lin=o.t==="line"||o.t==="free";return AFX[kind].filter(x=>!x[2]||lin).map(x=>[x[0],x[1]])}
+function afxOut(an){return an.ofx!==undefined?an.ofx:((an.fx||"none")==="none"?"none":"fade")}
+var afxOpen={};
+function renderAnimObj(o){
+  const box=$("#afxBox");if(!box)return;
+  const an=o.an||{},dur=S.anim.dur,AN=()=>((byId(o.id)||o).an||{});
+  const sig=JSON.stringify([o.id,o.t,an.fx||"none",afxOut(an),an.mfx||"none",afxOpen,!!o.an]);
+  if(box.dataset.sig===sig&&box._sync){box._sync.forEach(f=>f());return}
+  box.dataset.sig=sig;box.innerHTML="";const syncs=box._sync=[];
+  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  const num=(label,get,set,o_)=>{o_=o_||{};const l=el("label","f"+(o_.full?" full":""));l.append(document.createTextNode(label));
+    const wrapI=o_.now?el("div","now"):l;const i=el("input");i.type="number";i.step=o_.step||.1;if(o_.min!=null)i.min=o_.min;if(o_.max!=null)i.max=o_.max;
+    if(o_.ph)i.placeholder=o_.ph;const put=()=>{if(document.activeElement===i)return;const v=get();i.value=v==null?"":Math.round(v*100)/100};put();
+    syncs.push(put);
+    i.onchange=()=>{const x=i.value===""?null:+i.value;if(x!=null&&!isFinite(x))return;anEdit(a=>set(a,x))};
+    if(o_.now){const b=el("button","pbtn","Adesso");b.type="button";b.setAttribute("data-tip","Usa l’istante dell’indicatore rosso");b.onclick=()=>anEdit(a=>set(a,r2(ANIM.t)));wrapI.append(i,b);l.appendChild(wrapI)}else l.appendChild(i);
+    return l};
+  const sel_=(label,opts,get,set,full)=>{const l=el("label","f"+(full?" full":""));l.append(document.createTextNode(label));const s_=el("select");
+    opts.forEach(x=>{const op=el("option",null,x[1]);op.value=x[0];s_.appendChild(op)});s_.value=get();syncs.push(()=>{s_.value=get()});s_.onchange=()=>anEdit(a=>set(a,s_.value));l.appendChild(s_);return l};
+  const block=(key,title,list,cur,choose,params)=>{
+    const b=el("div","afx"),h=el("div","afx-h",title),name=(list.find(x=>x[0]===cur)||list[0])[1];
+    const pk=el("button","afx-pick"+(cur!=="none"?" set":""));pk.type="button";pk.setAttribute("aria-expanded",String(!!afxOpen[key]));
+    pk.innerHTML="<span></span>"+'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';pk.firstChild.textContent=name;
+    const op=el("div","afx-opts");op.hidden=!afxOpen[key];
+    list.forEach(x=>{const bt=el("button",x[0]===cur?"on":"",x[1]);bt.type="button";bt.onclick=()=>{afxOpen[key]=false;choose(x[0])};op.appendChild(bt)});
+    pk.onclick=()=>{afxOpen[key]=!afxOpen[key];renderAnimObj(o)};
+    b.append(h,pk,op);
+    if(cur!=="none"&&params){const pr=el("div","afx-par");params(pr);b.appendChild(pr)}
+    box.appendChild(b);
+  };
+  const fx=an.fx||"none",ofx=afxOut(an),mfx=an.mfx||"none";
+  block("in","Effetti in entrata",afxList("in",o),fx,v=>anEdit(a=>{if(a.ofx===undefined)a.ofx="none";a.fx=v;if(v==="none"){a.in=0;delete a.fd}else{if(a.fd==null)a.fd=AFX_DUR[v]||.5;if(a.in==null)a.in=0}}),pr=>{
+    pr.append(num("Inizio (s)",()=>AN().in||0,(a,x)=>{a.in=Math.max(0,Math.min(dur,x||0));if(a.out!=null&&a.out<a.in)a.out=null},{now:1,min:0,full:1}),
+      num("Durata (s)",()=>AN().fd!=null?an.fd:AFX_DUR[fx],(a,x)=>{if(x>0)a.fd=x},{min:.05}),
+      sel_("Andamento",EASE_OPTS.map(e=>[e[0],e[1].split(" (")[0]]),()=>AN().fe||"out",(a,v)=>{a.fe=v}));
+    if(fx==="slide")pr.append(sel_("Direzione",DIRS_IN,()=>AN().fdir||"down",(a,v)=>{a.fdir=v}),num("Distanza (px)",()=>AN().fdist||80,(a,x)=>{if(x>0)a.fdist=x},{step:5,min:1}));
+  });
+  block("out","Effetti in uscita",afxList("out",o),ofx,v=>anEdit(a=>{a.ofx=v;if(v==="none"){a.out=null;delete a.od}else{if(a.od==null)a.od=AFX_DUR[v]||.5;
+      if(a.out==null){const t0=r2(ANIM.t);a.out=r2(t0>(a.in||0)+.2?t0:dur)}}}),pr=>{
+    pr.append(num("Fine (s)",()=>AN().out,(a,x)=>{a.out=x==null?null:Math.max(a.in||0,Math.min(dur,x))},{now:1,min:0,full:1,ph:"Alla fine"}),
+      num("Durata (s)",()=>AN().od!=null?an.od:AFX_DUR[ofx],(a,x)=>{if(x>0)a.od=x},{min:.05}),
+      sel_("Andamento",EASE_OPTS.map(e=>[e[0],e[1].split(" (")[0]]),()=>AN().oe||"out",(a,v)=>{a.oe=v}));
+    if(ofx==="slide")pr.append(sel_("Direzione",DIRS_OUT,()=>AN().odir||"down",(a,v)=>{a.odir=v}),num("Distanza (px)",()=>AN().odist||80,(a,x)=>{if(x>0)a.odist=x},{step:5,min:1}));
+  });
+  block("mid","Effetti",AFX.mid,mfx,v=>anEdit(a=>{if(v==="none"){delete a.mfx;delete a.m0;delete a.m1}else{a.mfx=v;if(a.ms==null)a.ms=v==="spin"?.5:1;if(a.mi==null)a.mi=30}}),pr=>{
+    pr.append(num("Da (s)",()=>AN().m0!=null?an.m0:(an.in||0),(a,x)=>{if(x==null)delete a.m0;else a.m0=Math.max(0,Math.min(dur,x))},{now:1,min:0,full:1}),
+      num("A (s)",()=>AN().m1,(a,x)=>{if(x==null)delete a.m1;else a.m1=Math.max(0,Math.min(dur,x))},{now:1,min:0,full:1,ph:"Alla fine"}),
+      num(mfx==="spin"?"Giri al secondo":"Volte al secondo",()=>AN().ms||1,(a,x)=>{if(x>0)a.ms=x},{step:.1,min:.05}));
+    if(mfx!=="spin")pr.append(num("Intensità (%)",()=>AN().mi!=null?an.mi:30,(a,x)=>{if(x!=null)a.mi=Math.max(1,Math.min(100,x))},{step:5,min:1,max:100}));
+  });
+}
+function ensureAn(o){if(!o.an)o.an={in:0,out:null,fx:"none",ofx:"none",keys:[]};return o.an}
 function anEdit(fn){const o=sel();if(!o)return;pushH();fn(ensureAn(o));applyTime(ANIM.t);renderTimeline();save()}
 $("#anIn").onchange=function(){const v=+this.value;if(!isFinite(v))return;anEdit(an=>{an.in=Math.max(0,Math.min(S.anim.dur,v))})};
 $("#anOut").onchange=function(){const v=this.value===""?null:+this.value;anEdit(an=>{an.out=(v==null||!isFinite(v))?null:Math.max(an.in||0,v)})};
@@ -3168,8 +3287,8 @@ function visMenu(ev,o){
   tlMenu(ev,"Visibilità: "+objName(o),[
     {label:"Compare a (s)",type:"num",step:.1,half:true,get:()=>an.in||0,set:v=>{an.in=Math.max(0,Math.min(S.anim.dur,r2(v||0)))}},
     {label:"Scompare a (s)",type:"num",step:.1,half:true,placeholder:"Alla fine",get:()=>an.out==null?"":an.out,set:v=>{an.out=v==null?null:Math.max(an.in||0,r2(v))}},
-    {label:"Effetto di comparsa e scomparsa",type:"select",options:[["fade","Dissolvenza"],["pop","Comparsa con rimbalzo"],["draw","Disegno progressivo (linee e frecce)"],["none","Nessuno"]],get:()=>an.fx||"fade",set:v=>{an.fx=v}},
-    {label:"Durata del disegno progressivo (s)",type:"num",step:.1,get:()=>an.dd||1.2,set:v=>{if(v>0)an.dd=v}}
+    {label:"Effetto in entrata",type:"select",options:afxList("in",o),get:()=>an.fx||"none",set:v=>{an.fx=v;if(v!=="none"&&an.fd==null)an.fd=AFX_DUR[v]||.5}},
+    {label:"Effetto in uscita",type:"select",options:afxList("out",o),get:()=>afxOut(an),set:v=>{an.ofx=v;if(v!=="none"&&an.od==null)an.od=AFX_DUR[v]||.5}}
   ],()=>{delete o.an},"Togli dalla timeline");
 }
 function recordCam(startT){
@@ -3182,7 +3301,7 @@ function recordCam(startT){
 }
 function addToTimeline(objs){
   const add=objs.filter(o=>!o.an);if(!add.length)return;pushH();
-  add.forEach(o=>{o.an={in:0,out:null,fx:defFx(o),keys:[{t:r2(ANIM.t),v:animGetV(o)}]};ANIM.snaps.set(o.id,JSON.stringify(animGetV(o)))});
+  add.forEach(o=>{o.an={in:0,out:null,fx:"none",ofx:"none",keys:[{t:r2(ANIM.t),v:animGetV(o)}]};ANIM.snaps.set(o.id,JSON.stringify(animGetV(o)))});
   applyTime(ANIM.t);renderTimeline();renderObjList();save();
   toast(add.length===1?"Aggiunto alla timeline: sposta l’indicatore e muovilo per creare un blocco":"Aggiunti "+add.length+" oggetti alla timeline");
 }
@@ -3232,7 +3351,7 @@ function setMode(m){
   mode=m;document.body.classList.toggle("mode-anim",m==="anim");
   $("#modeName").textContent=m==="anim"?"Animazioni":"Creatore mappe";
   document.querySelectorAll("#modeMenu button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
-  if(m==="anim"){if(!ANIM.open)setTimeline(true);renderAnimGrid()}
+  if(m==="anim"){if(tool!=="select"&&tool!=="sym")setTool("select");selPanel=null;selFeat=null;if(!ANIM.open)setTimeline(true);renderAnimGrid()}
   else if(ANIM.open)setTimeline(false);
   renderProps();renderObjList();
 }
@@ -3398,7 +3517,7 @@ function objMenu(ev,o,rename){
     ["Porta avanti","Ctrl+]",()=>zTo(o,"up"),top],["Porta indietro","Ctrl+[",()=>zTo(o,"down"),bot],
     ["Porta in primo piano","Ctrl+Maiusc+]",()=>zTo(o,"top"),top],["Porta in fondo","Ctrl+Maiusc+[",()=>zTo(o,"bottom"),bot],null,
     ["Copia l’elemento","Ctrl+C",()=>objCopy(o)],["Incolla l’elemento","Ctrl+V",objPaste,!clipObj],null,
-    ["Copia lo stile","Ctrl+Alt+C",()=>styleCopy(o)],["Incolla lo stile","Ctrl+Alt+V",()=>stylePaste(o),!clipStyle],null,
+    ...(mode==="anim"?[]:[["Copia lo stile","Ctrl+Alt+C",()=>styleCopy(o)],["Incolla lo stile","Ctrl+Alt+V",()=>stylePaste(o),!clipStyle],null]),
     ["Elimina","Canc",()=>{pushH();S.ann.splice(S.ann.indexOf(o),1);selId=null;drawAnn();drawHandles();syncOpt();afterChange()}]];
   items.forEach(it=>{
     if(!it){const h=document.createElement("hr");m.appendChild(h);return}
@@ -3497,7 +3616,8 @@ function renderProps(){
   const P_=id=>$(id);if(!P_("#pObj"))return;
   const o=sel(),fe=selFeat,drawTool={free:1,line:1,area:1,text:1,sym:1}[tool];
   let ctx;
-  if(o||fe)ctx="obj";
+  if(mode==="anim"){ctx=o?"animobj":(tool==="sym"?"animlib":"none")}
+  else if(o||fe)ctx="obj";
   else if(selPanel&&selPanel.indexOf("group:")===0)ctx=grpById(selPanel.slice(6))?"group":"none";
   else if(selPanel)ctx=selPanel==="base"||selPanel==="cats"?"none":selPanel;
   else if(mode==="anim"&&tool==="sym")ctx="animlib";
@@ -3506,7 +3626,7 @@ function renderProps(){
   else ctx="none";
   const lgE=ctx.indexOf("legend.e:")===0?ctx.slice(9):null;
   const isT=ctx==="title"||ctx.indexOf("title.")===0;
-  const on={pAnim:ctx==="animlib",pObj:ctx==="obj",pGroup:ctx==="group",pTitle:isT,pSource:ctx==="source",pLegend:ctx==="legend"||ctx==="legend.title",pLgEntry:!!lgE,
+  const on={pAnimObj:ctx==="animobj",pAnim:ctx==="animlib",pObj:ctx==="obj",pGroup:ctx==="group",pTitle:isT,pSource:ctx==="source",pLegend:ctx==="legend"||ctx==="legend.title",pLgEntry:!!lgE,
     pCarta:ctx==="map",pColora:ctx==="cats",pTx:!!TX_FOR[ctx],pExport:ctx==="none",pMostra:ctx==="map"};
   P_("#vidExp").style.display=mode==="anim"?"grid":"none";
   Object.keys(on).forEach(k=>{P_("#"+k).hidden=!on[k]});
@@ -3521,7 +3641,8 @@ function renderProps(){
   if(TX_FOR[ctx])txOnly(TX_FOR[ctx]);
   const toolName={free:"Mano libera",line:"Linea o freccia",area:"Area",text:"Testo",sym:"Simbolo"};
   let title;
-  if(ctx==="obj")title=o?objName(o):fe?((featNode()||{properties:{}}).properties.n||GEO_NAME[fe.layer]||"Elemento"):"Nuovo oggetto: "+(toolName[tool]||"");
+  if(ctx==="animobj"){title="Animazione: "+objName(o);renderAnimObj(o)}
+  else if(ctx==="obj")title=o?objName(o):fe?((featNode()||{properties:{}}).properties.n||GEO_NAME[fe.layer]||"Elemento"):"Nuovo oggetto: "+(toolName[tool]||"");
   else if(ctx==="group")title=grpById(selPanel.slice(6)).name;
   else if(lgE)title="Voce: "+(lgEnt.label||"");
   else title={title:"Titolo",source:"Fonte",legend:"Legenda","title.tt":"Titolo","title.st":"Sottotitolo","title.tb":"Barra colorata","title.tbx":"Riquadro","legend.title":"Titolo della legenda",cats:"Colori dei paesi",map:"Carta",animlib:"Icone animate",none:"Esporta"}[ctx];
