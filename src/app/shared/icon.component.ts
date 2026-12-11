@@ -20,6 +20,7 @@ const ICONS: { [name: string]: string } = {
   orario: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
   descrizione: '<path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 12h8M8 16h6"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/>',
+  instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/>',
   email: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6l8.5 7 8.5-7"/>',
   piu: '<path d="M12 5v14M5 12h14"/>',
   sinistra: '<path d="M15 5l-7 7 7 7"/>',
