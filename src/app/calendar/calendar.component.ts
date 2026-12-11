@@ -31,7 +31,7 @@ export class CalendarComponent implements OnInit {
   pdfBusy = signal<string | null>(null);
 
   // segnalazione
-  rf = { title: '', day: '', time: '', place: '', description: '', link: '', email: '' };
+  rf = { title: '', day: '', time: '', place: '', description: '', link: '', ig_link: '', email: '' };
   sending = signal(false);
   sent = signal(false);
   reportError = signal('');
@@ -88,7 +88,7 @@ export class CalendarComponent implements OnInit {
     try {
       await this.cal.report(this.rf);
       this.sent.set(true);
-      this.rf = { title: '', day: '', time: '', place: '', description: '', link: '', email: '' };
+      this.rf = { title: '', day: '', time: '', place: '', description: '', link: '', ig_link: '', email: '' };
     } catch (e: any) { this.reportError.set(e.message); }
     this.sending.set(false);
   }

@@ -7,7 +7,7 @@ import { IconComponent } from '../shared/icon.component';
 import { CalEvent, CalReport, CalendarService, hhmm, isoDay, linkHost, linkHref, parseDay } from '../calendar/calendar.service';
 
 const LONG = new Intl.DateTimeFormat('it-IT', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-const empty = (): CalEvent => ({ title: '', place: '', day: '', time: '', description: '', link: '' });
+const empty = (): CalEvent => ({ title: '', place: '', day: '', time: '', description: '', link: '', ig_link: '' });
 
 /** Revisione del calendario: eventi pubblici e segnalazioni del pubblico. Solo amministratori. */
 @Component({
@@ -74,7 +74,7 @@ export class AdminCalendarComponent implements OnInit {
   }
 
   edit(e: CalEvent) {
-    this.form = { ...e, time: hhmm(e.time), place: e.place || '', description: e.description || '', link: e.link || '' };
+    this.form = { ...e, time: hhmm(e.time), place: e.place || '', description: e.description || '', link: e.link || '', ig_link: e.ig_link || '' };
     this.fromReport = null; this.section.set('eventi'); this.say('');
     setTimeout(() => document.querySelector('.acal-form')?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
   }
@@ -89,7 +89,7 @@ export class AdminCalendarComponent implements OnInit {
 
   /** Copia la segnalazione nel modulo per controllarla prima di pubblicarla. */
   review(r: CalReport) {
-    this.form = { title: r.title, place: r.place || '', day: r.day, time: hhmm(r.time), description: r.description || '', link: r.link || '' };
+    this.form = { title: r.title, place: r.place || '', day: r.day, time: hhmm(r.time), description: r.description || '', link: r.link || '', ig_link: r.ig_link || '' };
     this.fromReport = r; this.section.set('eventi'); this.say('Controlla i dati e premi «Pubblica».');
     setTimeout(() => document.querySelector('.acal-form')?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
   }

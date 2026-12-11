@@ -23,6 +23,7 @@
       <label class="acal-field"><app-icon name="orario" /><span>Orario</span><input name="o" type="time" [(ngModel)]="form.time" /></label>
       <label class="acal-field acal-wide acal-field--top"><app-icon name="descrizione" /><span>Breve descrizione</span><textarea name="de" rows="3" maxlength="200" [(ngModel)]="form.description"></textarea></label>
       <label class="acal-field acal-wide"><app-icon name="link" /><span>Link pubblico</span><input name="li" [(ngModel)]="form.link" maxlength="500" placeholder="https://…" /></label>
+      <label class="acal-field acal-wide"><app-icon name="instagram" /><span>Chat Instagram</span><input name="ig" [(ngModel)]="form.ig_link" maxlength="500" placeholder="https://ig.me/j/…" /></label>
       <div class="acal-wide acal-actions">
         <button type="submit" class="acal-btn" [disabled]="saving()">{{ saving() ? 'Salvo…' : fromReport ? 'Pubblica' : form.id ? 'Salva modifiche' : 'Aggiungi al calendario' }}</button>
         @if (form.id || fromReport) { <button type="button" class="acal-link" (click)="cancelEdit()">Annulla</button> }
@@ -39,6 +40,7 @@
             <strong>{{ e.title }}</strong>
             <span class="acal-meta"><app-icon name="data" [size]="15" />{{ day(e.day) }} @if (e.time) { <app-icon name="orario" [size]="15" />{{ hhmm(e.time) }} } @if (e.place) { <app-icon name="luogo" [size]="15" />{{ e.place }} }</span>
             @if (e.link) { <a class="acal-meta" [href]="href(e.link)" target="_blank" rel="noopener"><app-icon name="link" [size]="15" />{{ host(e.link) }}</a> }
+            @if (e.ig_link) { <a class="acal-meta" [href]="href(e.ig_link)" target="_blank" rel="noopener"><app-icon name="instagram" [size]="15" />Chat Instagram</a> }
           </div>
           <div class="acal-item__btns">
             <button type="button" class="acal-icon" (click)="edit(e)" aria-label="Modifica" title="Modifica"><app-icon name="modifica" [size]="18" /></button>
@@ -74,6 +76,7 @@
             <span class="acal-meta"><app-icon name="data" [size]="15" />{{ day(r.day) }} @if (r.time) { <app-icon name="orario" [size]="15" />{{ hhmm(r.time) }} } @if (r.place) { <app-icon name="luogo" [size]="15" />{{ r.place }} }</span>
             @if (r.description) { <span class="acal-meta acal-desc"><app-icon name="descrizione" [size]="15" />{{ r.description }}</span> }
             @if (r.link) { <a class="acal-meta" [href]="href(r.link)" target="_blank" rel="noopener"><app-icon name="link" [size]="15" />{{ r.link }}</a> }
+            @if (r.ig_link) { <a class="acal-meta" [href]="href(r.ig_link)" target="_blank" rel="noopener"><app-icon name="instagram" [size]="15" />{{ r.ig_link }}</a> }
             @if (r.email) { <a class="acal-meta" [href]="'mailto:' + r.email"><app-icon name="email" [size]="15" />{{ r.email }}</a> }
             <span class="acal-sent">Segnalata il {{ sentAt(r.created_at) }}</span>
           </div>

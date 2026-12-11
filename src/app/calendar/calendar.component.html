@@ -12,7 +12,12 @@
       @if (e.description) { <p class="cal-tile__row cal-tile__desc"><app-icon name="descrizione" [size]="15" [stroke]="2" /><span>{{ short(e.description) }}</span></p> }
     </div>
     <div class="cal-tile__foot">
-      @if (e.link) { <a class="cal-tile__link" [href]="href(e.link)" target="_blank" rel="noopener"><app-icon name="link" [size]="15" [stroke]="2" />{{ host(e.link) }} ↗</a> }
+      @if (e.link || e.ig_link) {
+        <div class="cal-tile__links">
+          @if (e.link) { <a class="cal-tile__link" [href]="href(e.link)" target="_blank" rel="noopener"><app-icon name="link" [size]="15" [stroke]="2" />{{ host(e.link) }} ↗</a> }
+          @if (e.ig_link) { <a class="cal-tile__link cal-tile__link--ig" [href]="href(e.ig_link)" target="_blank" rel="noopener"><app-icon name="instagram" [size]="15" [stroke]="2" />Chat Instagram ↗</a> }
+        </div>
+      }
       <button type="button" class="cal-tile__dl" (click)="downloadPdf(e, card)" [disabled]="pdfBusy() === (e.id ?? e.title)" [attr.aria-label]="'Scarica il PDF di ' + e.title" title="Scarica il PDF">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>
         <span>PDF</span>
@@ -85,6 +90,8 @@
           <textarea name="de" rows="3" maxlength="200" placeholder="Breve descrizione (max 200 caratteri)" [(ngModel)]="rf.description"></textarea></label>
         <label class="cal-field"><app-icon name="link" /><span class="cal-sr">Link</span>
           <input name="li" maxlength="500" placeholder="Link (sito, biglietti, diretta…)" [(ngModel)]="rf.link" /></label>
+        <label class="cal-field"><app-icon name="instagram" /><span class="cal-sr">Link della chat su Instagram</span>
+          <input name="ig" maxlength="500" placeholder="Link della chat su Instagram" [(ngModel)]="rf.ig_link" /></label>
         <label class="cal-field"><app-icon name="email" /><span class="cal-sr">La tua email (facoltativa)</span>
           <input name="e" type="email" maxlength="200" placeholder="La tua email (facoltativa)" [(ngModel)]="rf.email" /></label>
         <p class="cal-hint">* obbligatori. L'email serve solo per ricontattarti e non viene pubblicata.</p>
