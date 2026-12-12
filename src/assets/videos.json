@@ -8461,5 +8461,35 @@
       "categoria": []
     },
     "pending": true
+  },
+  {
+    "id": 533,
+    "title": "Audiolibro: Geopolitica umana - Dario Fabbri Audiolibro - Geopolitica umana Audiolibro",
+    "url": "https://www.youtube.com/embed/TlcHeqCNaOQ",
+    "channel": "AudioWorld",
+    "date": "2026-12-12",
+    "tags": {
+      "format": [
+        "Incontro"
+      ],
+      "argomento": [],
+      "categoria": []
+    },
+    "pending": true
+  },
+  {
+    "id": 534,
+    "title": "Le crisi internazionali, l&#39;avanzata delle destre: l&#39;intervista a Dario Fabbri",
+    "url": "https://www.youtube.com/embed/UhSfSdtVF9w",
+    "channel": "La7 Attualità",
+    "date": "2026-12-12",
+    "tags": {
+      "format": [
+        "TV"
+      ],
+      "argomento": [],
+      "categoria": []
+    },
+    "pending": true
   }
 ]
