@@ -170,6 +170,12 @@
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
                 @if (commentsCount(v)) { <span>{{ commentsCount(v) }}</span> }
               </button>
+              <button type="button" class="app-rate__more" [class.has-marks]="hasMarks(v)" (click)="actionsVideo = v" [attr.aria-label]="'Altre azioni: ' + v.title" title="Visto, mi piace, da vedere, liste, condividi">
+                @if (acts.mark(v.youtubeId).watched) { <svg class="m-w" viewBox="0 0 24 24" aria-label="Visto"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg> }
+                @if (acts.mark(v.youtubeId).liked) { <svg class="m-l" viewBox="0 0 24 24" aria-label="Ti piace"><path d="M12 20.5S3 15 3 8.8A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 9 2.7C21 15 12 20.5 12 20.5z"/></svg> }
+                @if (acts.mark(v.youtubeId).watchlist) { <svg class="m-d" viewBox="0 0 24 24" aria-label="Da vedere"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg> }
+                <svg class="m-dots" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
+              </button>
             </div>
           }
         </div>
@@ -187,6 +193,10 @@
 
 @if (pmOpen; as po) {
   <app-polymarket-result-dialog [event]="po" [phrases]="pmPhrases" (closed)="pmOpen = null" />
+}
+
+@if (actionsVideo; as av) {
+  <app-video-actions [video]="av" (closed)="actionsVideo = null" />
 }
 
 @if (feedbackVideo; as fv) {
