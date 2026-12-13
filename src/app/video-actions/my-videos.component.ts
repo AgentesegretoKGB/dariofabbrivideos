@@ -33,9 +33,9 @@ const DAY = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', y
             <ul class="mv__list">
               @for (d of diary(); track d.id) {
                 <li class="mv__item">
-                  <a class="mv__thumb" [routerLink]="'/'" [queryParams]="{ video: d.video_id }"><img [src]="thumb(d.video_id)" alt="" loading="lazy" /></a>
+                  <a class="mv__thumb" [routerLink]="['/video', d.video_id]"><img [src]="thumb(d.video_id)" alt="" loading="lazy" /></a>
                   <div class="mv__body">
-                    <a class="mv__name" [routerLink]="'/'" [queryParams]="{ video: d.video_id }">{{ title(d.video_id) }}</a>
+                    <a class="mv__name" [routerLink]="['/video', d.video_id]">{{ title(d.video_id) }}</a>
                     <p class="mv__meta">{{ day(d.watched_on) }}@if (d.stars) { · <span class="mv__stars">{{ '★'.repeat(d.stars) }}</span> }@if (d.liked) { · <span class="mv__heart">♥</span> }@if (d.rewatch) { · rivisto }</p>
                     @if (d.review) { <p class="mv__review">{{ d.review }}</p> }
                   </div>
@@ -52,8 +52,8 @@ const DAY = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', y
               <ul class="mv__list">
                 @for (id of l.items; track id) {
                   <li class="mv__item">
-                    <a class="mv__thumb" [routerLink]="'/'" [queryParams]="{ video: id }"><img [src]="thumb(id)" alt="" loading="lazy" /></a>
-                    <div class="mv__body"><a class="mv__name" [routerLink]="'/'" [queryParams]="{ video: id }">{{ title(id) }}</a></div>
+                    <a class="mv__thumb" [routerLink]="['/video', id]"><img [src]="thumb(id)" alt="" loading="lazy" /></a>
+                    <div class="mv__body"><a class="mv__name" [routerLink]="['/video', id]">{{ title(id) }}</a></div>
                     <button type="button" class="mv__x" (click)="acts.setInList(l.id, id, false)" aria-label="Togli dalla lista" title="Togli dalla lista">×</button>
                   </li>
                 } @empty { <li class="mv__note">Lista vuota.</li> }
@@ -68,7 +68,7 @@ const DAY = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', y
           @if (!ids().length) { <p class="mv__note">{{ empty[tab()] }}</p> }
           <ul class="mv__grid">
             @for (id of ids(); track id) {
-              <li><a [routerLink]="'/'" [queryParams]="{ video: id }" class="mv__card">
+              <li><a [routerLink]="['/video', id]" class="mv__card">
                 <img [src]="thumb(id)" alt="" loading="lazy" /><span>{{ title(id) }}</span>
                 @if (fb.myRating('video', id); as s) { <small class="mv__stars">{{ '★'.repeat(s) }}</small> }
               </a></li>

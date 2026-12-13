@@ -40,6 +40,10 @@ export const routes: Routes = [
     loadComponent: () => import('./minigames/prediction-event.component').then(m => m.PredictionEventComponent)
   },
   {
+    path: 'video/:id',
+    loadComponent: () => import('./video-actions/video-page.component').then(m => m.VideoPageComponent)
+  },
+  {
     path: 'calendario',
     loadComponent: () => import('./calendar/calendar.component').then(m => m.CalendarComponent)
   },

@@ -4,7 +4,7 @@ export const SITE_HOST = 'catalogovideodariofabbri.it';
 
 /** Link al singolo video nel catalogo. */
 export function videoLink(v: CatalogVideo): string {
-  return `${location.origin}/?video=${encodeURIComponent(v.youtubeId || '')}`;
+  return `${location.origin}/video/${encodeURIComponent(v.youtubeId || '')}`;
 }
 
 /** Condivide il link (menu di condivisione del telefono) oppure lo copia. Restituisce un messaggio. */

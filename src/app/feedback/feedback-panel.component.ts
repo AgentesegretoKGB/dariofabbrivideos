@@ -21,6 +21,8 @@ export class FeedbackPanelComponent implements OnChanges {
   readonly fb = inject(FeedbackService);
   readonly type = input.required<ItemType>();
   readonly itemId = input.required<string>();
+  /** false: solo i commenti (il voto è già altrove nella pagina). */
+  readonly showRating = input(true);
 
   readonly mine = computed(() => this.fb.myRating(this.type(), this.itemId()));
   readonly stats = computed(() => this.fb.stats(this.type(), this.itemId()));

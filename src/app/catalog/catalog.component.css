@@ -56,16 +56,18 @@
 }
 .app-rate__comment:hover { background: var(--surface-sunken); }
 .app-rate__comment svg { width: 18px; height: 18px; }
-.app-rate__more {
-  flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-width: 36px; height: 36px; padding: 0 var(--space-2);
-  border: 1px solid var(--border-control); border-radius: var(--radius-pill); background: var(--card-bg); color: var(--ink); cursor: pointer;
+.app-rate__stars { flex: 1; min-width: 0; display: flex; align-items: center; min-height: 36px; color: inherit; text-decoration: none; }
+.app-rate__ic {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: var(--radius-pill); background: none; color: var(--ink); cursor: pointer;
 }
-.app-rate__more:hover { background: var(--surface-sunken); }
-.app-rate__more svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.app-rate__more .m-dots { fill: currentColor; stroke: none; }
-.app-rate__more .m-w { color: #2f8f4e; }
-.app-rate__more .m-l { color: var(--rv-red, #e2523e); fill: currentColor; }
-.app-rate__more .m-d { color: var(--rv-violet, #6e6a8c); }
+.app-rate__ic:hover { background: var(--surface-sunken); }
+.app-rate__ic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.app-rate__ic .dots { fill: currentColor; stroke: none; }
+.app-rate__ic--like.is-on { color: var(--rv-red, #e2523e); }
+.app-rate__ic--like.is-on svg { fill: currentColor; }
+.app-rate__ic--seen.is-on .eye { fill: currentColor; }
+.app-rate__ic--seen.is-on .pupil { fill: var(--card-bg); stroke: var(--card-bg); }
 
 /* Passando col mouse la scheda (e il player) si ingrandisce */
 @media (hover: hover) and (min-width: 640px) {

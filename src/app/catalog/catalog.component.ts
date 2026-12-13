@@ -1,8 +1,9 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit, inject } from '@angular/core';
+import { AuthService } from '../auth/auth.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SafeUrlPipe } from './safe-url.pipe';
 import { CatalogVideo, Category, CATEGORY_LABEL, norm, toCatalogVideo, youtubeId } from '../shared/catalog-video';
 
@@ -19,21 +20,20 @@ const SORT_LABEL: { [k in Sort]: string } = { newest: 'Più recenti', oldest: 'P
 const slug = (s: string) => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 import { StarsSummaryComponent } from '../feedback/stars-summary.component';
-import { FeedbackDialogComponent } from '../feedback/feedback-dialog.component';
 import { FeedbackService } from '../feedback/feedback.service';
 import { MgEvent, MinigameService, Phrase } from '../minigames/minigame.service';
 import { PolymarketResultDialogComponent } from '../minigames/polymarket-result-dialog.component';
-import { VideoActionsDialogComponent } from '../video-actions/video-actions-dialog.component';
-import { VideoActionsService } from '../video-actions/video-actions.service';
+import { MarkKey, VideoActionsService } from '../video-actions/video-actions.service';
 
 @Component({
   selector: 'app-catalog',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, SafeUrlPipe, StarsSummaryComponent, FeedbackDialogComponent, PolymarketResultDialogComponent, VideoActionsDialogComponent],
+  imports: [CommonModule, FormsModule, HttpClientModule, SafeUrlPipe, StarsSummaryComponent, PolymarketResultDialogComponent, RouterLink],
   templateUrl: './catalog.component.html',
   styleUrls: ['./catalog.component.css']
 })
 export class CatalogComponent implements OnInit {
+  readonly auth = inject(AuthService);
   constructor(public acts: VideoActionsService, private minigames: MinigameService, private feedback: FeedbackService, private http: HttpClient, private route: ActivatedRoute, private router: Router) {}
 
   readonly sortLabel = SORT_LABEL;
@@ -43,8 +43,6 @@ export class CatalogComponent implements OnInit {
   loading = true;
   loadError: string | null = null;
   playingId: number | null = null;
-  feedbackVideo: Video | null = null;
-  actionsVideo: Video | null = null;
   /** ?video=<id YouTube>: mostra solo quel video (link condiviso). */
   focusId = '';
 
@@ -269,7 +267,6 @@ export class CatalogComponent implements OnInit {
   }
   playVideo(v: Video) { this.playingId = v.id; }
   stopVideo() { this.playingId = null; }
-  feedbackFocusComment = false;
 
   // ----- token «Polymarket»: video collegati a un evento del minigioco già confermato -----
   pmByVideo = new Map<string, MgEvent>();
@@ -282,10 +279,14 @@ export class CatalogComponent implements OnInit {
     } catch { /* minigiochi non attivi: nessun token */ }
   }
   pmEvent(v: Video): MgEvent | null { return (v.youtubeId && this.pmByVideo.get(v.youtubeId)) || null; }
-  openFeedback(v: Video, comment = false) { this.feedbackFocusComment = comment; this.feedbackVideo = v; }
-  commentsCount(v: Video): number { return v.youtubeId ? this.feedback.stats('video', v.youtubeId).comments : 0; }
 
-  hasMarks(v: Video): boolean { const m = this.acts.mark(v.youtubeId || ''); return m.watched || m.liked || m.watchlist; }
+  /** Cuore e occhio sulla scheda: senza accesso porta alla pagina dell'account. */
+  async toggleMark(v: Video, k: MarkKey) {
+    if (!v.youtubeId) return;
+    if (!this.auth.user()) { this.router.navigate(['/account']); return; }
+    const err = await this.acts.toggle(v.youtubeId, k);
+    if (err) alert(err);
+  }
 
   opts(f: string): Option[] { return this.options[f as Facet] || []; }
   sortName(s: string): string { return SORT_LABEL[s as Sort]; }

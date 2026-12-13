@@ -1,6 +1,7 @@
 @if (!fb.available()) {
   <p class="app-fb-note">Valutazioni e commenti non sono ancora attivi.</p>
 } @else {
+  @if (showRating()) {
   <section class="app-fb-rating" aria-label="Valutazione">
     <div class="app-fb-avg">
       <span class="app-fb-avg__num">{{ stats().avg != null ? avgLabel() : '–' }}</span>
@@ -29,6 +30,7 @@
       }
     </div>
   </section>
+  }
 
   <section class="app-fb-comments" aria-label="Commenti">
     <h3 class="app-fb-title">Commenti @if (stats().comments) { <span>({{ stats().comments }})</span> }</h3>

@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, ViewChild, computed, inject, input, output, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
@@ -9,22 +9,22 @@ import { shareLink, shareStory } from './share';
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
-/** Foglio delle azioni di un video, come su Letterboxd. */
+/** Azioni di un video, come su Letterboxd (nella pagina del video). */
 @Component({
-  selector: 'app-video-actions',
+  selector: 'app-video-actions-panel',
   standalone: true,
   imports: [FormsModule, RouterLink],
   template: `
-    <dialog #dlg class="va" (close)="closed.emit()" (click)="onBackdrop($event)" [attr.aria-label]="'Azioni: ' + video().title">
+    <div class="va">
       <div class="va__inner">
+        @if (view() !== 'main') {
         <header class="va__head">
-          @if (view() !== 'main') {
-            <button type="button" class="va__back" (click)="view.set('main'); msg.set('')" aria-label="Indietro">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-            </button>
-          }
-          <p class="va__title">{{ view() === 'log' ? 'Recensisci o registra' : view() === 'lists' ? 'Aggiungi a una lista' : video().title }}</p>
+          <button type="button" class="va__back" (click)="view.set('main'); msg.set('')" aria-label="Indietro">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <p class="va__title">{{ view() === 'log' ? 'Recensisci o registra' : 'Aggiungi a una lista' }}</p>
         </header>
+        }
 
         @if (view() === 'main') {
           <div class="va__card">
@@ -65,7 +65,6 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 
         @if (view() === 'log') {
           <form class="va__card va__form" (submit)="$event.preventDefault(); saveLog()">
-            <p class="va__vtitle">{{ video().title }}</p>
             <label class="va__f"><span>Visto il</span><input type="date" name="d" required [max]="maxDay" [(ngModel)]="log.watched_on" /></label>
             <div class="va__f"><span>Voto</span>
               <div class="va__stars va__stars--sm" role="radiogroup" aria-label="Voto">
@@ -101,21 +100,18 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
         }
 
         @if (msg()) { <p class="va__msg" role="status">{{ msg() }}</p> }
-        @if (needLogin()) { <p class="va__msg"><a routerLink="/account" (click)="dlg.close()">Accedi</a> per segnare, votare e creare liste.</p> }
-
-        <button type="button" class="va__done" (click)="dlg.close()">Fatto</button>
+        @if (needLogin()) { <p class="va__msg"><a routerLink="/account">Accedi</a> per segnare, votare e creare liste.</p> }
       </div>
-    </dialog>
+    </div>
   `,
   styles: [`
-    .va { width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; background: transparent; color: var(--ink); overflow: visible; }
-    .va::backdrop { background: var(--scrim); }
-    .va__inner { display: grid; gap: 10px; max-height: calc(100dvh - 24px); overflow: auto; }
-    .va__head { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 14px; border-radius: 16px; background: var(--card-bg); color: var(--ink); box-shadow: var(--shadow-popover); }
+    .va { color: var(--ink); }
+    .va__inner { display: grid; gap: 10px; }
+    .va__head { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 14px; border-radius: 16px; background: var(--card-bg); color: var(--ink); border: 1px solid var(--border); }
     .va__title { flex: 1; margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 17px; line-height: 22px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
     .va__back { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 99px; background: var(--surface-sunken); color: var(--ink); cursor: pointer; }
     .va__back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-    .va__card { background: var(--card-bg); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-popover); }
+    .va__card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
     .va__top { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--border); }
     .va__tog { display: grid; justify-items: center; gap: 6px; padding: 18px 6px 14px; border: 0; background: none; color: var(--subtle); font: 600 14px var(--font-serif); cursor: pointer; }
     .va__tog svg { width: 46px; height: 46px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -139,9 +135,7 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
     .va__row:hover:not(:disabled) { background: var(--surface-sunken); }
     .va__row:disabled { color: var(--subtle); cursor: progress; }
     .va__badge { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 700; display: inline-grid; place-items: center; }
-    .va__done { min-height: 54px; border: 0; border-radius: 16px; background: var(--card-bg); color: var(--ink); font: 700 17px var(--font-serif); cursor: pointer; box-shadow: var(--shadow-popover); }
-    .va__done:hover { background: var(--surface-sunken); }
-    .va__msg { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--card-bg); font-size: 14px; text-align: center; }
+    .va__msg { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--surface-sunken); font-size: 14px; text-align: center; }
     .va__form { display: grid; gap: 14px; padding: 16px; }
     .va__vtitle { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 18px; line-height: 23px; }
     .va__f { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--subtle); }
@@ -160,19 +154,13 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
     .va__new { display: flex; gap: 8px; padding: 12px 16px 16px; }
     .va__new input { flex: 1; min-width: 0; padding: 0 12px; height: 46px; border: 1px solid var(--border-control); border-radius: 99px; font: 400 15px var(--font-serif); background: var(--card-bg); color: var(--ink); }
     .va__new button { padding: 0 20px; }
-    @media (max-width: 639px) {
-      .va { width: 100vw; max-width: 100vw; margin: auto 0 0; }
-      .va__inner { padding: 0 10px calc(10px + env(safe-area-inset-bottom)); }
-    }
   `]
 })
-export class VideoActionsDialogComponent implements AfterViewInit {
+export class VideoActionsPanelComponent implements OnInit {
   readonly auth = inject(AuthService);
   readonly acts = inject(VideoActionsService);
   private fb = inject(FeedbackService);
   readonly video = input.required<CatalogVideo>();
-  readonly closed = output<void>();
-  @ViewChild('dlg') dlg!: ElementRef<HTMLDialogElement>;
 
   readonly tops: { key: MarkKey; label: string; on: string }[] = [
     { key: 'watched', label: 'Visto', on: 'Visto' },
@@ -197,13 +185,11 @@ export class VideoActionsDialogComponent implements AfterViewInit {
   publish = false;
   newName = '';
 
-  ngAfterViewInit() {
-    this.dlg.nativeElement.showModal();
+  ngOnInit() {
     this.fb.loadStats('video');
     if (this.auth.user() && !this.acts.loaded()) this.acts.load();
   }
 
-  onBackdrop(e: MouseEvent) { if (e.target === this.dlg.nativeElement) this.dlg.nativeElement.close(); }
 
   private guard(): boolean {
     if (this.auth.user()) return true;

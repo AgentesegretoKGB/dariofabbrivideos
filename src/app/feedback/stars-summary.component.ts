@@ -15,8 +15,8 @@ import { FeedbackService, ItemType } from './feedback.service';
       </span>
       @if (st().avg != null) {
         @if (showAvg()) { <span class="app-ss__avg">{{ avgLabel() }}</span> }
-        <span class="app-ss__count">({{ st().ratings }})</span>
-      } @else {
+        @if (!minimal()) { <span class="app-ss__count">({{ st().ratings }})</span> }
+      } @else if (!minimal()) {
         <span class="app-ss__count">Nessun voto</span>
       }
       @if (showComments() && st().comments) {
@@ -41,6 +41,8 @@ export class StarsSummaryComponent implements OnInit {
   readonly itemId = input.required<string>();
   readonly showComments = input(true);
   readonly showAvg = input(true);
+  /** Solo stelle e media (niente conteggio né «Nessun voto»). */
+  readonly minimal = input(false);
   readonly gid = 'ssg' + Math.random().toString(36).slice(2, 8);
 
   readonly st = computed(() => this.fb.stats(this.type(), this.itemId()));
