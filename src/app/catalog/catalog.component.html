@@ -6,7 +6,7 @@
 <!-- Ricerca -->
 <div class="fc-search" role="search">
   <svg class="fc-search__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-  <input type="search" placeholder="Cerca titolo o argomento" aria-label="Cerca video" [ngModel]="query" (ngModelChange)="setQuery($event)" />
+  <input type="search" placeholder="Cerca titolo, argomento o lista" aria-label="Cerca video e liste" [ngModel]="query" (ngModelChange)="setQuery($event)" />
   @if (query) {
     <button class="fc-search__clear" type="button" aria-label="Svuota la ricerca" (click)="setQuery('')">
       <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
@@ -115,6 +115,24 @@
 
 <div class="fc-separator" aria-hidden="true"></div>
 
+<!-- Liste della community che corrispondono alla ricerca -->
+@if (query && listResults.length) {
+  <section class="app-lists" aria-labelledby="app-lists-h">
+    <h2 id="app-lists-h" class="app-lists__h">Liste <span>{{ listResults.length }}</span></h2>
+    <ul class="app-lists__row">
+      @for (l of listResults; track l.id) {
+        <li><a class="app-lists__card" [routerLink]="['/lista', l.id]">
+          <span class="app-lists__mosaic" aria-hidden="true">
+            @for (id of l.items.slice(0, 4); track id) { <img [src]="'https://img.youtube.com/vi/' + id + '/mqdefault.jpg'" alt="" loading="lazy" /> }
+          </span>
+          <strong>{{ l.name }}</strong>
+          <small>@if (l.username) { &#64;{{ l.username }} · }{{ l.items.length }} video</small>
+        </a></li>
+      }
+    </ul>
+  </section>
+}
+
 <!-- Griglia -->
 @if (loadError) {
   <div class="fc-error" role="alert"><div><h3>Impossibile caricare i video</h3><p>Ricarica la pagina tra qualche istante.</p></div></div>
@@ -162,14 +180,18 @@
           }
           @if (v.youtubeId) {
             <div class="app-rate">
-              <button type="button" class="app-rate__vote" (click)="openFeedback(v)" [attr.aria-label]="'Vota: ' + v.title">
-                <app-stars-summary type="video" [itemId]="v.youtubeId" [showComments]="false" />
-                <span class="app-rate__cta">Vota</span>
+              <div class="app-rate__stars"><app-stars-summary type="video" [itemId]="v.youtubeId" [showComments]="false" [minimal]="true" [interactive]="true" /></div>
+              <button type="button" class="app-rate__ic app-rate__ic--like" [class.is-on]="acts.mark(v.youtubeId).liked" [attr.aria-pressed]="acts.mark(v.youtubeId).liked"
+                      (click)="toggleMark(v, 'liked')" [attr.aria-label]="'Mi piace: ' + v.title" title="Mi piace">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3 15 3 8.8A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 9 2.7C21 15 12 20.5 12 20.5z"/></svg>
               </button>
-              <button type="button" class="app-rate__comment" (click)="openFeedback(v, true)" [attr.aria-label]="'Commenta: ' + v.title">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-                @if (commentsCount(v)) { <span>{{ commentsCount(v) }}</span> }
+              <button type="button" class="app-rate__ic app-rate__ic--seen" [class.is-on]="acts.mark(v.youtubeId).watched" [attr.aria-pressed]="acts.mark(v.youtubeId).watched"
+                      (click)="toggleMark(v, 'watched')" [attr.aria-label]="'Visto: ' + v.title" title="Visto">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path class="eye" d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle class="pupil" cx="12" cy="12" r="3"/></svg>
               </button>
+              <a class="app-rate__ic" [routerLink]="['/video', v.youtubeId]" [attr.aria-label]="'Tutte le opzioni e i commenti: ' + v.title" title="Tutte le opzioni e i commenti">
+                <svg viewBox="0 0 24 24" aria-hidden="true" class="dots"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
+              </a>
             </div>
           }
         </div>
@@ -189,9 +211,6 @@
   <app-polymarket-result-dialog [event]="po" [phrases]="pmPhrases" (closed)="pmOpen = null" />
 }
 
-@if (feedbackVideo; as fv) {
-  <app-feedback-dialog type="video" [itemId]="fv.youtubeId!" [heading]="fv.title" [focusComment]="feedbackFocusComment" (closed)="feedbackVideo = null" />
-}
 
 <!-- Pannello filtri (telefono) -->
 @if (sheetOpen) {

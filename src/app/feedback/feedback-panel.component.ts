@@ -21,6 +21,8 @@ export class FeedbackPanelComponent implements OnChanges {
   readonly fb = inject(FeedbackService);
   readonly type = input.required<ItemType>();
   readonly itemId = input.required<string>();
+  /** false: solo i commenti (il voto è già altrove nella pagina). */
+  readonly showRating = input(true);
 
   readonly mine = computed(() => this.fb.myRating(this.type(), this.itemId()));
   readonly stats = computed(() => this.fb.stats(this.type(), this.itemId()));
@@ -98,12 +100,18 @@ export class FeedbackPanelComponent implements OnChanges {
     this.rateMsg.set(err ?? (stars ? 'Grazie, voto salvato.' : 'Voto tolto.'));
   }
 
-  async post() {
+  composing = signal(false);
+  /** Casella su una riga che si allunga col testo, come su YouTube. */
+  grow(el: HTMLTextAreaElement | null) { if (!el) return; el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+  initial(u: string | null | undefined) { return (u || '?').charAt(0).toUpperCase(); }
+
+  async post(el?: HTMLTextAreaElement) {
     this.posting.set(true); this.commentMsg.set('');
     const err = await this.fb.addComment(this.type(), this.itemId(), this.draft);
     this.posting.set(false);
     if (err) { this.commentMsg.set(err); return; }
-    this.draft = '';
+    this.draft = ''; this.composing.set(false);
+    setTimeout(() => this.grow(el ?? null));
     await this.loadComments();
   }
 

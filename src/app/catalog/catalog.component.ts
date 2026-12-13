@@ -1,8 +1,9 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit, inject } from '@angular/core';
+import { AuthService } from '../auth/auth.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SafeUrlPipe } from './safe-url.pipe';
 import { CatalogVideo, Category, CATEGORY_LABEL, norm, toCatalogVideo, youtubeId } from '../shared/catalog-video';
 
@@ -19,20 +20,21 @@ const SORT_LABEL: { [k in Sort]: string } = { newest: 'Più recenti', oldest: 'P
 const slug = (s: string) => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 import { StarsSummaryComponent } from '../feedback/stars-summary.component';
-import { FeedbackDialogComponent } from '../feedback/feedback-dialog.component';
 import { FeedbackService } from '../feedback/feedback.service';
 import { MgEvent, MinigameService, Phrase } from '../minigames/minigame.service';
 import { PolymarketResultDialogComponent } from '../minigames/polymarket-result-dialog.component';
+import { CommunityList, MarkKey, VideoActionsService } from '../video-actions/video-actions.service';
 
 @Component({
   selector: 'app-catalog',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, SafeUrlPipe, StarsSummaryComponent, FeedbackDialogComponent, PolymarketResultDialogComponent],
+  imports: [CommonModule, FormsModule, HttpClientModule, SafeUrlPipe, StarsSummaryComponent, PolymarketResultDialogComponent, RouterLink],
   templateUrl: './catalog.component.html',
   styleUrls: ['./catalog.component.css']
 })
 export class CatalogComponent implements OnInit {
-  constructor(private minigames: MinigameService, private feedback: FeedbackService, private http: HttpClient, private route: ActivatedRoute, private router: Router) {}
+  readonly auth = inject(AuthService);
+  constructor(public acts: VideoActionsService, private minigames: MinigameService, private feedback: FeedbackService, private http: HttpClient, private route: ActivatedRoute, private router: Router) {}
 
   readonly sortLabel = SORT_LABEL;
   readonly categoryLabel = CATEGORY_LABEL;
@@ -41,7 +43,8 @@ export class CatalogComponent implements OnInit {
   loading = true;
   loadError: string | null = null;
   playingId: number | null = null;
-  feedbackVideo: Video | null = null;
+  /** ?video=<id YouTube>: mostra solo quel video (link condiviso). */
+  focusId = '';
 
   // Stato dei filtri
   query = '';
@@ -82,6 +85,7 @@ export class CatalogComponent implements OnInit {
   // ---------- Filtri ----------
 
   private matches(v: Video, skip?: Facet): boolean {
+    if (this.focusId && v.youtubeId !== this.focusId) return false;
     if (this.query) {
       const words = norm(this.query).split(/\s+/).filter(Boolean);
       if (!words.every(w => v.haystack.includes(w))) return false;
@@ -140,7 +144,25 @@ export class CatalogComponent implements OnInit {
   get selectedTopicOptions(): Option[] { return this.topicSearch ? [] : this.options.argomento.filter(o => o.selected); }
   get unselectedTopicOptions(): Option[] { return this.topicSearch ? this.topicOptions : this.options.argomento.filter(o => !o.selected); }
 
-  setQuery(q: string) { this.query = q; this.recompute(); }
+  setQuery(q: string) { this.query = q; this.recompute(); this.findLists(); }
+
+  // ---------- Liste della community nella ricerca ----------
+  private communityLists: CommunityList[] | null = null;
+  private listsLoading: Promise<void> | null = null;
+  listResults: CommunityList[] = [];
+  private async findLists() {
+    const words = norm(this.query).split(/\s+/).filter(Boolean);
+    if (!words.length) { this.listResults = []; return; }
+    if (!this.communityLists) {
+      this.listsLoading ??= this.acts.communityLists().then(l => { this.communityLists = l; }, () => { this.communityLists = []; });
+      await this.listsLoading;
+    }
+    const now = norm(this.query).split(/\s+/).filter(Boolean);
+    this.listResults = now.length ? (this.communityLists || []).filter(l => {
+      const hay = norm(l.name + ' ' + (l.username || ''));
+      return now.every(w => hay.includes(w));
+    }).slice(0, 24) : [];
+  }
   setCategory(c: Category) { this.category = this.category === c ? '' : c; this.recompute(); }
   setCategoryExact(c: Category) { this.category = c; this.recompute(); }
   toggle(facet: 'formato' | 'argomento' | 'anno', value: string) {
@@ -157,7 +179,7 @@ export class CatalogComponent implements OnInit {
   }
   setSort(s: Sort) { this.sortBy = s; this.openMenu = null; this.recompute(); }
   clearAll() {
-    this.query = ''; this.category = ''; this.formats.clear(); this.topics.clear(); this.years.clear(); this.topicSearch = '';
+    this.focusId = ''; this.query = ''; this.category = ''; this.formats.clear(); this.topics.clear(); this.years.clear(); this.topicSearch = '';
     this.recompute();
   }
 
@@ -177,6 +199,10 @@ export class CatalogComponent implements OnInit {
 
   get activeFilters(): ActiveFilter[] {
     const out: ActiveFilter[] = [];
+    if (this.focusId) {
+      const fv = this.videos.find(v => v.youtubeId === this.focusId);
+      out.push({ key: 'Video', label: fv ? fv.title : this.focusId, remove: () => { this.focusId = ''; this.recompute(); } });
+    }
     if (this.query) out.push({ key: 'Ricerca', label: this.query, remove: () => this.setQuery('') });
     if (this.category) out.push({ key: 'Categoria', label: CATEGORY_LABEL[this.category], remove: () => this.clearFacet('categoria') });
     this.formats.forEach(f => out.push({ key: 'Formato', label: f, remove: () => this.toggle('formato', f) }));
@@ -215,7 +241,8 @@ export class CatalogComponent implements OnInit {
 
   private readUrl() {
     const p = this.route.snapshot.queryParamMap;
-    this.query = p.get('q') || '';
+    this.query = p.get('q') || ''; this.findLists();
+    this.focusId = (p.get('video') || '').trim();
     const c = p.get('categoria');
     this.category = c === 'teoria' || c === 'attualita' ? c : '';
     const list = (k: string) => (p.get(k) || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -239,6 +266,7 @@ export class CatalogComponent implements OnInit {
       return;
     }
     const queryParams: any = {
+      video: this.focusId || null,
       q: this.query || null,
       categoria: this.category || null,
       formato: this.formats.size ? [...this.formats].map(slug).join(',') : null,
@@ -257,7 +285,6 @@ export class CatalogComponent implements OnInit {
   }
   playVideo(v: Video) { this.playingId = v.id; }
   stopVideo() { this.playingId = null; }
-  feedbackFocusComment = false;
 
   // ----- token «Polymarket»: video collegati a un evento del minigioco già confermato -----
   pmByVideo = new Map<string, MgEvent>();
@@ -270,8 +297,14 @@ export class CatalogComponent implements OnInit {
     } catch { /* minigiochi non attivi: nessun token */ }
   }
   pmEvent(v: Video): MgEvent | null { return (v.youtubeId && this.pmByVideo.get(v.youtubeId)) || null; }
-  openFeedback(v: Video, comment = false) { this.feedbackFocusComment = comment; this.feedbackVideo = v; }
-  commentsCount(v: Video): number { return v.youtubeId ? this.feedback.stats('video', v.youtubeId).comments : 0; }
+
+  /** Cuore e occhio sulla scheda: senza accesso porta alla pagina dell'account. */
+  async toggleMark(v: Video, k: MarkKey) {
+    if (!v.youtubeId) return;
+    if (!this.auth.user()) { this.router.navigate(['/account']); return; }
+    const err = await this.acts.toggle(v.youtubeId, k);
+    if (err) alert(err);
+  }
 
   opts(f: string): Option[] { return this.options[f as Facet] || []; }
   sortName(s: string): string { return SORT_LABEL[s as Sort]; }

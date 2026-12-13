@@ -3,11 +3,12 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Provider } from '@supabase/supabase-js';
 import { AuthService, PROVIDERS } from '../auth/auth.service';
+import { MyVideosComponent } from '../video-actions/my-videos.component';
 
 @Component({
   selector: 'app-account',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, MyVideosComponent],
   templateUrl: './account.component.html',
   styleUrls: ['./account.component.css']
 })
