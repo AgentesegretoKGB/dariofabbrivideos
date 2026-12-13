@@ -40,12 +40,18 @@
     } @else if (auth.profileLoaded() && !auth.username()) {
       <p class="app-fb-note">Per commentare <a routerLink="/account">scegli uno username</a>.</p>
     } @else {
-      <form class="app-fb-form" (submit)="$event.preventDefault(); post()">
-        <label class="app-fb-sr" [attr.for]="'c-' + itemId()">Scrivi un commento</label>
-        <textarea [id]="'c-' + itemId()" name="body" rows="3" maxlength="2000" placeholder="Scrivi un commento…" [(ngModel)]="draft"></textarea>
-        <div class="app-fb-form__row">
-          @if (auth.username()) { <span class="app-fb-as">Commenti come &#64;{{ auth.username() }}</span> }
-          <button type="submit" class="fc-btn fc-btn--primary" [disabled]="posting() || !draft.trim()">{{ posting() ? 'Pubblico…' : 'Pubblica' }}</button>
+      <form class="app-fb-form app-fb-yt" (submit)="$event.preventDefault(); post(ta)">
+        <span class="app-fb-av" aria-hidden="true" [title]="'@' + (auth.username() || '')">{{ initial(auth.username()) }}</span>
+        <div class="app-fb-yt__main">
+          <label class="app-fb-sr" [attr.for]="'c-' + itemId()">Aggiungi un commento</label>
+          <textarea #ta [id]="'c-' + itemId()" name="body" rows="1" maxlength="2000" placeholder="Aggiungi un commento…" [(ngModel)]="draft"
+                    (input)="grow(ta)" (focus)="composing.set(true)"></textarea>
+          @if (composing() || draft) {
+            <div class="app-fb-form__row">
+              <button type="button" class="app-fb-ghost" (click)="draft = ''; composing.set(false); grow(ta)">Annulla</button>
+              <button type="submit" class="app-fb-send" [disabled]="posting() || !draft.trim()">{{ posting() ? 'Invio…' : 'Commenta' }}</button>
+            </div>
+          }
         </div>
       </form>
     }
@@ -67,12 +73,15 @@
                 }
                 @if (replyTo() === th.c.id) {
                   <li class="app-fb-reply">
-                    <form class="app-fb-form app-fb-form--reply" (submit)="$event.preventDefault(); postReply(th.c)">
+                    <form class="app-fb-form app-fb-yt app-fb-yt--sm" (submit)="$event.preventDefault(); postReply(th.c)">
+                      <span class="app-fb-av" aria-hidden="true">{{ initial(auth.username()) }}</span>
+                      <div class="app-fb-yt__main">
                       <label class="app-fb-sr" [attr.for]="'r-' + th.c.id">Rispondi a &#64;{{ th.c.username }}</label>
-                      <textarea [id]="'r-' + th.c.id" name="reply" rows="2" maxlength="2000" [placeholder]="'Rispondi a @' + (th.c.username || 'utente') + '…'" [(ngModel)]="replyDraft"></textarea>
+                      <textarea #rta [id]="'r-' + th.c.id" name="reply" rows="1" maxlength="2000" placeholder="Aggiungi una risposta…" [(ngModel)]="replyDraft" (input)="grow(rta)"></textarea>
                       <div class="app-fb-form__row">
-                        <button type="button" class="app-fb-link" (click)="cancelReply()">Annulla</button>
-                        <button type="submit" class="fc-btn fc-btn--primary" [disabled]="replying() || !replyDraft.trim()">{{ replying() ? 'Invio…' : 'Rispondi' }}</button>
+                        <button type="button" class="app-fb-ghost" (click)="cancelReply()">Annulla</button>
+                        <button type="submit" class="app-fb-send" [disabled]="replying() || !replyDraft.trim()">{{ replying() ? 'Invio…' : 'Rispondi' }}</button>
+                      </div>
                       </div>
                       @if (replyMsg()) { <p class="app-fb-msg app-fb-msg--error" role="alert">{{ replyMsg() }}</p> }
                     </form>

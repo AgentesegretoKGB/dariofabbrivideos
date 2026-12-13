@@ -27,39 +27,38 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
         }
 
         @if (view() === 'main') {
-          <div class="va__card">
-            <div class="va__top" role="group" aria-label="Il tuo rapporto con il video">
-              @for (b of tops; track b.key) {
-                <button type="button" [class]="'va__tog va__tog--' + b.key + (mark()[b.key] ? ' is-on' : '')"
-                        [attr.aria-pressed]="mark()[b.key]" [disabled]="busy()" (click)="toggle(b.key)">
-                  @switch (b.key) {
-                    @case ('watched') { <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M3 24s8-13 21-13 21 13 21 13-8 13-21 13S3 24 3 24z"/><circle cx="24" cy="24" r="6.5"/></svg> }
-                    @case ('liked') { <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 41S6 30 6 17.5A9.5 9.5 0 0 1 24 12a9.5 9.5 0 0 1 18 5.5C42 30 24 41 24 41z"/></svg> }
-                    @case ('watchlist') { <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="22" cy="24" r="16"/><path d="M22 14v10l-8 6"/><circle class="va__plus" cx="36" cy="35" r="8"/><path class="va__plusx" d="M36 31v8M32 35h8"/></svg> }
-                  }
-                  <span>{{ mark()[b.key] ? b.on : b.label }}</span>
+          <div class="va__bar" role="group" aria-label="Azioni sul video">
+            @for (b of tops; track b.key) {
+              <button type="button" [class]="'va__pill va__pill--' + b.key + (mark()[b.key] ? ' is-on' : '')"
+                      [attr.aria-pressed]="mark()[b.key]" [disabled]="busy()" (click)="toggle(b.key)">
+                @switch (b.key) {
+                  @case ('watched') { <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle class="pupil" cx="12" cy="12" r="3"/></svg> }
+                  @case ('liked') { <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M12 20.5S3 15 3 8.8A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 9 2.7C21 15 12 20.5 12 20.5z"/></svg> }
+                  @case ('watchlist') { <svg viewBox="0 0 24 24" aria-hidden="true"><circle class="fill" cx="12" cy="12" r="9"/><path class="hand" d="M12 7.5V12l3 2"/></svg> }
+                }
+                <span>{{ mark()[b.key] ? b.on : b.label }}</span>
+              </button>
+            }
+            <div class="va__pill va__pill--stars" role="radiogroup" aria-label="La tua valutazione" (mouseleave)="hover.set(0)"
+                 [title]="(hover() || mine()) ? starLabels[(hover() || mine()) - 1] : 'Valuta'">
+              @for (s of [1,2,3,4,5]; track s) {
+                <button type="button" role="radio" [class.is-on]="s <= (hover() || mine())" [attr.aria-checked]="mine() === s"
+                        [attr.aria-label]="s + (s === 1 ? ' stella' : ' stelle')" [disabled]="busy()"
+                        (mouseenter)="hover.set(s)" (focus)="hover.set(s)" (blur)="hover.set(0)" (click)="rate(s)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>
                 </button>
               }
             </div>
-
-            <div class="va__rate">
-              <p>{{ hover() || mine() ? starLabels[(hover() || mine()) - 1] : 'Valuta' }}</p>
-              <div class="va__stars" role="radiogroup" aria-label="La tua valutazione" (mouseleave)="hover.set(0)">
-                @for (s of [1,2,3,4,5]; track s) {
-                  <button type="button" role="radio" [class.is-on]="s <= (hover() || mine())" [attr.aria-checked]="mine() === s"
-                          [attr.aria-label]="s + (s === 1 ? ' stella' : ' stelle')" [disabled]="busy()"
-                          (mouseenter)="hover.set(s)" (focus)="hover.set(s)" (blur)="hover.set(0)" (click)="rate(s)">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>
-                  </button>
-                }
-              </div>
-            </div>
-
-            <button type="button" class="va__row" (click)="openLog()">Recensisci o registra</button>
-            <button type="button" class="va__row" (click)="openLists()">Aggiungi a una lista
+            <button type="button" class="va__pill" (click)="openLog()">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>Recensisci</span></button>
+            <button type="button" class="va__pill" (click)="openLists()">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12M4 12h12M4 18h8M18 15v6M15 18h6"/></svg><span>Lista</span>
               @if (inLists()) { <span class="va__badge">{{ inLists() }}</span> }</button>
-            <button type="button" class="va__row" [disabled]="sharing()" (click)="story()">{{ sharing() ? 'Preparo l’immagine…' : 'Condividi nelle storie di Instagram' }}</button>
-            <button type="button" class="va__row" (click)="share()">Condividi</button>
+            <button type="button" class="va__pill" [disabled]="sharing()" (click)="story()" title="Condividi nelle storie di Instagram">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="dot" cx="17" cy="7" r=".8"/></svg>
+              <span>{{ sharing() ? 'Preparo…' : 'Storia' }}</span></button>
+            <button type="button" class="va__pill" (click)="share()">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l7 7-7 7"/><path d="M21 12H10a6 6 0 0 0-6 6v1"/></svg><span>Condividi</span></button>
           </div>
         }
 
@@ -107,52 +106,54 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
   styles: [`
     .va { color: var(--ink); }
     .va__inner { display: grid; gap: 10px; }
-    .va__head { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 14px; border-radius: 16px; background: var(--card-bg); color: var(--ink); border: 1px solid var(--border); }
-    .va__title { flex: 1; margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 17px; line-height: 22px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .va__head { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border-radius: 16px; background: var(--card-bg); color: var(--ink); border: 1px solid var(--border); }
+    .va__title { flex: 1; margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 15px; line-height: 22px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
     .va__back { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 99px; background: var(--surface-sunken); color: var(--ink); cursor: pointer; }
     .va__back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .va__card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
-    .va__top { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--border); }
-    .va__tog { display: grid; justify-items: center; gap: 6px; padding: 18px 6px 14px; border: 0; background: none; color: var(--subtle); font: 600 14px var(--font-serif); cursor: pointer; }
-    .va__tog svg { width: 46px; height: 46px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .va__tog:hover { color: var(--ink); }
-    .va__tog--watched.is-on { color: #2f8f4e; }
-    .va__tog--liked.is-on { color: var(--rv-red, #e2523e); }
-    .va__tog--liked.is-on svg path { fill: currentColor; }
-    .va__tog--watchlist.is-on { color: var(--rv-violet, #6e6a8c); }
-    .va__tog .va__plus { fill: var(--card-bg); }
-    .va__tog.is-on .va__plus { fill: currentColor; }
-    .va__tog.is-on .va__plusx { stroke: var(--card-bg); }
-    .va__rate { display: grid; justify-items: center; gap: 4px; padding: 14px 10px 16px; border-bottom: 1px solid var(--border); }
-    .va__rate p { margin: 0; font-size: 15px; color: var(--subtle); font-weight: 600; }
-    .va__stars { display: flex; gap: 4px; }
-    .va__stars button { width: 52px; height: 52px; padding: 4px; border: 0; background: none; cursor: pointer; color: var(--border-control); }
-    .va__stars button.is-on { color: var(--rv-red, #e2523e); }
-    .va__stars svg { width: 100%; height: 100%; fill: currentColor; }
-    .va__stars--sm button { width: 40px; height: 40px; }
-    .va__row { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 54px; padding: 0 16px; border: 0; border-bottom: 1px solid var(--border); background: none; color: var(--ink); font: 500 17px var(--font-serif); cursor: pointer; }
-    .va__row:last-child { border-bottom: 0; }
-    .va__row:hover:not(:disabled) { background: var(--surface-sunken); }
-    .va__row:disabled { color: var(--subtle); cursor: progress; }
-    .va__badge { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 700; display: inline-grid; place-items: center; }
-    .va__msg { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--surface-sunken); font-size: 14px; text-align: center; }
-    .va__form { display: grid; gap: 14px; padding: 16px; }
+    .va__bar { display: flex; flex-wrap: wrap; gap: 8px; }
+    @media (max-width: 640px) { .va__bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; } .va__bar::-webkit-scrollbar { display: none; } .va__pill { flex: none; } }
+    .va__pill { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px 0 11px; border: 0; border-radius: 99px; background: var(--surface-sunken); color: var(--ink); font: 600 14px var(--font-serif); cursor: pointer; white-space: nowrap; }
+    .va__pill:hover:not(:disabled):not(.va__pill--stars) { background: var(--border); }
+    .va__pill:disabled { cursor: progress; opacity: .7; }
+    .va__pill > svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .va__pill .dot { fill: currentColor; }
+    .va__pill--watched.is-on { color: var(--rv-violet, #6e6a8c); }
+    .va__pill--watched.is-on .fill { fill: currentColor; }
+    .va__pill--watched.is-on .pupil { fill: var(--surface-sunken); stroke: var(--surface-sunken); }
+    .va__pill--liked.is-on { color: var(--rv-red, #e2523e); }
+    .va__pill--liked.is-on .fill { fill: currentColor; }
+    .va__pill--watchlist.is-on { color: var(--rv-violet, #6e6a8c); }
+    .va__pill--watchlist.is-on .fill { fill: currentColor; }
+    .va__pill--watchlist.is-on .hand { stroke: var(--surface-sunken); }
+    .va__pill--stars { gap: 0; padding: 0 8px; cursor: default; }
+    .va__pill--stars button { width: 26px; height: 30px; padding: 3px; border: 0; background: none; cursor: pointer; color: #c58a00; }
+    .va__pill--stars svg { width: 100%; height: 100%; fill: transparent; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+    .va__pill--stars button.is-on svg { fill: currentColor; }
+    .va__stars { display: flex; gap: 2px; }
+    .va__stars button { width: 34px; height: 34px; padding: 4px; border: 0; background: none; cursor: pointer; color: #c58a00; }
+    .va__stars svg { width: 100%; height: 100%; fill: transparent; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+    .va__stars button.is-on svg { fill: currentColor; }
+    .va__stars--sm button { width: 34px; height: 34px; }
+    .va__badge { min-width: 20px; height: 20px; padding: 0 5px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; display: inline-grid; place-items: center; }
+    .va__msg { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--surface-sunken); font-size: 14px; }
+    .va__form { display: grid; gap: 12px; padding: 14px; }
     .va__vtitle { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 18px; line-height: 23px; }
     .va__f { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--subtle); }
     .va__f input, .va__f textarea { width: 100%; box-sizing: border-box; padding: 9px 11px; border: 1px solid var(--border-control); border-radius: 10px; background: var(--card-bg); color: var(--ink); font: 400 15px var(--font-serif); }
-    .va__f textarea { resize: vertical; min-height: 110px; }
+    .va__f textarea { resize: vertical; min-height: 90px; }
     .va__checks { display: grid; gap: 8px; font-size: 15px; }
     .va__checks label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
     .va__checks input, .va__li input { width: 18px; height: 18px; accent-color: var(--ink); }
-    .va__save, .va__new button { min-height: 46px; border: 0; border-radius: 99px; background: var(--ink); color: #fff; font: 700 15px var(--font-serif); cursor: pointer; }
+    .va__save, .va__new button { min-height: 38px; border: 0; border-radius: 99px; background: var(--ink); color: #fff; font: 700 15px var(--font-serif); cursor: pointer; }
     .va__save:disabled, .va__new button:disabled { opacity: .45; cursor: default; }
     .va__lists { display: grid; padding: 6px 0 0; }
-    .va__li { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 16px; }
+    .va__li { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 15px; }
     .va__li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .va__li small { color: var(--subtle); font-size: 13px; }
     .va__empty { margin: 0; padding: 14px 16px; color: var(--subtle); }
-    .va__new { display: flex; gap: 8px; padding: 12px 16px 16px; }
-    .va__new input { flex: 1; min-width: 0; padding: 0 12px; height: 46px; border: 1px solid var(--border-control); border-radius: 99px; font: 400 15px var(--font-serif); background: var(--card-bg); color: var(--ink); }
+    .va__new { display: flex; gap: 8px; padding: 10px 14px 14px; }
+    .va__new input { flex: 1; min-width: 0; padding: 0 12px; height: 38px; border: 1px solid var(--border-control); border-radius: 99px; font: 400 15px var(--font-serif); background: var(--card-bg); color: var(--ink); }
     .va__new button { padding: 0 20px; }
   `]
 })
