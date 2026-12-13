@@ -29,36 +29,31 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
         @if (view() === 'main') {
           <div class="va__bar" role="group" aria-label="Azioni sul video">
             @for (b of tops; track b.key) {
-              <button type="button" [class]="'va__pill va__pill--' + b.key + (mark()[b.key] ? ' is-on' : '')"
+              <button type="button" [class]="'va__act va__act--' + b.key + (mark()[b.key] ? ' is-on' : '')"
                       [attr.aria-pressed]="mark()[b.key]" [disabled]="busy()" (click)="toggle(b.key)">
-                @switch (b.key) {
-                  @case ('watched') { <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle class="pupil" cx="12" cy="12" r="3"/></svg> }
-                  @case ('liked') { <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M12 20.5S3 15 3 8.8A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 9 2.7C21 15 12 20.5 12 20.5z"/></svg> }
-                  @case ('watchlist') { <svg viewBox="0 0 24 24" aria-hidden="true"><circle class="fill" cx="12" cy="12" r="9"/><path class="hand" d="M12 7.5V12l3 2"/></svg> }
-                }
-                <span>{{ mark()[b.key] ? b.on : b.label }}</span>
+                <span class="va__sq">
+                  @switch (b.key) {
+                    @case ('watched') { <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle class="pupil" cx="12" cy="12" r="3"/></svg> }
+                    @case ('liked') { <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M12 20.5S3 15 3 8.8A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 9 2.7C21 15 12 20.5 12 20.5z"/></svg> }
+                    @case ('watchlist') { <svg viewBox="0 0 24 24" aria-hidden="true"><circle class="fill" cx="12" cy="12" r="9"/><path class="hand" d="M12 7.5V12l3 2"/></svg> }
+                  }
+                </span>
+                <span class="va__lbl">{{ mark()[b.key] ? b.on : b.label }}</span>
               </button>
             }
-            <div class="va__pill va__pill--stars" role="radiogroup" aria-label="La tua valutazione" (mouseleave)="hover.set(0)"
-                 [title]="(hover() || mine()) ? starLabels[(hover() || mine()) - 1] : 'Valuta'">
-              @for (s of [1,2,3,4,5]; track s) {
-                <button type="button" role="radio" [class.is-on]="s <= (hover() || mine())" [attr.aria-checked]="mine() === s"
-                        [attr.aria-label]="s + (s === 1 ? ' stella' : ' stelle')" [disabled]="busy()"
-                        (mouseenter)="hover.set(s)" (focus)="hover.set(s)" (blur)="hover.set(0)" (click)="rate(s)">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>
-                </button>
-              }
-            </div>
-            <button type="button" class="va__pill" (click)="openLog()">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>Recensisci</span></button>
-            <button type="button" class="va__pill" (click)="openLists()">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12M4 12h12M4 18h8M18 15v6M15 18h6"/></svg><span>Lista</span>
-              @if (inLists()) { <span class="va__badge">{{ inLists() }}</span> }</button>
-            <button type="button" class="va__pill" [disabled]="sharing()" (click)="story()" title="Condividi nelle storie di Instagram">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="dot" cx="17" cy="7" r=".8"/></svg>
-              <span>{{ sharing() ? 'Preparo…' : 'Storia' }}</span></button>
-            <button type="button" class="va__pill" (click)="share()">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l7 7-7 7"/><path d="M21 12H10a6 6 0 0 0-6 6v1"/></svg><span>Condividi</span></button>
+            <button type="button" class="va__act" (click)="openLog()">
+              <span class="va__sq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span>
+              <span class="va__lbl">Recensisci</span></button>
+            <button type="button" class="va__act" (click)="openLists()">
+              <span class="va__sq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12M4 12h12M4 18h8M18 15v6M15 18h6"/></svg>
+                @if (inLists()) { <span class="va__badge">{{ inLists() }}</span> }</span>
+              <span class="va__lbl">Lista</span></button>
+            <button type="button" class="va__act" [disabled]="sharing()" (click)="story()" title="Condividi nelle storie di Instagram">
+              <span class="va__sq"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="dot" cx="17" cy="7" r=".8"/></svg></span>
+              <span class="va__lbl">{{ sharing() ? 'Preparo…' : 'Storia' }}</span></button>
+            <button type="button" class="va__act" (click)="share()">
+              <span class="va__sq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l7 7-7 7"/><path d="M21 12H10a6 6 0 0 0-6 6v1"/></svg></span>
+              <span class="va__lbl">Condividi</span></button>
           </div>
         }
 
@@ -112,31 +107,33 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
     .va__back { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 99px; background: var(--surface-sunken); color: var(--ink); cursor: pointer; }
     .va__back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .va__card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
-    .va__bar { display: flex; flex-wrap: wrap; gap: 8px; }
-    @media (max-width: 640px) { .va__bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; } .va__bar::-webkit-scrollbar { display: none; } .va__pill { flex: none; } }
-    .va__pill { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px 0 11px; border: 0; border-radius: 99px; background: var(--surface-sunken); color: var(--ink); font: 600 14px var(--font-serif); cursor: pointer; white-space: nowrap; }
-    .va__pill:hover:not(:disabled):not(.va__pill--stars) { background: var(--border); }
-    .va__pill:disabled { cursor: progress; opacity: .7; }
-    .va__pill > svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .va__pill .dot { fill: currentColor; }
-    .va__pill--watched.is-on { color: var(--rv-violet, #6e6a8c); }
-    .va__pill--watched.is-on .fill { fill: currentColor; }
-    .va__pill--watched.is-on .pupil { fill: var(--surface-sunken); stroke: var(--surface-sunken); }
-    .va__pill--liked.is-on { color: var(--rv-red, #e2523e); }
-    .va__pill--liked.is-on .fill { fill: currentColor; }
-    .va__pill--watchlist.is-on { color: var(--rv-violet, #6e6a8c); }
-    .va__pill--watchlist.is-on .fill { fill: currentColor; }
-    .va__pill--watchlist.is-on .hand { stroke: var(--surface-sunken); }
-    .va__pill--stars { gap: 0; padding: 0 8px; cursor: default; }
-    .va__pill--stars button { width: 26px; height: 30px; padding: 3px; border: 0; background: none; cursor: pointer; color: #c58a00; }
-    .va__pill--stars svg { width: 100%; height: 100%; fill: transparent; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
-    .va__pill--stars button.is-on svg { fill: currentColor; }
+    .va__bar { display: flex; gap: 6px; justify-content: space-between; }
+    .va__act { flex: 1 1 0; min-width: 64px; display: grid; justify-items: center; align-content: start; gap: 6px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+    .va__sq { position: relative; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 14px; background: var(--surface-sunken); transition: background .15s, transform .1s; }
+    .va__act:hover:not(:disabled) .va__sq { background: var(--border); }
+    .va__act:active:not(:disabled) .va__sq { transform: scale(.95); }
+    .va__act:disabled { cursor: progress; opacity: .7; }
+    .va__sq svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .va__sq .dot { fill: currentColor; }
+    .va__lbl { max-width: 78px; font: 500 12.5px/15px var(--font-serif); color: var(--subtle); text-align: center; }
+    .va__act--watched.is-on .va__sq, .va__act--watchlist.is-on .va__sq { color: var(--rv-violet, #6e6a8c); }
+    .va__act--watched.is-on .fill, .va__act--watchlist.is-on .fill, .va__act--liked.is-on .fill { fill: currentColor; }
+    .va__act--watched.is-on .pupil { fill: var(--surface-sunken); stroke: var(--surface-sunken); }
+    .va__act--watchlist.is-on .hand { stroke: var(--surface-sunken); }
+    .va__act--liked.is-on .va__sq { color: var(--rv-red, #e2523e); }
+    .va__act.is-on .va__lbl { color: var(--ink); }
+    @media (max-width: 640px) {
+      .va__bar { overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; justify-content: flex-start; }
+      .va__bar::-webkit-scrollbar { display: none; }
+      .va__act { flex: none; width: 66px; }
+      .va__sq { width: 52px; height: 52px; }
+    }
     .va__stars { display: flex; gap: 2px; }
     .va__stars button { width: 34px; height: 34px; padding: 4px; border: 0; background: none; cursor: pointer; color: #c58a00; }
     .va__stars svg { width: 100%; height: 100%; fill: transparent; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
     .va__stars button.is-on svg { fill: currentColor; }
     .va__stars--sm button { width: 34px; height: 34px; }
-    .va__badge { min-width: 20px; height: 20px; padding: 0 5px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; display: inline-grid; place-items: center; }
+    .va__badge { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; display: inline-grid; place-items: center; }
     .va__msg { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--surface-sunken); font-size: 14px; }
     .va__form { display: grid; gap: 12px; padding: 14px; }
     .va__vtitle { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 18px; line-height: 23px; }

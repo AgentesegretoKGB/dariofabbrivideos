@@ -180,9 +180,7 @@
           }
           @if (v.youtubeId) {
             <div class="app-rate">
-              <a class="app-rate__stars" [routerLink]="['/video', v.youtubeId]" [attr.aria-label]="'Valutazioni e commenti: ' + v.title">
-                <app-stars-summary type="video" [itemId]="v.youtubeId" [showComments]="false" [minimal]="true" />
-              </a>
+              <div class="app-rate__stars"><app-stars-summary type="video" [itemId]="v.youtubeId" [showComments]="false" [minimal]="true" [interactive]="true" /></div>
               <button type="button" class="app-rate__ic app-rate__ic--like" [class.is-on]="acts.mark(v.youtubeId).liked" [attr.aria-pressed]="acts.mark(v.youtubeId).liked"
                       (click)="toggleMark(v, 'liked')" [attr.aria-label]="'Mi piace: ' + v.title" title="Mi piace">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3 15 3 8.8A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 9 2.7C21 15 12 20.5 12 20.5z"/></svg>

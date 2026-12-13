@@ -31,7 +31,7 @@ import { VideoActionsPanelComponent } from './video-actions-panel.component';
         </div>
         <h1 class="vp__title">{{ v.title }}</h1>
         <p class="vp__meta">{{ meta(v) }}</p>
-        <div class="vp__avg"><app-stars-summary type="video" [itemId]="v.youtubeId!" [showComments]="false" [minimal]="true" /></div>
+        <div class="vp__avg"><app-stars-summary type="video" [itemId]="v.youtubeId!" [showComments]="false" [minimal]="true" [interactive]="true" /></div>
 
         <app-video-actions-panel [video]="v" />
 
@@ -51,7 +51,7 @@ import { VideoActionsPanelComponent } from './video-actions-panel.component';
     .vp__play { position: absolute; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; display: grid; place-items: center; border-radius: 99px; background: #141212; color: #fff; font-size: 24px; padding-left: 4px; box-sizing: border-box; }
     .vp__title { margin: 6px 0 0; font-family: var(--font-head); font-weight: 700; font-size: clamp(24px, 3.4vw, 34px); line-height: 1.15; letter-spacing: -0.01em; }
     .vp__meta { margin: 0; color: var(--subtle); font-size: 15px; }
-    .vp__avg { margin-bottom: 4px; }
+    .vp__avg { margin-bottom: 4px; --ss-size: 26px; }
     .vp__h { margin: 18px 0 0; font-family: var(--font-head); font-weight: 800; font-size: 24px; }
   `]
 })
