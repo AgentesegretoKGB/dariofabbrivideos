@@ -44,6 +44,10 @@ export const routes: Routes = [
     loadComponent: () => import('./video-actions/video-page.component').then(m => m.VideoPageComponent)
   },
   {
+    path: 'lista/:id',
+    loadComponent: () => import('./video-actions/list-page.component').then(m => m.ListPageComponent)
+  },
+  {
     path: 'calendario',
     loadComponent: () => import('./calendar/calendar.component').then(m => m.CalendarComponent)
   },

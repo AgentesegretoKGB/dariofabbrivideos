@@ -95,6 +95,7 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
               <input name="n" maxlength="80" placeholder="Nuova lista" [(ngModel)]="newName" aria-label="Nome della nuova lista" />
               <button type="submit" [disabled]="busy() || !newName.trim()">Crea</button>
             </form>
+            @if (acts.communityAvailable()) { <p class="va__hint">Le nuove liste sono pubbliche e si possono cercare nel catalogo. Puoi renderle private dal <a routerLink="/account">tuo profilo</a>.</p> }
           </div>
         }
 
@@ -155,6 +156,8 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
     .va__new { display: flex; gap: 8px; padding: 10px 14px 14px; }
     .va__new input { flex: 1; min-width: 0; padding: 0 12px; height: 38px; border: 1px solid var(--border-control); border-radius: 99px; font: 400 15px var(--font-serif); background: var(--card-bg); color: var(--ink); }
     .va__new button { padding: 0 20px; }
+    .va__hint { margin: 0; padding: 0 14px 14px; font-size: 13px; color: var(--subtle); }
+    .va__hint a { color: var(--ink); }
   `]
 })
 export class VideoActionsPanelComponent implements OnInit {
@@ -166,7 +169,7 @@ export class VideoActionsPanelComponent implements OnInit {
   readonly tops: { key: MarkKey; label: string; on: string }[] = [
     { key: 'watched', label: 'Visto', on: 'Visto' },
     { key: 'liked', label: 'Mi piace', on: 'Ti piace' },
-    { key: 'watchlist', label: 'Da vedere', on: 'Da vedere' },
+    { key: 'watchlist', label: 'Guarda più tardi', on: 'Guarda più tardi' },
   ];
   readonly starLabels = ['Pessimo', 'Scarso', 'Discreto', 'Buono', 'Ottimo'];
 

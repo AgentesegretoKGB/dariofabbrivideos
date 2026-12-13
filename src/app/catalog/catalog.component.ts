@@ -23,7 +23,7 @@ import { StarsSummaryComponent } from '../feedback/stars-summary.component';
 import { FeedbackService } from '../feedback/feedback.service';
 import { MgEvent, MinigameService, Phrase } from '../minigames/minigame.service';
 import { PolymarketResultDialogComponent } from '../minigames/polymarket-result-dialog.component';
-import { MarkKey, VideoActionsService } from '../video-actions/video-actions.service';
+import { CommunityList, MarkKey, VideoActionsService } from '../video-actions/video-actions.service';
 
 @Component({
   selector: 'app-catalog',
@@ -144,7 +144,25 @@ export class CatalogComponent implements OnInit {
   get selectedTopicOptions(): Option[] { return this.topicSearch ? [] : this.options.argomento.filter(o => o.selected); }
   get unselectedTopicOptions(): Option[] { return this.topicSearch ? this.topicOptions : this.options.argomento.filter(o => !o.selected); }
 
-  setQuery(q: string) { this.query = q; this.recompute(); }
+  setQuery(q: string) { this.query = q; this.recompute(); this.findLists(); }
+
+  // ---------- Liste della community nella ricerca ----------
+  private communityLists: CommunityList[] | null = null;
+  private listsLoading: Promise<void> | null = null;
+  listResults: CommunityList[] = [];
+  private async findLists() {
+    const words = norm(this.query).split(/\s+/).filter(Boolean);
+    if (!words.length) { this.listResults = []; return; }
+    if (!this.communityLists) {
+      this.listsLoading ??= this.acts.communityLists().then(l => { this.communityLists = l; }, () => { this.communityLists = []; });
+      await this.listsLoading;
+    }
+    const now = norm(this.query).split(/\s+/).filter(Boolean);
+    this.listResults = now.length ? (this.communityLists || []).filter(l => {
+      const hay = norm(l.name + ' ' + (l.username || ''));
+      return now.every(w => hay.includes(w));
+    }).slice(0, 24) : [];
+  }
   setCategory(c: Category) { this.category = this.category === c ? '' : c; this.recompute(); }
   setCategoryExact(c: Category) { this.category = c; this.recompute(); }
   toggle(facet: 'formato' | 'argomento' | 'anno', value: string) {
@@ -223,7 +241,7 @@ export class CatalogComponent implements OnInit {
 
   private readUrl() {
     const p = this.route.snapshot.queryParamMap;
-    this.query = p.get('q') || '';
+    this.query = p.get('q') || ''; this.findLists();
     this.focusId = (p.get('video') || '').trim();
     const c = p.get('categoria');
     this.category = c === 'teoria' || c === 'attualita' ? c : '';

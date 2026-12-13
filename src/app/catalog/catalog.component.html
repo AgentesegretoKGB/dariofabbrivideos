@@ -6,7 +6,7 @@
 <!-- Ricerca -->
 <div class="fc-search" role="search">
   <svg class="fc-search__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-  <input type="search" placeholder="Cerca titolo o argomento" aria-label="Cerca video" [ngModel]="query" (ngModelChange)="setQuery($event)" />
+  <input type="search" placeholder="Cerca titolo, argomento o lista" aria-label="Cerca video e liste" [ngModel]="query" (ngModelChange)="setQuery($event)" />
   @if (query) {
     <button class="fc-search__clear" type="button" aria-label="Svuota la ricerca" (click)="setQuery('')">
       <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
@@ -114,6 +114,24 @@
 </div>
 
 <div class="fc-separator" aria-hidden="true"></div>
+
+<!-- Liste della community che corrispondono alla ricerca -->
+@if (query && listResults.length) {
+  <section class="app-lists" aria-labelledby="app-lists-h">
+    <h2 id="app-lists-h" class="app-lists__h">Liste <span>{{ listResults.length }}</span></h2>
+    <ul class="app-lists__row">
+      @for (l of listResults; track l.id) {
+        <li><a class="app-lists__card" [routerLink]="['/lista', l.id]">
+          <span class="app-lists__mosaic" aria-hidden="true">
+            @for (id of l.items.slice(0, 4); track id) { <img [src]="'https://img.youtube.com/vi/' + id + '/mqdefault.jpg'" alt="" loading="lazy" /> }
+          </span>
+          <strong>{{ l.name }}</strong>
+          <small>@if (l.username) { &#64;{{ l.username }} · }{{ l.items.length }} video</small>
+        </a></li>
+      }
+    </ul>
+  </section>
+}
 
 <!-- Griglia -->
 @if (loadError) {

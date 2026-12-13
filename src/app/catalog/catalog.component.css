@@ -84,3 +84,16 @@
 }
 .app-pm-token svg { width: 16px; height: 16px; }
 .app-pm-token:hover { background: #0f3fc2; }
+
+/* Liste della community nella ricerca */
+.app-lists { margin: 0 0 var(--space-5, 24px); }
+.app-lists__h { margin: 0 0 10px; font-family: var(--font-head); font-weight: 800; font-size: 20px; }
+.app-lists__h span { color: var(--subtle); font-weight: 500; font-size: 16px; }
+.app-lists__row { list-style: none; margin: 0; padding: 0 0 6px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 230px); gap: 14px; overflow-x: auto; scrollbar-width: thin; }
+.app-lists__card { display: grid; gap: 4px; color: var(--ink); text-decoration: none; }
+.app-lists__mosaic { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: var(--surface-sunken); }
+.app-lists__mosaic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.app-lists__mosaic img:only-child { grid-column: 1 / -1; grid-row: 1 / 3; }
+.app-lists__card strong { margin-top: 4px; font-size: 15px; line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-lists__card small { color: var(--subtle); font-size: 13px; }
+.app-lists__card:hover strong { text-decoration: underline; }
