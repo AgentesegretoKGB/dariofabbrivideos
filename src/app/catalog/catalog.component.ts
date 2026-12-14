@@ -9,7 +9,10 @@ import { CatalogVideo, Category, CATEGORY_LABEL, norm, toCatalogVideo, youtubeId
 
 type Video = CatalogVideo;
 type Sort = 'newest' | 'oldest' | 'title';
-type Facet = 'categoria' | 'formato' | 'argomento' | 'anno';
+type Facet = 'categoria' | 'formato' | 'canale' | 'argomento' | 'anno';
+/** Un canale compare tra i filtri solo se ha almeno questi video nel catalogo. */
+const MIN_CHANNEL_VIDEOS = 2;
+const FACET_LABEL: { [k in Facet]: string } = { categoria: 'Categoria', formato: 'Formato', canale: 'Canale', argomento: 'Argomento', anno: 'Anno' };
 
 export interface Option { value: string; label: string; count: number; selected: boolean; }
 export interface ActiveFilter { key: string; label: string; remove: () => void; }
@@ -50,6 +53,9 @@ export class CatalogComponent implements OnInit {
   query = '';
   category: Category = '';
   formats = new Set<string>();
+  channels = new Set<string>();
+  /** canali con almeno MIN_CHANNEL_VIDEOS video: gli unici filtrabili */
+  private channelOk = new Set<string>();
   topics = new Set<string>();
   years = new Set<string>();
   sortBy: Sort = 'newest';
@@ -63,7 +69,7 @@ export class CatalogComponent implements OnInit {
 
   // Cache dei risultati
   results: Video[] = [];
-  options: { [k in Facet]: Option[] } = { categoria: [], formato: [], argomento: [], anno: [] };
+  options: { [k in Facet]: Option[] } = { categoria: [], formato: [], canale: [], argomento: [], anno: [] };
 
   ngOnInit(): void {
     this.loadPolymarket();
@@ -71,6 +77,9 @@ export class CatalogComponent implements OnInit {
     this.http.get<any[]>('assets/videos.json').subscribe({
       next: data => {
         this.videos = data.map(v => toCatalogVideo(v)).filter(v => v.title);
+        const per = new Map<string, number>();
+        for (const v of this.videos) if (v.channel) per.set(v.channel, (per.get(v.channel) || 0) + 1);
+        this.channelOk = new Set([...per].filter(([, n]) => n >= MIN_CHANNEL_VIDEOS).map(([c]) => c));
         this.loading = false;
         this.recompute(false);
       },
@@ -92,6 +101,7 @@ export class CatalogComponent implements OnInit {
     }
     if (skip !== 'categoria' && this.category && v.category !== this.category) return false;
     if (skip !== 'formato' && this.formats.size && !v.formats.some(f => this.formats.has(f))) return false;
+    if (skip !== 'canale' && this.channels.size && !this.channels.has(v.channel)) return false;
     if (skip !== 'argomento' && this.topics.size && !v.topics.some(t => this.topics.has(t))) return false;
     if (skip !== 'anno' && this.years.size && !this.years.has(v.year)) return false;
     return true;
@@ -120,6 +130,10 @@ export class CatalogComponent implements OnInit {
 
     const fm = count('formato', v => v.formats);
     this.options.formato = [...fm.entries()].map(([f, n]) => ({ value: f, label: f, count: n, selected: this.formats.has(f) }))
+      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'it'));
+
+    const ch = count('canale', v => this.channelOk.has(v.channel) ? [v.channel] : []);
+    this.options.canale = [...ch.entries()].map(([c, n]) => ({ value: c, label: c, count: n, selected: this.channels.has(c) }))
       .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'it'));
 
     const tp = count('argomento', v => v.topics);
@@ -165,36 +179,41 @@ export class CatalogComponent implements OnInit {
   }
   setCategory(c: Category) { this.category = this.category === c ? '' : c; this.recompute(); }
   setCategoryExact(c: Category) { this.category = c; this.recompute(); }
-  toggle(facet: 'formato' | 'argomento' | 'anno', value: string) {
-    const set = facet === 'formato' ? this.formats : facet === 'argomento' ? this.topics : this.years;
+  private setOf(facet: Facet): Set<string> {
+    return facet === 'formato' ? this.formats : facet === 'canale' ? this.channels : facet === 'argomento' ? this.topics : this.years;
+  }
+  facetLabel(f: string) { return FACET_LABEL[f as Facet] || f; }
+  toggle(facet: 'formato' | 'canale' | 'argomento' | 'anno', value: string) {
+    const set = this.setOf(facet);
     set.has(value) ? set.delete(value) : set.add(value);
     this.recompute();
   }
   clearFacet(facet: Facet) {
     if (facet === 'categoria') this.category = '';
     if (facet === 'formato') this.formats.clear();
+    if (facet === 'canale') this.channels.clear();
     if (facet === 'argomento') { this.topics.clear(); this.topicSearch = ''; }
     if (facet === 'anno') this.years.clear();
     this.recompute();
   }
   setSort(s: Sort) { this.sortBy = s; this.openMenu = null; this.recompute(); }
   clearAll() {
-    this.focusId = ''; this.query = ''; this.category = ''; this.formats.clear(); this.topics.clear(); this.years.clear(); this.topicSearch = '';
+    this.focusId = ''; this.query = ''; this.category = ''; this.formats.clear(); this.channels.clear(); this.topics.clear(); this.years.clear(); this.topicSearch = '';
     this.recompute();
   }
 
   facetCount(facet: Facet): number {
     if (facet === 'categoria') return this.category ? 1 : 0;
-    return (facet === 'formato' ? this.formats : facet === 'argomento' ? this.topics : this.years).size;
+    return this.setOf(facet).size;
   }
   /** Con un solo valore il pulsante mostra il valore; con più valori mostra il numero. */
   facetValue(facet: Facet): string {
     if (facet === 'categoria') return this.category ? CATEGORY_LABEL[this.category] : '';
-    const set = facet === 'formato' ? this.formats : facet === 'argomento' ? this.topics : this.years;
+    const set = this.setOf(facet);
     return set.size === 1 ? [...set][0] : '';
   }
   get activeCount(): number {
-    return (this.category ? 1 : 0) + this.formats.size + this.topics.size + this.years.size;
+    return (this.category ? 1 : 0) + this.formats.size + this.channels.size + this.topics.size + this.years.size;
   }
 
   get activeFilters(): ActiveFilter[] {
@@ -206,6 +225,7 @@ export class CatalogComponent implements OnInit {
     if (this.query) out.push({ key: 'Ricerca', label: this.query, remove: () => this.setQuery('') });
     if (this.category) out.push({ key: 'Categoria', label: CATEGORY_LABEL[this.category], remove: () => this.clearFacet('categoria') });
     this.formats.forEach(f => out.push({ key: 'Formato', label: f, remove: () => this.toggle('formato', f) }));
+    this.channels.forEach(c => out.push({ key: 'Canale', label: c, remove: () => this.toggle('canale', c) }));
     this.topics.forEach(t => out.push({ key: 'Argomento', label: t, remove: () => this.toggle('argomento', t) }));
     this.years.forEach(y => out.push({ key: 'Anno', label: y, remove: () => this.toggle('anno', y) }));
     return out;
@@ -246,12 +266,12 @@ export class CatalogComponent implements OnInit {
     const c = p.get('categoria');
     this.category = c === 'teoria' || c === 'attualita' ? c : '';
     const list = (k: string) => (p.get(k) || '').split(',').map(s => s.trim()).filter(Boolean);
-    this.pendingSlugs = { formato: list('formato'), argomento: list('argomento') };
+    this.pendingSlugs = { formato: list('formato'), canale: list('canale'), argomento: list('argomento') };
     list('anno').forEach(y => this.years.add(y));
     const o = p.get('ordine');
     this.sortBy = o === 'oldest' || o === 'title' ? o : 'newest';
   }
-  private pendingSlugs: { formato: string[]; argomento: string[] } | null = null;
+  private pendingSlugs: { formato: string[]; canale: string[]; argomento: string[] } | null = null;
 
   private writeUrl() {
     if (this.pendingSlugs) {
@@ -259,6 +279,8 @@ export class CatalogComponent implements OnInit {
       const bySlug = (vals: string[]) => new Map(vals.map(v => [slug(v), v]));
       const fm = bySlug(this.options.formato.map(o => o.value));
       const tp = bySlug(this.options.argomento.map(o => o.value));
+      const chn = bySlug(this.options.canale.map(o => o.value));
+      this.pendingSlugs.canale.forEach(s => chn.has(s) && this.channels.add(chn.get(s)!));
       this.pendingSlugs.formato.forEach(s => fm.has(s) && this.formats.add(fm.get(s)!));
       this.pendingSlugs.argomento.forEach(s => tp.has(s) && this.topics.add(tp.get(s)!));
       this.pendingSlugs = null;
@@ -270,6 +292,7 @@ export class CatalogComponent implements OnInit {
       q: this.query || null,
       categoria: this.category || null,
       formato: this.formats.size ? [...this.formats].map(slug).join(',') : null,
+      canale: this.channels.size ? [...this.channels].map(slug).join(',') : null,
       argomento: this.topics.size ? [...this.topics].map(slug).join(',') : null,
       anno: this.years.size ? [...this.years].join(',') : null,
       ordine: this.sortBy !== 'newest' ? this.sortBy : null,
