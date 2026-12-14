@@ -8421,9 +8421,12 @@
       "format": [
         "TV"
       ],
-      "argomento": [],
-      "categoria": []
-    },
-    "pending": true
+      "argomento": [
+        "USA"
+      ],
+      "categoria": [
+        "attualità"
+      ]
+    }
   }
 ]
