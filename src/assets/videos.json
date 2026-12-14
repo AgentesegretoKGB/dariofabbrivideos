@@ -1516,7 +1516,8 @@
         "Teoria"
       ]
     },
-    "channel": "Campacavallo"
+    "channel": "Campacavallo",
+    "presentazione": false
   },
   {
     "id": 75,
