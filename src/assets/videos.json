@@ -7275,7 +7275,8 @@
     "date": "2026-07-17",
     "tags": {
       "format": [
-        "Intervista"
+        "Intervista",
+        "Presentazione libro"
       ],
       "argomento": [
         "Panoramica"
@@ -7284,7 +7285,11 @@
         "attualità"
       ]
     },
-    "channel": "Cosmo Polis Media"
+    "channel": "Cosmo Polis Media",
+    "presentazione": {
+      "libro": "Il destino dei popoli",
+      "autore": "Dario Fabbri"
+    }
   },
   {
     "id": 432,
