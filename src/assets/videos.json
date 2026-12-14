@@ -55,7 +55,8 @@
         "attualita"
       ]
     },
-    "channel": "Festa Scienza Filosofia"
+    "channel": "Festa Scienza Filosofia",
+    "presentazione": false
   },
   {
     "id": 4,
