@@ -7249,14 +7249,19 @@
     "date": "2026-05-12",
     "tags": {
       "format": [
-        "Incontro"
+        "Incontro",
+        "Presentazione libro"
       ],
       "argomento": [
         "Panoramica"
       ],
       "categoria": []
     },
-    "channel": "Palazzo Ducale"
+    "channel": "Palazzo Ducale",
+    "presentazione": {
+      "libro": "Il destino dei popoli",
+      "autore": "Dario Fabbri"
+    }
   },
   {
     "id": 421,
