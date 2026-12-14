@@ -3670,7 +3670,8 @@
     "date": "2025-11-12",
     "tags": {
       "format": [
-        "Incontro"
+        "Incontro",
+        "Presentazione libro"
       ],
       "argomento": [
         "Panoramica"
@@ -3679,7 +3680,11 @@
         "attualita"
       ]
     },
-    "channel": "Pupia News"
+    "channel": "Pupia News",
+    "presentazione": {
+      "libro": "Il destino dei popoli",
+      "autore": "Dario Fabbri"
+    }
   },
   {
     "id": 189,
