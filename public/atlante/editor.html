@@ -62,6 +62,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .ib.sm svg{width:16px;height:16px}
 .ib.sm:hover{background:var(--panel2);border-color:var(--line)}
 .pbtn{display:inline-flex;gap:8px;align-items:center;justify-content:center;height:34px;padding:0 14px}
+.vz{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.vz h4{margin:0 0 6px}
+.vz-p{margin:0 0 10px;font-size:12.5px;line-height:1.45;color:var(--muted,#6b6560)}
+.vz-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.vz-c{display:grid;grid-template-columns:18px 22px 1fr auto;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}
+.vz-c i{width:22px;height:22px;border-radius:6px;border:1px solid rgba(0,0,0,.15)}
+.vz-c input[type=text]{width:100%;min-width:0;height:28px;padding:0 6px;font-size:13px}
+.vz-c select{height:28px;font-size:12px}
+.vz-c small{grid-column:3/5;margin-top:-4px;color:var(--muted,#6b6560);font-size:11.5px}
 .pbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .chk{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--ink)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -579,6 +588,17 @@ body.cam-rec #props{visibility:hidden;pointer-events:none}
       </div>
       <label class="f">Opacità dell’immagine (%)<input type="number" id="oop" min="5" max="100" step="1"></label>
       <div class="note">Trascina l’immagine per spostarla e i quadratini agli angoli per ridimensionarla. Puoi disegnarci sopra: i disegni restano sulla mappa.</div>
+      <div class="vz" id="vzBox">
+        <h4>Rendi modificabile</h4>
+        <p class="vz-p">Hai una tua mappa in PNG o JPG? Allineala alla carta (trascinala, ridimensionala dagli angoli e abbassa l’opacità per vedere sotto), poi trasforma i suoi colori in aree e linee modificabili.</p>
+        <div class="vz-row"><button class="pbtn" type="button" id="vzHalf">Opacità al 50%</button><button class="pbtn" type="button" id="vzScan">Trova i colori</button></div>
+        <div id="vzCols"></div>
+        <div id="vzOpts" style="display:none">
+          <label class="f">Dettaglio dei contorni<select id="vzDet"><option value="1">Alto</option><option value="2" selected>Medio</option><option value="3">Basso</option></select></label>
+          <label class="chk"><input type="checkbox" id="vzHide" checked> Nascondi l’immagine dopo</label>
+          <button class="pbtn openf" type="button" id="vzMake">Crea aree e linee modificabili</button>
+        </div>
+      </div>
     </div>
 
     <div id="animSel" style="display:none">
@@ -2115,6 +2135,7 @@ function syncOpt(){
   if(o){const mp=PROP_MAP[o.t];for(const key in mp){const pr=mp[key];if(o[pr]!==undefined)v[key]=o[pr]}if(o.t==="text")v.font=o.font||""}
   ["#oc","#oc3"].forEach(s=>{$(s).value=v.c});
   $("#ofc").value=v.fc||v.c;$("#ofcSame").checked=!v.fc;$("#ofs").value=v.fs||"solid";$("#ons").checked=!!v.ns;$("#ocLbl").textContent=(kind==="area"||kind==="feat")?"Colore del contorno":"Colore";$("#ow").value=v.w;$("#odash").checked=!!v.dash;$("#ocurve").checked=!!v.curve;$("#oarrow").value=v.arrow;$("#ofo").value=v.fo;
+  if(o&&o.t==="img"&&$("#vzBox").dataset.id!==String(o.id)){$("#vzBox").dataset.id=o.id;renderVz(o)}
   if(o&&o.t==="img"){const dd=imgDims(o);if(document.activeElement!==$("#oimw"))$("#oimw").value=Math.round(dd[0]);if(document.activeElement!==$("#oimh"))$("#oimh").value=Math.round(dd[1])}
   $("#oss").value=v.ss;$("#oop").value=v.op;$("#osq").checked=!!v.sq;$("#osqc").value=v.sqc||"#ffffff";$("#rowSqc").style.display=v.sq?"":"none";
   const m=curMask();$("#omask").value=m.type;$("#rowCountry").style.display=m.type==="country"?"grid":"none";renderChips();
@@ -2205,9 +2226,122 @@ function addImageFile(f){
     const a=proj.invert([cx-ww/2,cy-hh/2]),b=proj.invert([cx+ww/2,cy+hh/2]);
     if(!a||!b){toast("Sposta la vista su una zona visibile e riprova");return}
     pushH();const o={id:S.nid++,t:"img",src:key,a,b,ar:h/w,op:100};S.ann.push(o);
-    setTool("select");select(o);drawAnn();drawHandles();afterChange();toast("Immagine aggiunta: trascinala e ridimensionala dagli angoli");
+    setTool("select");select(o);drawAnn();drawHandles();afterChange();toast("Immagine aggiunta: allineala alla carta, poi nel pannello a destra «Rendi modificabile» trasforma i suoi colori in aree");
   });
 }
+
+/* ================= da immagine a oggetti modificabili =================
+   1) colori principali con k-means; 2) ogni pixel va al colore più vicino (con filtro di maggioranza per togliere le sfumature);
+   3) per ogni colore scelto, d3.contours dà i contorni; 4) le parti sottili diventano linee (linea mediana), le altre aree;
+   5) i punti passano da pixel dell'immagine a coordinate geografiche secondo dove l'immagine è posata sulla carta. */
+const VZ=new Map();
+const hex2=c=>"#"+c.map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");
+function colorName(rgb){
+  const c=d3.hsl(d3.rgb(rgb[0],rgb[1],rgb[2]));const h=c.h,sat=c.s,l=c.l;
+  if(!(sat>.18)||isNaN(h))return l<.18?"nero":l>.88?"bianco":"grigio";
+  if(l<.2)return "scuro";
+  const dk=l<.33?" scuro":"";
+  if(h<15||h>=345)return l>.75?"rosa":"rosso"+dk;if(h<40)return l<.4?"marrone":"arancione";if(h<65)return "giallo";
+  if(h<160)return "verde";if(h<200)return "azzurro";if(h<255)return "blu";if(h<290)return "viola";return "rosa";
+}
+function vzLoad(o,cb){
+  const img=new Image();img.onload=()=>{
+    const sc=Math.min(1,520/Math.max(img.width,img.height)),w=Math.max(8,Math.round(img.width*sc)),h=Math.max(8,Math.round(img.height*sc));
+    const cv=document.createElement("canvas");cv.width=w;cv.height=h;const cx=cv.getContext("2d",{willReadFrequently:true});cx.drawImage(img,0,0,w,h);
+    cb(cx.getImageData(0,0,w,h).data,w,h)};
+  img.onerror=()=>toast("Non riesco a leggere l’immagine");img.src=S.images[o.src];
+}
+function vzScan(o){
+  vzLoad(o,(px,w,h)=>{
+    const N=w*h,samp=[];for(let i=0;i<N;i+=Math.max(1,Math.floor(N/25000)))if(px[i*4+3]>=128)samp.push([px[i*4],px[i*4+1],px[i*4+2]]);
+    if(samp.length<50){toast("L’immagine è quasi tutta trasparente");return}
+    /* k-means++ con 14 centri */
+    const K=Math.min(14,samp.length),d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;
+    let C=[samp[Math.floor(samp.length/2)].slice()];
+    while(C.length<K){let best=null,bd=-1;for(let i=0;i<samp.length;i+=3){let m=Infinity;for(const c of C)m=Math.min(m,d2(samp[i],c));if(m>bd){bd=m;best=samp[i]}}if(bd<60)break;C.push(best.slice())}
+    for(let it=0;it<12;it++){const sum=C.map(()=>[0,0,0,0]);samp.forEach(p=>{let bi=0,bv=Infinity;C.forEach((c,j)=>{const v=d2(p,c);if(v<bv){bv=v;bi=j}});const t=sum[bi];t[0]+=p[0];t[1]+=p[1];t[2]+=p[2];t[3]++});C=C.map((c,j)=>sum[j][3]?[sum[j][0]/sum[j][3],sum[j][1]/sum[j][3],sum[j][2]/sum[j][3]]:c)}
+    /* unisce i colori quasi uguali */
+    const M=[];C.forEach(c=>{const m=M.find(x=>d2(x,c)<28*28);if(!m)M.push(c)});C=M;
+    /* etichetta ogni pixel e filtro di maggioranza 3x3 (toglie i bordi sfumati) */
+    let lab=new Int16Array(N).fill(-1);
+    for(let i=0;i<N;i++){if(px[i*4+3]<128)continue;const p=[px[i*4],px[i*4+1],px[i*4+2]];let bi=0,bv=Infinity;for(let j=0;j<C.length;j++){const v=d2(p,C[j]);if(v<bv){bv=v;bi=j}}lab[i]=bi}
+    const lab2=new Int16Array(N);const cnt=new Int16Array(C.length+1);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){cnt.fill(0);let best=lab[y*w+x],bc=0;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=w||Y>=h)continue;const l=lab[Y*w+X]+1;cnt[l]++;if(cnt[l]>bc){bc=cnt[l];best=l-1}}
+      lab2[y*w+x]=bc>=5?best:lab[y*w+x]}
+    lab=lab2;
+    const tot=new Array(C.length).fill(0),edge=new Array(C.length).fill(0);let ne=0;
+    for(let i=0;i<N;i++){const l=lab[i];if(l<0)continue;tot[l]++;const x=i%w,y=(i/w)|0;if(x===0||y===0||x===w-1||y===h-1){edge[l]++;ne++}}
+    const cols=C.map((c,j)=>({rgb:c,hex:hex2(c),share:tot[j]/N,edge:ne?edge[j]/ne:0,j})).filter(c=>c.share>.002).sort((a,b)=>b.share-a.share);
+    const names={};cols.forEach(c=>{const n=colorName(c.rgb);names[n]=(names[n]||0)+1;c.name=n.charAt(0).toUpperCase()+n.slice(1)+(names[n]>1?" "+names[n]:"");
+      const hs=d3.hsl(c.hex);c.on=c.edge<.25&&c.share<.6&&!(hs.s<.12&&(hs.l<.25||hs.l>.9));c.mode="auto"});
+    VZ.set(o.id,{w,h,lab,cols});renderVz(o);
+  });
+}
+function renderVz(o){
+  const box=$("#vzCols"),st=VZ.get(o.id);box.innerHTML="";$("#vzOpts").style.display=st?"":"none";if(!st)return;
+  const hd=document.createElement("p");hd.className="vz-p";hd.textContent="Spunta i colori da trasformare (lo sfondo e le scritte di solito no) e dai un nome a ognuno: diventerà la voce in legenda.";box.appendChild(hd);
+  st.cols.forEach(c=>{const r=document.createElement("div");r.className="vz-c";
+    r.innerHTML='<input type="checkbox"'+(c.on?" checked":"")+'><i style="background:'+c.hex+'"></i><input type="text" maxlength="60"><select><option value="auto">Automatico</option><option value="area">Aree</option><option value="line">Linee</option></select><small>'+(c.share*100).toFixed(c.share<.01?1:0)+'% dell’immagine</small>';
+    const [cb,tx,sl]=[r.querySelector("input[type=checkbox]"),r.querySelector("input[type=text]"),r.querySelector("select")];
+    tx.value=c.name;sl.value=c.mode;cb.onchange=()=>{c.on=cb.checked};tx.oninput=()=>{c.name=tx.value};sl.onchange=()=>{c.mode=sl.value};
+    box.appendChild(r)});
+}
+/* linea mediana di una forma sottile: i due lati del contorno tra i punti più lontani, mediati */
+function centerline(ring){
+  const n=ring.length,far=(i)=>{let b=0,bd=-1;for(let k=0;k<n;k++){const d=(ring[k][0]-ring[i][0])**2+(ring[k][1]-ring[i][1])**2;if(d>bd){bd=d;b=k}}return b};
+  const A=far(0),B=far(A),i0=Math.min(A,B),i1=Math.max(A,B);
+  const s1=ring.slice(i0,i1+1),s2=ring.slice(i1).concat(ring.slice(0,i0+1)).reverse();
+  const rs=(pts,m)=>{const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));const T=L[L.length-1]||1,o=[];let j=0;
+    for(let k=0;k<m;k++){const t=T*k/(m-1);while(j<L.length-2&&L[j+1]<t)j++;const u=(t-L[j])/((L[j+1]-L[j])||1);o.push([pts[j][0]+(pts[j+1][0]-pts[j][0])*u,pts[j][1]+(pts[j+1][1]-pts[j][1])*u])}return o};
+  if(s1.length<2||s2.length<2)return null;const m=Math.max(8,Math.min(200,Math.round(Math.max(s1.length,s2.length)))),a=rs(s1,m),b=rs(s2,m);
+  return a.map((p,k)=>[(p[0]+b[k][0])/2,(p[1]+b[k][1])/2]);
+}
+function vzMake(o){
+  const st=VZ.get(o.id);if(!st)return;const pick=st.cols.filter(c=>c.on);if(!pick.length){toast("Spunta almeno un colore");return}
+  const p1=P(o.a),p2=P(o.b);if(!p1||!p2)return;
+  const x0=Math.min(p1[0],p2[0]),y0=Math.min(p1[1],p2[1]),ww=Math.abs(p2[0]-p1[0]),hh=Math.abs(p2[1]-p1[1]);
+  const {w,h,lab}=st,det=+$("#vzDet").value,minA=w*h*[0,.00004,.00012,.0004][det],maxPts=[0,160,90,45][det];
+  const toGeo=pt=>{const g=proj.invert([x0+pt[0]/w*ww,y0+pt[1]/h*hh]);return g&&isFinite(g[0])&&isFinite(g[1])?[+g[0].toFixed(4),+g[1].toFixed(4)]:null};
+  pushH();S.groups=S.groups||[];
+  const root={id:"g"+(S.nid++),name:"Mappa da immagine",open:true};S.groups.push(root);
+  let nA=0,nL=0;
+  pick.forEach(c=>{
+    const vals=new Float64Array(w*h);for(let i=0;i<w*h;i++)vals[i]=lab[i]===c.j?1:0;
+    const mp=d3.contours().size([w,h]).thresholds([.5])(vals)[0];if(!mp)return;
+    const stroke=d3.color(c.hex).darker(.7).formatHex(),name=(c.name||"Area").trim()||"Area";
+    const cg={id:"g"+(S.nid++),name,open:false,p:root.id};let k=0;
+    const outers=mp.coordinates.map(pl=>pl[0]);
+    mp.coordinates.forEach((poly,pi)=>{
+      const ring=poly[0];if(!ring||ring.length<4)return;
+      /* isole dentro i buchi di un'altra forma dello stesso colore (es. l'interno di una lettera): si saltano */
+      if(outers.some((o2,j)=>j!==pi&&o2.length>3&&ringIn(o2,ring[0][0]+.01,ring[0][1]+.01)))return;
+      let a=0,per=0;for(let i=0;i<ring.length-1;i++){a+=ring[i][0]*ring[i+1][1]-ring[i+1][0]*ring[i][1];per+=Math.hypot(ring[i+1][0]-ring[i][0],ring[i+1][1]-ring[i][1])}a=Math.abs(a)/2;
+      const thick=per?2*a/per:0,elong=a?per*per/a:0;
+      const isLine=c.mode==="line"||(c.mode==="auto"&&per>40&&elong>60&&thick<Math.max(2.6,.03*Math.min(w,h)));
+      if(isLine){
+        if(per<30)return;
+        const cl=centerline(ring.slice(0,-1));if(!cl)return;const pts=simplifyRing(cl,maxPts).map(toGeo).filter(Boolean);if(pts.length<2)return;
+        S.ann.push({id:S.nid++,t:"line",pts,c:c.hex,w:Math.max(1,Math.min(8,+(thick*ww/w).toFixed(1))),dash:false,arrow:"none",curve:false,g:cg.id,nm:name+" "+(++k)});nL++;
+        S.legend.labels["line:"+c.hex+":0:none"]=S.legend.labels["line:"+c.hex+":0:none"]||name;
+      }else{
+        if(c.mode!=="area"&&a<minA)return;if(a<minA/3)return;
+        const pts=simplifyRing(ring.slice(0,-1),maxPts).map(toGeo).filter(Boolean);if(pts.length<3)return;
+        S.ann.push({id:S.nid++,t:"area",pts,c:stroke,w:.8,dash:false,curve:false,fo:85,fc:c.hex,fs:"solid",ns:false,mask:{type:"none",ids:[]},g:cg.id,nm:name+" "+(++k)});nA++;
+        S.legend.labels["area:"+stroke+":"+c.hex+":solid"]=name;
+      }
+    });
+    if(k)S.groups.push(cg);
+  });
+  if(!nA&&!nL){toast("Non ho trovato forme abbastanza grandi: prova un dettaglio più alto");return}
+  if($("#vzHide").checked)o.hide=true;
+  S.legend.show=true;
+  select(null);fullRender();afterChange();
+  toast(nA+(nA===1?" area":" aree")+" e "+nL+(nL===1?" linea":" linee")+" create: si modificano come quelle disegnate a mano");
+}
+$("#vzHalf").onclick=()=>{const o=sel();if(!o||o.t!=="img")return;pushH();o.op=50;$("#oop").value=50;drawAnn();afterChange()};
+$("#vzScan").onclick=()=>{const o=sel();if(!o||o.t!=="img")return;$("#vzScan").textContent="Analizzo…";vzScan(o);setTimeout(()=>{$("#vzScan").textContent="Trova i colori"},300)};
+$("#vzMake").onclick=()=>{const o=sel();if(o&&o.t==="img")vzMake(o)};
 
 /* elenco oggetti */
 
@@ -4209,7 +4343,7 @@ function openExternal(tab){
     cancelAnimationFrame(raf);
     const titles={defacto:["Territori de facto","Stati non riconosciuti, territori occupati e confini contesi, pronti da aggiungere alla tua carta. Ogni area diventa una categoria e ogni nome un testo: puoi cambiare tutto."],
       ucraina:["Guerra in Ucraina","Mappe del conflitto da aggiungere alla carta, con la fonte indicata."],
-      file:["Importa un file","Aree, linee e punti di un file GeoJSON o KML diventano oggetti modificabili; un'immagine viene sovrapposta alla carta."]}[cur];
+      file:["Importa un file","Aree, linee e punti di un file GeoJSON o KML diventano oggetti modificabili; un'immagine (anche una tua mappa in PNG o JPG) si allinea alla carta e, dal pannello «Rendi modificabile», i suoi colori diventano aree e linee modificabili."]}[cur];
     extOv.innerHTML=`<div class="wz-in"><div class="wz-top"><div class="wz-brand">Aggiungi mappe esterne</div><button class="pbtn" id="extClose">Chiudi</button></div>
       <ol class="wz-steps wz-tabs" role="tablist">${TABS.map(([k,n])=>`<li role="tab" tabindex="0" data-k="${k}" class="${k===cur?"on":""}" aria-selected="${k===cur}">${n}</li>`).join("")}</ol>
       <h2>${titles[0]}</h2><div class="wz-body"></div></div>`;
