@@ -55,7 +55,8 @@
         "attualita"
       ]
     },
-    "channel": "Festa Scienza Filosofia"
+    "channel": "Festa Scienza Filosofia",
+    "presentazione": false
   },
   {
     "id": 4,
@@ -73,7 +74,8 @@
         "teoria"
       ]
     },
-    "channel": "Festival del Medioevo"
+    "channel": "Festival del Medioevo",
+    "presentazione": false
   },
   {
     "id": 5,
@@ -113,7 +115,8 @@
         "attualita"
       ]
     },
-    "channel": "L'anticonformista"
+    "channel": "L'anticonformista",
+    "presentazione": false
   },
   {
     "id": 7,
@@ -346,7 +349,8 @@
         "attualita"
       ]
     },
-    "channel": "San Marino RTV"
+    "channel": "San Marino RTV",
+    "presentazione": false
   },
   {
     "id": 20,
@@ -710,7 +714,8 @@
         "attualita"
       ]
     },
-    "channel": "San Marino RTV"
+    "channel": "San Marino RTV",
+    "presentazione": false
   },
   {
     "id": 37,
@@ -1494,7 +1499,8 @@
         "Teoria"
       ]
     },
-    "channel": "Rinascimento Culturale"
+    "channel": "Rinascimento Culturale",
+    "presentazione": false
   },
   {
     "id": 74,
@@ -1514,7 +1520,8 @@
         "Teoria"
       ]
     },
-    "channel": "Campacavallo"
+    "channel": "Campacavallo",
+    "presentazione": false
   },
   {
     "id": 75,
@@ -2893,7 +2900,8 @@
         "teoria"
       ]
     },
-    "channel": "Limes Rivista Italiana di Geopolitica"
+    "channel": "Limes Rivista Italiana di Geopolitica",
+    "presentazione": false
   },
   {
     "id": 147,
@@ -3670,7 +3678,8 @@
     "date": "2025-11-12",
     "tags": {
       "format": [
-        "Incontro"
+        "Incontro",
+        "Presentazione libro"
       ],
       "argomento": [
         "Panoramica"
@@ -3679,7 +3688,11 @@
         "attualita"
       ]
     },
-    "channel": "Pupia News"
+    "channel": "Pupia News",
+    "presentazione": {
+      "libro": "Il destino dei popoli",
+      "autore": "Dario Fabbri"
+    }
   },
   {
     "id": 189,
@@ -4091,7 +4104,8 @@
         "teoria"
       ]
     },
-    "channel": "Festival delle città del Medioevo"
+    "channel": "Festival delle città del Medioevo",
+    "presentazione": false
   },
   {
     "id": 213,
@@ -4100,7 +4114,8 @@
     "date": "2024-12-04",
     "tags": {
       "format": [
-        "Incontro"
+        "Incontro",
+        "Presentazione libro"
       ],
       "argomento": [
         ""
@@ -4109,7 +4124,11 @@
         "teoria"
       ]
     },
-    "channel": "Fondazione Circolo dei lettori"
+    "channel": "Fondazione Circolo dei lettori",
+    "presentazione": {
+      "libro": "Sotto la pelle del mondo",
+      "autore": "Dario Fabbri"
+    }
   },
   {
     "id": 214,
@@ -4127,7 +4146,8 @@
         "teoria"
       ]
     },
-    "channel": "Festa Scienza Filosofia"
+    "channel": "Festa Scienza Filosofia",
+    "presentazione": false
   },
   {
     "id": 215,
@@ -4693,7 +4713,8 @@
         "attualita"
       ]
     },
-    "channel": "Rai"
+    "channel": "Rai",
+    "presentazione": false
   },
   {
     "id": 246,
@@ -4711,7 +4732,8 @@
         "attualita"
       ]
     },
-    "channel": "Rai"
+    "channel": "Rai",
+    "presentazione": false
   },
   {
     "id": 247,
@@ -4729,7 +4751,8 @@
         "attualita"
       ]
     },
-    "channel": "Matteo Cavezzali - Altre Storie"
+    "channel": "Matteo Cavezzali - Altre Storie",
+    "presentazione": false
   },
   {
     "id": 248,
@@ -5123,7 +5146,8 @@
     "date": "2025-07-06",
     "tags": {
       "format": [
-        "Incontro"
+        "Incontro",
+        "Presentazione libro"
       ],
       "argomento": [
         "Etnocentrismo",
@@ -5134,7 +5158,11 @@
         "teoria"
       ]
     },
-    "channel": "ItalyPost"
+    "channel": "ItalyPost",
+    "presentazione": {
+      "libro": "Sotto la pelle del mondo",
+      "autore": "Dario Fabbri"
+    }
   },
   {
     "id": 268,
@@ -6067,7 +6095,8 @@
     "date": "2024-10-19",
     "tags": {
       "format": [
-        "Intervista"
+        "Intervista",
+        "Presentazione libro"
       ],
       "argomento": [
         "Panoramica"
@@ -6076,7 +6105,11 @@
         "attualita"
       ]
     },
-    "channel": "Conversazioni sul Futuro"
+    "channel": "Conversazioni sul Futuro",
+    "presentazione": {
+      "libro": "Sotto la pelle del mondo",
+      "autore": "Dario Fabbri"
+    }
   },
   {
     "id": 320,
@@ -7185,7 +7218,8 @@
     "date": "2026-06-08",
     "tags": {
       "format": [
-        "Intervista"
+        "Intervista",
+        "Presentazione libro"
       ],
       "argomento": [
         "Panoramica"
@@ -7194,7 +7228,11 @@
         "attualità"
       ]
     },
-    "channel": "Urania News"
+    "channel": "Urania News",
+    "presentazione": {
+      "libro": "Il destino dei popoli",
+      "autore": "Dario Fabbri"
+    }
   },
   {
     "id": 418,
@@ -7221,14 +7259,19 @@
     "date": "2026-05-12",
     "tags": {
       "format": [
-        "Incontro"
+        "Incontro",
+        "Presentazione libro"
       ],
       "argomento": [
         "Panoramica"
       ],
       "categoria": []
     },
-    "channel": "Palazzo Ducale"
+    "channel": "Palazzo Ducale",
+    "presentazione": {
+      "libro": "Il destino dei popoli",
+      "autore": "Dario Fabbri"
+    }
   },
   {
     "id": 421,
@@ -7275,7 +7318,8 @@
     "date": "2026-07-17",
     "tags": {
       "format": [
-        "Intervista"
+        "Intervista",
+        "Presentazione libro"
       ],
       "argomento": [
         "Panoramica"
@@ -7284,7 +7328,11 @@
         "attualità"
       ]
     },
-    "channel": "Cosmo Polis Media"
+    "channel": "Cosmo Polis Media",
+    "presentazione": {
+      "libro": "Il destino dei popoli",
+      "autore": "Dario Fabbri"
+    }
   },
   {
     "id": 432,
@@ -7902,7 +7950,8 @@
         "attualità"
       ]
     },
-    "channel": "Fondazione Giuseppe e Adele Baracchi"
+    "channel": "Fondazione Giuseppe e Adele Baracchi",
+    "presentazione": false
   },
   {
     "id": 474,
@@ -7966,7 +8015,8 @@
     "date": "2026-07-01",
     "tags": {
       "format": [
-        "Incontro"
+        "Incontro",
+        "Presentazione libro"
       ],
       "argomento": [
         "Consigliato",
@@ -7982,7 +8032,11 @@
         "teoria"
       ]
     },
-    "channel": "Festival del Medioevo"
+    "channel": "Festival del Medioevo",
+    "presentazione": {
+      "libro": "Il destino dei popoli",
+      "autore": "Dario Fabbri"
+    }
   },
   {
     "id": 482,
@@ -8183,7 +8237,8 @@
       "categoria": [
         "attualità"
       ]
-    }
+    },
+    "presentazione": false
   },
   {
     "id": 502,
@@ -8244,7 +8299,8 @@
       ],
       "argomento": [],
       "categoria": []
-    }
+    },
+    "presentazione": false
   },
   {
     "id": 508,
@@ -8298,12 +8354,17 @@
     "date": "2026-11-28",
     "tags": {
       "format": [
-        "Incontro"
+        "Incontro",
+        "Presentazione libro"
       ],
       "argomento": [],
       "categoria": [
         "teoria"
       ]
+    },
+    "presentazione": {
+      "libro": "La fine della fine della storia",
+      "autore": "Gabriele Segre"
     }
   },
   {
@@ -8314,7 +8375,8 @@
     "date": "2026-11-29",
     "tags": {
       "format": [
-        "Incontro"
+        "Incontro",
+        "Presentazione libro"
       ],
       "argomento": [
         "USA",
@@ -8323,6 +8385,10 @@
       "categoria": [
         "teoria"
       ]
+    },
+    "presentazione": {
+      "libro": "L'impero e il diluvio",
+      "autore": "Dario Fabbri"
     }
   },
   {
@@ -8412,36 +8478,6 @@
     }
   },
   {
-    "id": 532,
-    "title": "Atlante geopolitico dei Popoli di Dario Fabbri",
-    "url": "https://www.youtube.com/embed/mzNiuP6LF54",
-    "channel": "giovanni riefolo",
-    "date": "2026-12-02",
-    "tags": {
-      "format": [
-        "Incontro"
-      ],
-      "argomento": [],
-      "categoria": []
-    },
-    "pending": true
-  },
-  {
-    "id": 533,
-    "title": "Audiolibro: Geopolitica umana - Dario Fabbri Audiolibro - Geopolitica umana Audiolibro",
-    "url": "https://www.youtube.com/embed/TlcHeqCNaOQ",
-    "channel": "AudioWorld",
-    "date": "2026-12-12",
-    "tags": {
-      "format": [
-        "Incontro"
-      ],
-      "argomento": [],
-      "categoria": []
-    },
-    "pending": true
-  },
-  {
     "id": 534,
     "title": "Le crisi internazionali, l&#39;avanzata delle destre: l&#39;intervista a Dario Fabbri",
     "url": "https://www.youtube.com/embed/UhSfSdtVF9w",
@@ -8451,9 +8487,12 @@
       "format": [
         "TV"
       ],
-      "argomento": [],
-      "categoria": []
-    },
-    "pending": true
+      "argomento": [
+        "USA"
+      ],
+      "categoria": [
+        "attualità"
+      ]
+    }
   }
 ]

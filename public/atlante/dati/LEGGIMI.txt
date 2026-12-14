@@ -1,0 +1,8 @@
+gasdotti-gem.json
+Copia ridotta (tracciati semplificati, solo i progetti in funzione, in costruzione
+e in progetto) del Global Gas Infrastructure Tracker di Global Energy Monitor,
+versione del 20 dicembre 2024.
+Licenza: Creative Commons Attribution 4.0 International (CC BY 4.0).
+Fonte: Global Energy Monitor, https://globalenergymonitor.org/projects/global-gas-infrastructure-tracker/
+Formato: p = [nome, stato (0 in funzione, 1 in costruzione, 2 in progetto), [[lon,lat],...]],
+         t = [nome, stato, lon, lat, 1 se terminale di esportazione]
