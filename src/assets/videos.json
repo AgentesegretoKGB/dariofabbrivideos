@@ -4728,7 +4728,8 @@
         "attualita"
       ]
     },
-    "channel": "Rai"
+    "channel": "Rai",
+    "presentazione": false
   },
   {
     "id": 247,
