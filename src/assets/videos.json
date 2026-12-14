@@ -7205,7 +7205,8 @@
     "date": "2026-06-08",
     "tags": {
       "format": [
-        "Intervista"
+        "Intervista",
+        "Presentazione libro"
       ],
       "argomento": [
         "Panoramica"
@@ -7214,7 +7215,11 @@
         "attualità"
       ]
     },
-    "channel": "Urania News"
+    "channel": "Urania News",
+    "presentazione": {
+      "libro": "Il destino dei popoli",
+      "autore": "Dario Fabbri"
+    }
   },
   {
     "id": 418,
