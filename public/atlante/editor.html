@@ -4016,7 +4016,13 @@ function applyFront(fd,res){
   res.con.forEach(poly=>feats.push({type:"Feature",properties:{fill:FRONT_COL.con,stroke:FRONT_COL.con,"fill-opacity":.7,zona:"contesa"},geometry:{type:"Polygon",coordinates:[poly[0]]}}));
   res.lines.forEach(l=>feats.push({type:"Feature",properties:{stroke:FRONT_COL.line,"stroke-width":2.6},geometry:{type:"LineString",coordinates:l}}));
   const objs=geoToObjects({type:"FeatureCollection",features:feats},FRONT_COL.occ);
-  objs.forEach((o,i)=>{o.id=S.nid++;delete o.name;if(o.t==="area"){o.w=.5;if(o.fc===FRONT_COL.con)o.fs="hatch"}S.ann.push(o)});
+  S.groups=S.groups||[];const fg={id:"g"+(S.nid++),name:"Guerra in Ucraina ("+when+")",open:false};S.groups.push(fg);
+  const nOf={};
+  objs.forEach(o=>{o.id=S.nid++;delete o.name;o.g=fg.id;
+    if(o.pts)o.pts=simplifyRing(o.pts,150);
+    if(o.t==="area"){o.w=.5;if(o.fc===FRONT_COL.con)o.fs="hatch"}
+    const base=o.t==="line"?"Linea del fronte":o.fc===FRONT_COL.con?"Zona contesa":"Occupato dalla Russia";nOf[base]=(nOf[base]||0)+1;o.nm=base+" "+nOf[base];
+    S.ann.push(o)});
   const L=S.legend;
   L.labels["area:"+FRONT_COL.occ+":"+FRONT_COL.occ+":solid"]="Occupato dalla Russia";
   L.labels["area:"+FRONT_COL.con+":"+FRONT_COL.con+":hatch"]="Zona contesa";
@@ -4048,25 +4054,48 @@ function fitToGeo(geo){
   setTransform({k,x:W/2-k*(b[0][0]+b[1][0])/2,y:H/2-k*(b[0][1]+b[1][1])/2});
 }
 function setSource(txt){if(!txt)return;S.source=txt;$("#source").value=txt}
+/* semplifica un anello (Douglas-Peucker) per avere pochi vertici comodi da trascinare, senza perdere la forma */
+function simplifyRing(r,maxPts){
+  const n=r.length;if(n<=12)return r;
+  const xs=r.map(c=>c[0]),ys=r.map(c=>c[1]),diag=Math.hypot(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))||1;
+  const dp=tol=>{const keep=new Uint8Array(n);keep[0]=keep[n-1]=1;const st=[[0,n-1]];
+    while(st.length){const [i,j]=st.pop();let md=0,mi=-1;const a=r[i],b=r[j],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);
+      for(let k=i+1;k<j;k++){const p=r[k];const d=L?Math.abs(dy*p[0]-dx*p[1]+b[0]*a[1]-b[1]*a[0])/L:Math.hypot(p[0]-a[0],p[1]-a[1]);if(d>md){md=d;mi=k}}
+      if(mi>=0&&md>tol){keep[mi]=1;st.push([i,mi],[mi,j])}}
+    return r.filter((c,i)=>keep[i])};
+  let tol=diag*.004,out=dp(tol);
+  while(out.length>maxPts&&tol<diag){tol*=1.5;out=dp(tol)}
+  return out.length>=4?out:r;
+}
 function applyPreset(pr){
   pushH();
   const isNew=S.title==="Titolo della carta";
   if(S.view!==pr.view){S.view=pr.view;$("#view").value=pr.view}
-  const fs=presetFeats(pr);
+  const fs=presetFeats(pr),nice=n=>n.charAt(0).toUpperCase()+n.slice(1);
+  /* ogni territorio diventa un'area vera (poligono con vertici modificabili), raggruppata per categoria */
+  S.groups=S.groups||[];
+  const root={id:"g"+(S.nid++),name:pr.title,open:true};S.groups.push(root);
+  const areas=[];
   pr.cats.forEach(c=>{
-    const id="k"+(nextCat++);S.cats.push({id,name:c.name,color:c.color,hatch:false});
-    fs.filter(f=>c.ids.indexOf(f.properties.n)>=0).forEach(f=>{S.fills.contested[f.properties.id]=id});
+    const stroke=d3.color(c.color).darker(.8).formatHex();
+    const cg={id:"g"+(S.nid++),name:c.name,open:false,p:root.id};S.groups.push(cg);
+    fs.filter(f=>c.ids.indexOf(f.properties.n)>=0).forEach(f=>{
+      const objs=geoToObjects({type:"FeatureCollection",features:[{type:"Feature",properties:{fill:c.color,stroke,"fill-opacity":.85},geometry:f.geometry}]},c.color);
+      objs.filter(o=>o.t==="area").forEach((o,i,arr)=>{o.id=S.nid++;delete o.name;o.pts=simplifyRing(o.pts,60);o.nm=nice(f.properties.n)+(arr.length>1?" ("+(i+1)+")":"");o.w=.8;o.g=cg.id;S.ann.push(o);areas.push(o)});
+    });
+    S.legend.labels["area:"+stroke+":"+c.color+":solid"]=c.name;
   });
   /* nomi come testi modificabili, uno per territorio */
+  const tg={id:"g"+(S.nid++),name:"Nomi",open:false,p:root.id};S.groups.push(tg);
   const seen=new Set();
   fs.forEach(f=>{const n=f.properties.n;if(seen.has(n))return;seen.add(n);
     const ll=d3.geoCentroid(mainPoly(f));if(!ll||!isFinite(ll[0]))return;
-    const o={id:S.nid++,t:"text",p:ll,text:n.charAt(0).toUpperCase()+n.slice(1),s:12,c:""};TEXT_KEYS.forEach(k=>{o[k]=TXA_DEF[k]});o.c=S.colors.text;o.s=12;S.ann.push(o)});
+    const o={id:S.nid++,t:"text",p:ll,text:nice(n),s:12,c:"",g:tg.id};TEXT_KEYS.forEach(k=>{o[k]=TXA_DEF[k]});o.c=S.colors.text;o.s=12;S.ann.push(o)});
   if(isNew){S.title=pr.title;S.subtitle=pr.subtitle;S.show.ti=true;$("#title").value=S.title;$("#subtitle").value=S.subtitle}
   setSource(NE_SRC);
   S.legend.show=true;
   syncUI();fullRender();fitToGeo({type:"FeatureCollection",features:fs});afterChange();
-  toast("Mappa aggiunta: categorie, colori e nomi si modificano come tutto il resto");
+  toast(areas.length+" aree aggiunte: ogni territorio è un poligono con vertici modificabili, come quelli disegnati a mano");
 }
 /* --- importazione di file --- */
 function closeRing(r){const a=r[0],b=r[r.length-1];return (a[0]===b[0]&&a[1]===b[1])?r:r.concat([a])}
