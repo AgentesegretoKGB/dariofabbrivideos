@@ -27,11 +27,14 @@ jobs:
       - name: Scarica nuove trascrizioni
         run: node scripts/fetch-transcripts.mjs
 
+      - name: Ricalcola i candidati «presentazione di un libro»
+        run: node scripts/find-book-presentations.mjs
+
       - name: Commit ed eventuale push
         run: |
           git config user.name "fabbri-videos-bot"
           git config user.email "actions@github.com"
-          git add transcripts/
+          git add transcripts/ src/assets/presentazioni-candidati.json
           if git diff --cached --quiet; then
             echo "Nessuna nuova trascrizione, nulla da salvare."
           else

@@ -24,10 +24,14 @@
       <button type="button" role="tab" [attr.aria-selected]="tab === 'minigiochi'" [class.is-on]="tab === 'minigiochi'" (click)="tab = 'minigiochi'">Minigiochi</button>
       <button type="button" role="tab" [attr.aria-selected]="tab === 'calendario'" [class.is-on]="tab === 'calendario'" (click)="tab = 'calendario'">Calendario</button>
       <button type="button" role="tab" [attr.aria-selected]="tab === 'liste'" [class.is-on]="tab === 'liste'" (click)="tab = 'liste'">Liste</button>
+      <button type="button" role="tab" [attr.aria-selected]="tab === 'libri'" [class.is-on]="tab === 'libri'" (click)="tab = 'libri'">Libri</button>
       <button type="button" role="tab" [attr.aria-selected]="tab === 'email'" [class.is-on]="tab === 'email'" (click)="tab = 'email'">Email</button>
     </div>
   }
 
+  @if (unlocked && tab === 'libri') {
+    <app-admin-books [password]="passwordInput"></app-admin-books>
+  }
   @if (unlocked && tab === 'email') {
     <app-admin-newsletter />
   }

@@ -7,6 +7,7 @@ import { AdminMinigamesComponent } from './admin-minigames.component';
 import { AdminCalendarComponent } from './admin-calendar.component';
 import { AdminListsComponent } from './admin-lists.component';
 import { AdminNewsletterComponent } from './admin-newsletter.component';
+import { AdminBooksComponent } from './admin-books.component';
 import { MgEvent, MinigameService } from '../minigames/minigame.service';
 import { shortLabel } from '../minigames/format';
 import { IconComponent } from '../shared/icon.component';
@@ -28,14 +29,14 @@ const REVIEW_PASSWORD = 'R3visione';
 @Component({
   selector: 'app-review',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, SafeUrlPipe, AdminMinigamesComponent, AdminCalendarComponent, AdminListsComponent, AdminNewsletterComponent, IconComponent],
+  imports: [CommonModule, FormsModule, HttpClientModule, SafeUrlPipe, AdminMinigamesComponent, AdminCalendarComponent, AdminListsComponent, AdminNewsletterComponent, AdminBooksComponent, IconComponent],
   templateUrl: './review.component.html',
   styleUrls: ['./review.component.css']
 })
 export class ReviewComponent implements OnInit {
   constructor(private http: HttpClient, private mg: MinigameService) {}
 
-  tab: 'video' | 'minigiochi' | 'calendario' | 'liste' | 'email' = 'video';
+  tab: 'video' | 'minigiochi' | 'calendario' | 'liste' | 'libri' | 'email' = 'video';
 
   // ----- collegamento video → evento minigioco -----
   mgAdmin = false;

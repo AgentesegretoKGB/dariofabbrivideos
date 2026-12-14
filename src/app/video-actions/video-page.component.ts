@@ -32,6 +32,7 @@ import { VideoActionsPanelComponent } from './video-actions-panel.component';
         </div>
         <h1 class="vp__title">{{ v.title }}</h1>
         <p class="vp__meta">{{ meta(v) }}</p>
+        @if (v.book; as b) { <p class="vp__book">Presentazione del libro <cite>«{{ b.libro }}»</cite>@if (b.autore) { di {{ b.autore }} }</p> }
         <div class="vp__avg"><app-stars-summary type="video" [itemId]="v.youtubeId!" [showComments]="false" [minimal]="true" [interactive]="true" /></div>
 
         <app-video-actions-panel [video]="v" />
@@ -44,6 +45,8 @@ import { VideoActionsPanelComponent } from './video-actions-panel.component';
   `,
   styles: [`
     .vp { max-width: 760px; margin: 0 auto var(--space-8, 48px); display: grid; gap: 14px; }
+    .vp__book { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+    .vp__book cite { font-style: normal; font-weight: 700; color: var(--ink); }
     .vp-note { text-align: center; color: var(--subtle); margin: 40px 0; }
     .vp__yt { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 12px 8px; background: linear-gradient(transparent, rgba(0,0,0,.6)); color: rgba(255,255,255,.85); font-size: 12px; text-align: center; pointer-events: none; }
     .vp__player { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #141212; }
