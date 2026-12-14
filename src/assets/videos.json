@@ -711,7 +711,8 @@
         "attualita"
       ]
     },
-    "channel": "San Marino RTV"
+    "channel": "San Marino RTV",
+    "presentazione": false
   },
   {
     "id": 37,
