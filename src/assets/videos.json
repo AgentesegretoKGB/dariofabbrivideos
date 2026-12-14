@@ -8323,14 +8323,18 @@
     "date": "2026-11-28",
     "tags": {
       "format": [
-        "Incontro"
+        "Incontro",
+        "Presentazione libro"
       ],
       "argomento": [],
       "categoria": [
         "teoria"
       ]
     },
-    "presentazione": false
+    "presentazione": {
+      "libro": "La fine della fine della storia",
+      "autore": "Gabriele Segre"
+    }
   },
   {
     "id": 514,
