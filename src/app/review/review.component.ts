@@ -6,6 +6,7 @@ import { SafeUrlPipe } from '../catalog/safe-url.pipe';
 import { AdminMinigamesComponent } from './admin-minigames.component';
 import { AdminCalendarComponent } from './admin-calendar.component';
 import { AdminListsComponent } from './admin-lists.component';
+import { AdminNewsletterComponent } from './admin-newsletter.component';
 import { MgEvent, MinigameService } from '../minigames/minigame.service';
 import { shortLabel } from '../minigames/format';
 import { IconComponent } from '../shared/icon.component';
@@ -27,14 +28,14 @@ const REVIEW_PASSWORD = 'R3visione';
 @Component({
   selector: 'app-review',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, SafeUrlPipe, AdminMinigamesComponent, AdminCalendarComponent, AdminListsComponent, IconComponent],
+  imports: [CommonModule, FormsModule, HttpClientModule, SafeUrlPipe, AdminMinigamesComponent, AdminCalendarComponent, AdminListsComponent, AdminNewsletterComponent, IconComponent],
   templateUrl: './review.component.html',
   styleUrls: ['./review.component.css']
 })
 export class ReviewComponent implements OnInit {
   constructor(private http: HttpClient, private mg: MinigameService) {}
 
-  tab: 'video' | 'minigiochi' | 'calendario' | 'liste' = 'video';
+  tab: 'video' | 'minigiochi' | 'calendario' | 'liste' | 'email' = 'video';
 
   // ----- collegamento video → evento minigioco -----
   mgAdmin = false;
@@ -141,7 +142,7 @@ export class ReviewComponent implements OnInit {
   buildEmbedUrl(url?: string): string {
     const id = this.extractId(url);
     if (!id) return '';
-    return `https://www.youtube.com/embed/${id}?rel=0&modestbranding=1`;
+    return `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1`;
   }
 
   buildWatchUrl(url?: string): string {

@@ -26,6 +26,7 @@ import { VideoActionsPanelComponent } from './video-actions-panel.component';
             <button type="button" class="vp__poster" (click)="playing.set(true)" [attr.aria-label]="'Riproduci ' + v.title">
               @if (v.poster) { <img [src]="v.poster" alt="" decoding="async" /> }
               <span class="vp__play" aria-hidden="true">▶</span>
+              <span class="vp__yt">Premendo play il video viene caricato da YouTube</span>
             </button>
           }
         </div>
@@ -44,6 +45,7 @@ import { VideoActionsPanelComponent } from './video-actions-panel.component';
   styles: [`
     .vp { max-width: 760px; margin: 0 auto var(--space-8, 48px); display: grid; gap: 14px; }
     .vp-note { text-align: center; color: var(--subtle); margin: 40px 0; }
+    .vp__yt { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 12px 8px; background: linear-gradient(transparent, rgba(0,0,0,.6)); color: rgba(255,255,255,.85); font-size: 12px; text-align: center; pointer-events: none; }
     .vp__player { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #141212; }
     .vp__player iframe, .vp__poster { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
     .vp__poster { padding: 0; background: #141212; cursor: pointer; }
@@ -78,5 +80,5 @@ export class VideoPageComponent implements OnInit {
   }
 
   meta(v: CatalogVideo) { return [v.channel, v.formats.join(', '), v.dateLabel].filter(Boolean).join(' · '); }
-  embed(v: CatalogVideo) { return `https://www.youtube.com/embed/${v.youtubeId}?autoplay=1&rel=0&modestbranding=1`; }
+  embed(v: CatalogVideo) { return `https://www.youtube-nocookie.com/embed/${v.youtubeId}?autoplay=1&rel=0&modestbranding=1`; }
 }

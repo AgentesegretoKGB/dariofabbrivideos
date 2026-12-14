@@ -249,7 +249,7 @@ export class TranscriptsComponent implements OnInit {
     } else {
       this.playing = { key: r.key, start };
       this.ytReady = null;
-      this.playSrc = `https://www.youtube.com/embed/${r.videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&start=${start}&origin=${encodeURIComponent(location.origin)}`;
+      this.playSrc = `https://www.youtube-nocookie.com/embed/${r.videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&start=${start}&origin=${encodeURIComponent(location.origin)}`;
     }
     // se il player non è visibile (periodi lunghi, telefono) lo riporto in vista
     setTimeout(() => {

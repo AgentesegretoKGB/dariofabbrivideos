@@ -551,3 +551,8 @@ a { text-decoration-color: var(--rv-violet); }
   box-shadow: 0 2px 8px rgba(20, 12, 10, .08); cursor: pointer; text-decoration: none; transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease; }
 .app-backbtn:hover { transform: translateX(-2px); box-shadow: 0 4px 14px rgba(20, 12, 10, .14); }
 .app-backbtn:focus-visible { outline: 3px solid var(--rv-red, #e2523e); outline-offset: 2px; }
+
+/* Link legale nel footer */
+.fc-footer__legal { margin: var(--space-5, 20px) 0 0; font-size: 13px; }
+.fc-footer__legal a { color: inherit; opacity: .7; text-decoration: underline; }
+.fc-footer__legal a:hover { opacity: 1; }

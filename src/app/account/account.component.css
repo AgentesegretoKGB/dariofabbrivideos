@@ -62,3 +62,6 @@
 .app-acc-card > .app-acc-msg { margin: 0 0 var(--space-4); }
 .app-acc-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); }
 @media (max-width: 639px) { .app-acc-actions .fc-btn { flex: 1 1 100%; } }
+
+.app-acc-legal { margin: var(--space-5) 0 0; font-size: 13px; line-height: 19px; color: var(--muted); }
+.app-acc-legal a { color: var(--ink); }
