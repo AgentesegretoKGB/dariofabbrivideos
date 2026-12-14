@@ -281,7 +281,7 @@ export class CatalogComponent implements OnInit {
 
   buildEmbedUrl(url?: string): string {
     const id = youtubeId(url);
-    return id ? `https://www.youtube.com/embed/${id}?autoplay=1&rel=0&modestbranding=1` : '';
+    return id ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1` : '';
   }
   playVideo(v: Video) { this.playingId = v.id; }
   stopVideo() { this.playingId = null; }

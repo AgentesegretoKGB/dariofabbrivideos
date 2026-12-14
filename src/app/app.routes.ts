@@ -48,6 +48,14 @@ export const routes: Routes = [
     loadComponent: () => import('./video-actions/list-page.component').then(m => m.ListPageComponent)
   },
   {
+    path: 'privacy',
+    loadComponent: () => import('./legal/privacy.component').then(m => m.PrivacyComponent)
+  },
+  {
+    path: 'disiscriviti',
+    loadComponent: () => import('./legal/unsubscribe.component').then(m => m.UnsubscribeComponent)
+  },
+  {
     path: 'calendario',
     loadComponent: () => import('./calendar/calendar.component').then(m => m.CalendarComponent)
   },
