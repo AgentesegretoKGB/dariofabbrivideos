@@ -6072,7 +6072,8 @@
     "date": "2024-10-19",
     "tags": {
       "format": [
-        "Intervista"
+        "Intervista",
+        "Presentazione libro"
       ],
       "argomento": [
         "Panoramica"
@@ -6081,7 +6082,11 @@
         "attualita"
       ]
     },
-    "channel": "Conversazioni sul Futuro"
+    "channel": "Conversazioni sul Futuro",
+    "presentazione": {
+      "libro": "Sotto la pelle del mondo",
+      "autore": "Dario Fabbri"
+    }
   },
   {
     "id": 320,
