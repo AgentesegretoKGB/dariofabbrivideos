@@ -5133,7 +5133,8 @@
     "date": "2025-07-06",
     "tags": {
       "format": [
-        "Incontro"
+        "Incontro",
+        "Presentazione libro"
       ],
       "argomento": [
         "Etnocentrismo",
@@ -5144,7 +5145,11 @@
         "teoria"
       ]
     },
-    "channel": "ItalyPost"
+    "channel": "ItalyPost",
+    "presentazione": {
+      "libro": "Sotto la pelle del mondo",
+      "autore": "Dario Fabbri"
+    }
   },
   {
     "id": 268,
