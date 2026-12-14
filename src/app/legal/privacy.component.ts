@@ -2,9 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BackButtonComponent } from '../shared/back-button.component';
 
-// ⚠️ Da completare con i dati veri prima di pubblicare.
-const TITOLARE = '[Nome e cognome del titolare]';
-const CONTATTO = '[email di contatto]';
+// Titolare: quando c'è, scrivere qui nome e cognome (il GDPR chiede l'identità del titolare).
+const TITOLARE = '';
+const CONTATTO = 'dariofabbri.catalogovideo@gmail.com';
 const AGGIORNATA = '14 dicembre 2026';
 
 /** Informativa privacy e cookie (art. 13 GDPR). */
@@ -22,7 +22,7 @@ const AGGIORNATA = '14 dicembre 2026';
       <p>Questa pagina spiega quali dati personali raccoglie <strong>Fabbricatalogo</strong> (www.catalogovideodariofabbri.it), perché lo fa e quali diritti hai. In breve: <strong>non usiamo cookie di profilazione né pubblicità</strong>, e raccogliamo solo quello che serve per far funzionare il tuo account e le funzioni che scegli di usare.</p>
 
       <h2>1. Chi è il titolare</h2>
-      <p>Il titolare del trattamento è <strong>{{ titolare }}</strong>. Per qualsiasi domanda o richiesta sui tuoi dati scrivi a <strong>{{ contatto }}</strong>.</p>
+      <p>Il titolare del trattamento è @if (titolare) { <strong>{{ titolare }}</strong>, gestore di Fabbricatalogo } @else { <strong>il gestore di Fabbricatalogo</strong> }. Per qualsiasi domanda o richiesta sui tuoi dati scrivi a <a [href]="'mailto:' + contatto"><strong>{{ contatto }}</strong></a>.</p>
 
       <h2>2. Quali dati raccogliamo</h2>
       <h3>Se navighi senza account</h3>
@@ -82,7 +82,7 @@ const AGGIORNATA = '14 dicembre 2026';
       <p>Puoi chiedere in ogni momento di accedere ai tuoi dati, correggerli, cancellarli, limitarne l'uso, riceverli in un formato leggibile (portabilità), opporti al loro uso e revocare il consenso dato. Puoi:</p>
       <ul>
         <li><strong>eliminare da solo l'account</strong> e tutti i tuoi dati dalla pagina del <a routerLink="/account">tuo profilo</a> («Elimina account»);</li>
-        <li>scrivere a <strong>{{ contatto }}</strong> per tutte le altre richieste.</li>
+        <li>scrivere a <a [href]="'mailto:' + contatto">{{ contatto }}</a> per tutte le altre richieste.</li>
       </ul>
       <p>Se ritieni che i tuoi dati siano trattati in modo non corretto puoi presentare reclamo al <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">Garante per la protezione dei dati personali</a>.</p>
 
