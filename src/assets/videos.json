@@ -4100,7 +4100,8 @@
     "date": "2024-12-04",
     "tags": {
       "format": [
-        "Incontro"
+        "Incontro",
+        "Presentazione libro"
       ],
       "argomento": [
         ""
@@ -4109,7 +4110,11 @@
         "teoria"
       ]
     },
-    "channel": "Fondazione Circolo dei lettori"
+    "channel": "Fondazione Circolo dei lettori",
+    "presentazione": {
+      "libro": "Sotto la pelle del mondo",
+      "autore": "Dario Fabbri"
+    }
   },
   {
     "id": 214,
