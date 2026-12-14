@@ -8339,7 +8339,8 @@
     "date": "2026-11-29",
     "tags": {
       "format": [
-        "Incontro"
+        "Incontro",
+        "Presentazione libro"
       ],
       "argomento": [
         "USA",
@@ -8348,6 +8349,10 @@
       "categoria": [
         "teoria"
       ]
+    },
+    "presentazione": {
+      "libro": "L'impero e il diluvio",
+      "autore": "Dario Fabbri"
     }
   },
   {
