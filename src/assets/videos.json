@@ -7996,7 +7996,8 @@
     "date": "2026-07-01",
     "tags": {
       "format": [
-        "Incontro"
+        "Incontro",
+        "Presentazione libro"
       ],
       "argomento": [
         "Consigliato",
@@ -8012,7 +8013,11 @@
         "teoria"
       ]
     },
-    "channel": "Festival del Medioevo"
+    "channel": "Festival del Medioevo",
+    "presentazione": {
+      "libro": "Il destino dei popoli",
+      "autore": "Dario Fabbri"
+    }
   },
   {
     "id": 482,
