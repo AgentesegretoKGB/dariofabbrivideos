@@ -73,7 +73,8 @@
         "teoria"
       ]
     },
-    "channel": "Festival del Medioevo"
+    "channel": "Festival del Medioevo",
+    "presentazione": false
   },
   {
     "id": 5,
