@@ -336,6 +336,12 @@ body.cam-rec #props{visibility:hidden;pointer-events:none}
 .wzov .wz-box{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px;max-width:640px}
 .wzov .wz-box p{margin:0;color:var(--mute);line-height:1.45}
 .wzov .wz-src{font-size:12px;color:var(--mute);padding:0 14px 12px}
+.wzov .wz-box h3{margin:0;font-size:17px}
+.wzov .wz-box .lic{font-size:12px;color:var(--mute);border-left:3px solid var(--line);padding-left:8px}
+.wzov .wz-row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
+.wzov .wz-row label.f{min-width:160px}
+.wzov .wz-row .chk{display:flex;gap:6px;align-items:center;font-size:13px}
+.wzov .wz-msg{font-size:13px;color:var(--mute);min-height:1em}
 .wzov .wz-drop{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--mute);cursor:pointer}
 .wzov .wz-drop.on,.wzov .wz-drop:hover{border-color:var(--accent);color:var(--ink)}
 .wzov{position:fixed;inset:0;z-index:60;background:var(--panel);overflow:auto;padding:calc(28px + env(safe-area-inset-top,0px)) 20px calc(28px + env(safe-area-inset-bottom,0px))}
@@ -4303,13 +4309,189 @@ function importGeoFile(file,source,color,done){
   };
   rd.readAsText(file);
 }
+/* --- mappe libere: fonti con licenza aperta, tutto diventa oggetti modificabili --- */
+const FREE_PAL=["#e07b39","#3f8f5a","#2f5d8a","#b04a3c","#d9a441","#7a2e8a","#4a9bb0","#8c6d46","#c45d8c","#6b8e23"];
+function addSource(txt){if(!txt)return;const cur=(S.source||"").trim();if(cur.indexOf(txt)>=0)return;S.source=cur?cur+" · "+txt:txt;$("#source").value=S.source}
+function viewGeoBox(){const T=S.T,xs=[],ys=[];
+  for(let i=0;i<=10;i++)for(let j=0;j<=10;j++){const ll=proj.invert([(W*i/10-T.x)/T.k,(H*j/10-T.y)/T.k]);if(ll&&isFinite(ll[0])&&isFinite(ll[1])){xs.push(ll[0]);ys.push(ll[1])}}
+  if(xs.length<4)return null;
+  const b=[Math.max(-180,Math.min(...xs)),Math.max(-85,Math.min(...ys)),Math.min(180,Math.max(...xs)),Math.min(85,Math.max(...ys))];
+  return b[2]-b[0]>0&&b[3]-b[1]>0?b:null}
+const inBox=(b,c)=>c[0]>=b[0]&&c[0]<=b[2]&&c[1]>=b[1]&&c[1]<=b[3];
+/* tiene solo i tratti di una linea che cadono nella zona (con un margine) */
+function clipRuns(pts,b){const mx=(b[2]-b[0])*.15,my=(b[3]-b[1])*.15,bb=[b[0]-mx,b[1]-my,b[2]+mx,b[3]+my],out=[];let run=[];
+  pts.forEach(c=>{if(inBox(bb,c))run.push(c);else{if(run.length>1)out.push(run);run=[]}});if(run.length>1)out.push(run);return out}
+function freeFinish(objs,src,msg,noFit){
+  if(src)addSource(src);S.legend.show=true;
+  syncUI();fullRender();
+  if(!noFit)fitToGeo({type:"FeatureCollection",features:objs.map(o=>({type:"Feature",properties:{},geometry:o.t==="area"?{type:"Polygon",coordinates:[closeRing(o.pts)]}:o.t==="line"?{type:"LineString",coordinates:o.pts}:{type:"Point",coordinates:o.p}}))});
+  setTool("select");afterChange();toast(msg);
+}
+/* parti di un (Multi)Polygon come aree, scartando le isolette minuscole */
+function cleanRing(r,maxPts){let ring=(r||[]).filter(c=>Array.isArray(c)&&isFinite(c[0])&&isFinite(c[1])).map(c=>[+c[0],+c[1]]);
+  if(ring.length>3){const a=ring[0],b=ring[ring.length-1];if(a[0]===b[0]&&a[1]===b[1])ring.pop()}
+  if(ring.length<3)return null;ring=simplifyRing(ring,maxPts);
+  if(d3.geoArea({type:"Polygon",coordinates:[closeRing(ring)]})>2*Math.PI)ring.reverse();return ring.length>=3?ring:null}
+function polyParts(g,maxPts){const polys=g.type==="Polygon"?[g.coordinates]:g.type==="MultiPolygon"?g.coordinates:[];
+  const rings=polys.map(pc=>pc&&pc[0]&&cleanRing(pc[0],maxPts)).filter(Boolean).map(r=>({r,a:d3.geoArea({type:"Polygon",coordinates:[closeRing(r)]})}));
+  if(!rings.length)return [];const max=Math.max(...rings.map(x=>x.a));
+  return rings.filter(x=>x.a>2e-8&&(x.a>=max*.004||x.a>1e-5)).sort((a,b)=>b.a-a.a).map(x=>x.r)}
+/* geoBoundaries: confini amministrativi di ogni paese */
+const GB_ISO={KOS:"XKX"};
+const GB_LV=[["ADM1","1° livello (regioni, stati…)"],["ADM2","2° livello (province, distretti…)"],["ADM3","3° livello (comuni…)"]];
+async function loadGB(iso,lv){
+  const r=await fetch("https://www.geoboundaries.org/api/current/gbOpen/"+(GB_ISO[iso]||iso)+"/"+lv+"/");if(!r.ok)throw new Error("nolv");
+  const m=await r.json();if(!m||!(m.simplifiedGeometryGeoJSON||m.gjDownloadURL))throw new Error("nolv");
+  const r2=await fetch(m.simplifiedGeometryGeoJSON||m.gjDownloadURL);if(!r2.ok)throw new Error("geo");
+  return {meta:m,fc:await r2.json()};
+}
+function applyGB(d,iso,lvName,withNames){
+  const fs=(d.fc.features||[]).filter(f=>f&&f.geometry);if(!fs.length){toast("Nessun confine trovato");return}
+  pushH();S.groups=S.groups||[];
+  const cn=cName[iso]||d.meta.boundaryName||iso;
+  const root={id:"g"+(S.nid++),name:"Confini amministrativi, "+lvName.replace(/ \(.*$/,"")+" – "+cn,open:true};S.groups.push(root);
+  const ag={id:"g"+(S.nid++),name:"Aree",open:false,p:root.id};S.groups.push(ag);
+  let tg=null;if(withNames){tg={id:"g"+(S.nid++),name:"Nomi",open:false,p:root.id};S.groups.push(tg)}
+  const objs=[],maxPts=fs.length>150?40:fs.length>40?70:110;
+  fs.forEach((f,i)=>{const fc=FREE_PAL[i%FREE_PAL.length],c=d3.color(fc).darker(.8).formatHex(),nm=String((f.properties||{}).shapeName||"Area "+(i+1));
+    const parts=polyParts(f.geometry,maxPts);
+    parts.forEach((r,k)=>{const o={id:S.nid++,t:"area",pts:r,c,w:.7,dash:false,curve:false,fo:45,fc,fs:"solid",ns:false,mask:{type:"none",ids:[]},nm:nm+(parts.length>1?" ("+(k+1)+")":""),g:ag.id};
+      S.ann.push(o);objs.push(o);S.legend.hidden["area:"+c+":"+fc+":solid"]=true});
+    if(tg&&parts.length){const ll=d3.geoCentroid({type:"Polygon",coordinates:[closeRing(parts[0])]});
+      if(ll&&isFinite(ll[0])){const o={id:S.nid++,t:"text",p:ll,text:nm,s:11,g:tg.id};TEXT_KEYS.forEach(k=>{o[k]=TXA_DEF[k]});o.c=S.colors.text;o.s=11;o.text=nm;S.ann.push(o)}}
+  });
+  let lic=d.meta.boundaryLicense&&d.meta.boundaryLicense!=="nan"?d.meta.boundaryLicense:"licenza aperta";
+  lic=lic.replace(/Creative Commons Attribution[- ]?(Share[- ]?Alike)?\s*([\d.]+)?(\s*(International|Unported))?(\s*License)?/i,(m,sa,v)=>"CC BY"+(sa?"-SA":"")+(v?" "+v:""))
+    .replace(/Open Data Commons Open Database License.*$/i,"ODbL").replace(/Public Domain.*$/i,"pubblico dominio");
+  freeFinish(objs,"Confini: geoBoundaries (Runfola et al. 2020), dati "+(d.meta.boundarySource||"")+", "+lic,
+    fs.length+" confini aggiunti come aree modificabili, ognuno con il suo nome"+(/share ?alike|odbl|by-sa/i.test(lic)?" (licenza con obbligo di condividere allo stesso modo: "+lic+")":""));
+}
+/* Marine Regions: zone economiche esclusive e confini marittimi */
+const MR_WFS="https://geo.vliz.be/geoserver/MarineRegions/wfs?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json";
+const MR_SRC="Zone marittime: Marine Regions, Flanders Marine Institute (CC BY 4.0)";
+const EEZ_T={"200NM":{n:"Zona economica esclusiva",fc:"#3b7dd8",c:"#2a5ea8",fs:"solid",fo:22},"Overlapping claim":{n:"Zona rivendicata da più Stati",fc:"#c0392b",c:"#c0392b",fs:"hatch",fo:60},"Joint regime":{n:"Zona a regime congiunto",fc:"#d9a441",c:"#b8862a",fs:"hatch",fo:60}};
+const MRB_T=[{n:"Confine marittimo concordato",re:/^(Treaty|Court ruling|Joint regime)/,c:"#1f3f6e",dash:false},
+  {n:"Confine marittimo non concordato",re:/^Unsettled/,c:"#c0392b",dash:true},
+  {n:"Linea mediana o limite delle 200 miglia",re:/^(Median line|200 NM|Unilateral)/,c:"#3b7dd8",dash:true}];
+async function loadEEZ(iso){
+  const q=["iso_sov1","iso_sov2","iso_sov3"].map(k=>k+"='"+iso+"'").join(" OR ");
+  const r=await fetch(MR_WFS+"&typeName=MarineRegions:eez&propertyName=geoname,pol_type,iso_sov1,iso_sov2,iso_ter1,the_geom&CQL_FILTER="+encodeURIComponent(q));
+  if(!r.ok)throw new Error("mr");return r.json();
+}
+async function loadEEZLines(b){
+  const r=await fetch(MR_WFS+"&typeName=MarineRegions:eez_boundaries&propertyName=line_name,line_type,the_geom&bbox="+b.map(v=>v.toFixed(2)).join(","));
+  if(!r.ok)throw new Error("mr");return r.json();
+}
+function eezName(p){const t=p.pol_type,n=k=>cName[k]||k;
+  if(t==="200NM")return "ZEE: "+(cName[p.iso_ter1]||cName[p.iso_sov1]||p.geoname);
+  const m=/:\s*(.+)$/.exec(p.geoname||"");return (t==="Joint regime"?"Regime congiunto: ":"Contesa: ")+(p.iso_sov2?n(p.iso_sov1)+" / "+n(p.iso_sov2):m?m[1]:p.geoname)}
+function applyEEZ(fc,iso){
+  const fs=(fc.features||[]).filter(f=>f&&f.geometry);if(!fs.length){toast("Questo paese non ha zone marittime nei dati");return}
+  pushH();S.groups=S.groups||[];
+  const root={id:"g"+(S.nid++),name:"Zone marittime – "+(cName[iso]||iso),open:true};S.groups.push(root);
+  const sub={},objs=[];
+  fs.forEach(f=>{const p=f.properties||{},t=EEZ_T[p.pol_type]||EEZ_T["200NM"];
+    if(!sub[t.n]){sub[t.n]={id:"g"+(S.nid++),name:t.n,open:false,p:root.id};S.groups.push(sub[t.n])}
+    const parts=polyParts(f.geometry,160),nm=eezName(p);
+    parts.forEach((r,k)=>{const o={id:S.nid++,t:"area",pts:r,c:t.c,w:1,dash:false,curve:false,fo:t.fo,fc:t.fc,fs:t.fs,ns:false,mask:{type:"none",ids:[]},nm:nm+(parts.length>1?" ("+(k+1)+")":""),g:sub[t.n].id};S.ann.push(o);objs.push(o)});
+    S.legend.labels["area:"+t.c+":"+t.fc+":"+t.fs]=t.n});
+  freeFinish(objs,MR_SRC,objs.length+" zone marittime aggiunte come aree modificabili");
+}
+function applyEEZLines(fc,b){
+  const fs=(fc.features||[]).filter(f=>f&&f.geometry);
+  pushH();S.groups=S.groups||[];
+  const root={id:"g"+(S.nid++),name:"Confini marittimi",open:true},sub={},objs=[];
+  fs.forEach(f=>{const p=f.properties||{},t=MRB_T.find(x=>x.re.test(p.line_type||""));if(!t)return;
+    const g=f.geometry,ls=g.type==="LineString"?[g.coordinates]:g.type==="MultiLineString"?g.coordinates:[];
+    ls.forEach(l=>{const full=l&&okLine(l);if(!full)return;clipRuns(full,b).forEach(pts=>{
+      if(!sub[t.n]){sub[t.n]={id:"g"+(S.nid++),name:t.n,open:false,p:root.id}}
+      const o={id:S.nid++,t:"line",pts:simplifyRing(pts,80),c:t.c,w:1.6,dash:t.dash,arrow:"none",curve:false,nm:String(p.line_name||t.n),g:sub[t.n].id};S.ann.push(o);objs.push(o)})});
+    S.legend.labels["line:"+t.c+":"+(t.dash?1:0)+":none"]=t.n});
+  if(!objs.length){hist.pop();toast("Nessun confine marittimo nella zona visibile");return}
+  S.groups.push(root);Object.values(sub).forEach(g=>S.groups.push(g));
+  freeFinish(objs,MR_SRC,objs.length+" confini marittimi aggiunti come linee modificabili",true);
+}
+/* Global Energy Monitor: gasdotti e terminali GNL (copia ridotta dei dati, CC BY 4.0) */
+const GEM_URL="dati/gasdotti-gem.json";let gemData=null;
+const GEM_ST=[{n:"Gasdotto in funzione",g:"Gasdotti in funzione",c:"#d35400",dash:false,w:2},{n:"Gasdotto in costruzione",g:"Gasdotti in costruzione",c:"#8e44ad",dash:true,w:1.8},{n:"Gasdotto in progetto",g:"Gasdotti in progetto",c:"#7f8c8d",dash:true,w:1.4}];
+const GEM_T=[{n:"Terminale GNL (importazione)",c:"#1f6fb2"},{n:"Terminale GNL (esportazione)",c:"#16a085"}];
+async function loadGEM(){if(!gemData){const r=await fetch(GEM_URL);if(!r.ok)throw new Error("gem");gemData=await r.json()}return gemData}
+function applyGEM(d,b,st,withT){
+  const lines=d.p.filter(x=>st[x[1]]&&x[2].some(c=>inBox(b,c))),terms=withT?d.t.filter(x=>st[x[1]]&&inBox(b,[x[2],x[3]])):[];
+  if(!lines.length&&!terms.length){toast("Nessun gasdotto nella zona visibile");return}
+  if(lines.length>900){toast(lines.length+" gasdotti sono troppi: ingrandisci la carta su una zona più piccola");return}
+  pushH();S.groups=S.groups||[];
+  const root={id:"g"+(S.nid++),name:"Gasdotti e GNL",open:true};S.groups.push(root);
+  const sub={},grp=n=>{if(!sub[n]){sub[n]={id:"g"+(S.nid++),name:n,open:false,p:root.id};S.groups.push(sub[n])}return sub[n].id},objs=[];
+  lines.forEach(x=>clipRuns(x[2],b).forEach(pts=>{const t=GEM_ST[x[1]],o={id:S.nid++,t:"line",pts:pts.map(c=>c.slice()),c:t.c,w:t.w,dash:t.dash,arrow:"none",curve:false,nm:x[0]||t.n,g:grp(t.g)};S.ann.push(o);objs.push(o);
+    S.legend.labels["line:"+t.c+":"+(t.dash?1:0)+":none"]=t.n}));
+  terms.forEach(x=>{const t=GEM_T[x[4]?1:0],o={id:S.nid++,t:"sym",p:[x[2],x[3]],k:"diamond",s:14,c:t.c,nm:x[0]||t.n,g:grp("Terminali GNL")};S.ann.push(o);objs.push(o);
+    S.legend.labels["sym:diamond:"+t.c]=t.n});
+  freeFinish(objs,"Gasdotti: Global Energy Monitor, Global Gas Infrastructure Tracker, dicembre 2024 (CC BY 4.0)",
+    lines.length+" gasdotti"+(terms.length?" e "+terms.length+" terminali GNL":"")+" aggiunti: si modificano come gli altri oggetti",true);
+}
+function freeBoxes(body,close){
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+  const opts=[...DATA.countries].filter(f=>f.properties.n).sort((a,b)=>a.properties.n.localeCompare(b.properties.n,"it")).map(f=>`<option value="${f.properties.id}">${esc(f.properties.n)}</option>`).join("");
+  const center=proj.invert([(W/2-S.T.x)/S.T.k,(H/2-S.T.y)/S.T.k]),under=center&&DATA.countries.find(f=>d3.geoContains(f,center));
+  const defIso=under?under.properties.id:"ITA";
+  const box=(h)=>{const b=document.createElement("div");b.className="wz-box";b.innerHTML=h;body.appendChild(b);return b};
+  const busy=(btn,msgEl,on,txt)=>{btn.disabled=on;msgEl.textContent=txt||""};
+  /* 1. confini amministrativi */
+  const a=box(`<h3>Regioni, province e comuni di un paese</h3>
+    <p>I confini amministrativi ufficiali di quasi tutti i paesi del mondo. Ogni unità diventa un'area con vertici modificabili, con il suo nome. Cosa c'è a ogni livello dipende dal paese (in Italia il 2° livello sono le regioni, il 3° le province).</p>
+    <div class="wz-row"><label class="f">Paese<select class="gb-c">${opts}</select></label>
+    <label class="f">Livello<select class="gb-l">${GB_LV.map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}</select></label>
+    <label class="chk"><input type="checkbox" class="gb-n" checked> Aggiungi i nomi</label>
+    <button class="pbtn gb-go" type="button">Aggiungi alla carta</button></div>
+    <div class="wz-msg gb-m"></div>
+    <div class="lic">Fonte: geoBoundaries (William &amp; Mary geoLab). Licenze aperte, per lo più CC BY: la fonte viene scritta da sola sulla carta, con la licenza del paese scelto.</div>`);
+  const gc=a.querySelector(".gb-c");gc.value=defIso;
+  a.querySelector(".gb-go").onclick=async e=>{const btn=e.currentTarget,m=a.querySelector(".gb-m"),iso=gc.value,lv=a.querySelector(".gb-l").value,lvName=GB_LV.find(x=>x[0]===lv)[1];
+    busy(btn,m,true,"Scarico i confini…");
+    try{const d=await loadGB(iso,lv);const n=(d.fc.features||[]).length;
+      if(n>400&&!confirm("Sono "+n+" aree: la carta potrebbe diventare lenta. Continuo?")){busy(btn,m,false);return}
+      close();applyGB(d,iso,lvName,a.querySelector(".gb-n").checked)}
+    catch(err){busy(btn,m,false,err.message==="nolv"?"Per questo paese il livello scelto non è disponibile: prova un livello più alto.":"Non riesco a raggiungere geoBoundaries: riprova tra poco.")}};
+  /* 2. zone marittime */
+  const z=box(`<h3>Zone economiche esclusive e confini marittimi</h3>
+    <p>Le acque su cui ogni Stato ha diritti esclusivi (fino a 200 miglia), le zone contese e i confini marittimi tra gli Stati, concordati o no.</p>
+    <div class="wz-row"><label class="f">Paese<select class="mr-c">${opts}</select></label>
+    <button class="pbtn mr-go" type="button">Aggiungi la sua ZEE</button></div>
+    <div class="wz-row"><button class="pbtn mr-lines" type="button">Confini marittimi della zona visibile</button></div>
+    <div class="wz-msg mr-m"></div>
+    <div class="lic">Fonte: Marine Regions, Flanders Marine Institute (CC BY 4.0). Dati di riferimento, non validi per usi legali o di navigazione.</div>`);
+  const zc=z.querySelector(".mr-c");zc.value=defIso;
+  z.querySelector(".mr-go").onclick=async e=>{const btn=e.currentTarget,m=z.querySelector(".mr-m");busy(btn,m,true,"Scarico le zone marittime…");
+    try{const fc=await loadEEZ(zc.value);close();applyEEZ(fc,zc.value)}catch(err){busy(btn,m,false,"Non riesco a raggiungere Marine Regions: riprova tra poco.")}};
+  z.querySelector(".mr-lines").onclick=async e=>{const btn=e.currentTarget,m=z.querySelector(".mr-m"),b=viewGeoBox();
+    if(!b){m.textContent="Non riesco a capire quale zona stai guardando: sposta o ingrandisci la carta.";return}
+    busy(btn,m,true,"Scarico i confini marittimi…");
+    try{const fc=await loadEEZLines(b);close();applyEEZLines(fc,b)}catch(err){busy(btn,m,false,"Non riesco a raggiungere Marine Regions: riprova tra poco.")}};
+  /* 3. gasdotti */
+  const g=box(`<h3>Gasdotti e terminali GNL</h3>
+    <p>I gasdotti e i terminali di gas naturale liquefatto nella zona della carta che stai guardando, divisi per stato del progetto.</p>
+    <div class="wz-row"><label class="chk"><input type="checkbox" class="gm-s" data-i="0" checked> In funzione</label>
+    <label class="chk"><input type="checkbox" class="gm-s" data-i="1" checked> In costruzione</label>
+    <label class="chk"><input type="checkbox" class="gm-s" data-i="2"> In progetto</label>
+    <label class="chk"><input type="checkbox" class="gm-t" checked> Terminali GNL</label>
+    <button class="pbtn gm-go" type="button">Aggiungi la zona visibile</button></div>
+    <div class="wz-msg gm-m"></div>
+    <div class="lic">Fonte: Global Energy Monitor, Global Gas Infrastructure Tracker, dicembre 2024 (CC BY 4.0). Tracciati semplificati.</div>`);
+  g.querySelector(".gm-go").onclick=async e=>{const btn=e.currentTarget,m=g.querySelector(".gm-m"),b=viewGeoBox(),st=[0,0,0];
+    g.querySelectorAll(".gm-s").forEach(x=>{st[+x.dataset.i]=x.checked?1:0});
+    if(!st.some(Boolean)){m.textContent="Scegli almeno uno stato.";return}
+    if(!b){m.textContent="Non riesco a capire quale zona stai guardando: sposta o ingrandisci la carta.";return}
+    busy(btn,m,true,"Carico i dati…");
+    try{const d=await loadGEM();close();applyGEM(d,b,st,g.querySelector(".gm-t").checked)}catch(err){busy(btn,m,false,"Non riesco a caricare i dati dei gasdotti.")}};
+}
 let extOv=null;
 function openExternal(tab){
   if(extOv)extOv.remove();
   extOv=document.createElement("div");extOv.className="wzov";extOv.setAttribute("role","dialog");extOv.setAttribute("aria-modal","true");extOv.setAttribute("aria-label","Aggiungi mappe esterne");
   document.body.appendChild(extOv);
   let cur=tab||"defacto",raf=0;
-  const TABS=[["defacto","De facto"],["ucraina","Guerra in Ucraina"],["file","Importa un file"]];
+  const TABS=[["defacto","De facto"],["ucraina","Guerra in Ucraina"],["libere","Mappe libere"],["file","Importa un file"]];
   const close=()=>{cancelAnimationFrame(raf);if(extOv){extOv.remove();extOv=null}};
   function cards(list,grid){
     const q=[];
@@ -4343,6 +4525,7 @@ function openExternal(tab){
     cancelAnimationFrame(raf);
     const titles={defacto:["Territori de facto","Stati non riconosciuti, territori occupati e confini contesi, pronti da aggiungere alla tua carta. Ogni area diventa una categoria e ogni nome un testo: puoi cambiare tutto."],
       ucraina:["Guerra in Ucraina","Mappe del conflitto da aggiungere alla carta, con la fonte indicata."],
+      libere:["Mappe libere","Dati con licenza aperta che puoi usare e ripubblicare: diventano aree e linee modificabili e la fonte si scrive da sola sulla carta."],
       file:["Importa un file","Aree, linee e punti di un file GeoJSON o KML diventano oggetti modificabili; un'immagine (anche una tua mappa in PNG o JPG) si allinea alla carta e, dal pannello «Rendi modificabile», i suoi colori diventano aree e linee modificabili."]}[cur];
     extOv.innerHTML=`<div class="wz-in"><div class="wz-top"><div class="wz-brand">Aggiungi mappe esterne</div><button class="pbtn" id="extClose">Chiudi</button></div>
       <ol class="wz-steps wz-tabs" role="tablist">${TABS.map(([k,n])=>`<li role="tab" tabindex="0" data-k="${k}" class="${k===cur?"on":""}" aria-selected="${k===cur}">${n}</li>`).join("")}</ol>
@@ -4365,7 +4548,8 @@ function openExternal(tab){
       body.appendChild(upd);
       const ub=upd.querySelector("button");ub.onclick=()=>{ub.disabled=true;ub.textContent="Scarico i dati…";
         loadFront(true).then(d=>{show(d,"aggiornata al");ub.textContent="Dati aggiornati"}).catch(()=>{ub.disabled=false;ub.textContent="Aggiorna con gli ultimi dati di Wikipedia";toast("Non riesco a raggiungere Wikipedia: riprova tra poco")})};
-    }else fileBox(body,"");
+    }else if(cur==="libere")freeBoxes(body,close);
+    else fileBox(body,"");
     extOv.querySelectorAll(".wz-tabs li").forEach(li=>{const go=()=>{cur=li.dataset.k;render()};li.onclick=go;li.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
     extOv.querySelector("#extClose").onclick=close;
   }
