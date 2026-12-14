@@ -1,0 +1,768 @@
+{
+ "generated": "2026-12-14",
+ "books": [
+  {
+   "title": "Geopolitica umana",
+   "editore": "Gribaudo",
+   "uscita": "2023-09",
+   "approx": true
+  },
+  {
+   "title": "Sotto la pelle del mondo",
+   "editore": "Feltrinelli",
+   "uscita": "2024-09",
+   "approx": true
+  },
+  {
+   "title": "Il destino dei popoli",
+   "editore": "Gribaudo",
+   "uscita": "2025-10-14"
+  },
+  {
+   "title": "L'impero e il diluvio",
+   "editore": "Rizzoli",
+   "uscita": "2026-11",
+   "approx": true
+  }
+ ],
+ "candidates": [
+  {
+   "id": 427,
+   "youtubeId": "mfpziMKy2B4",
+   "title": "Presentazione del libro Il destino dei popoli",
+   "date": "2026-07-17",
+   "formats": [
+    "Intervista"
+   ],
+   "confidence": "alta",
+   "score": 27.5,
+   "kind": "fabbri",
+   "book": "Il destino dei popoli",
+   "why": [
+    "suo libro (1 nei primi minuti, 9 dopo)",
+    "«presentazione del libro» nel titolo",
+    "«Il destino dei popoli» citato come libro e nel titolo",
+    "entro un anno dall'uscita del libro"
+   ],
+   "evidence": [
+    {
+     "t": 213,
+     "text": "Ehm, insomma, io voglio subito subito dirvi una cosa. Questo libro che ho letto in questi giorni perché mi è stato dato il"
+    },
+    {
+     "t": 517,
+     "text": "C'è un tema molto interessante che tu tratteggi, entriamo subito nella discussione del tuo libro che ritengo essere una, diciamo, ricostruzione"
+    },
+    {
+     "t": 584,
+     "text": "del tuo libro. Per destino si può intendere più cose, ma tu quando fai riferimento al destino dei popoli, a cosa fai riferimento in modo particolare"
+    }
+   ]
+  },
+  {
+   "id": 319,
+   "youtubeId": "Kchmk5OLTEg",
+   "title": "SOTTO LA PELLE DEL MONDO con Dario Fabbri e Marco Damilano",
+   "date": "2024-10-19",
+   "formats": [
+    "Intervista"
+   ],
+   "confidence": "alta",
+   "score": 26,
+   "kind": "fabbri",
+   "book": "Sotto la pelle del mondo",
+   "why": [
+    "presentazione (2 nei primi minuti, 0 dopo)",
+    "suo libro (1 nei primi minuti, 2 dopo)",
+    "«Sotto la pelle del mondo» citato come libro e nel titolo",
+    "nei 2 mesi dopo l'uscita del libro"
+   ],
+   "evidence": [
+    {
+     "t": 148,
+     "text": "[Applauso] allora questa sera presentiamo il libro sotto la pelle del mondo uscito da poco per"
+    },
+    {
+     "t": 234,
+     "text": "Mentana e tante altre cose allora prima di un po' questo libro che è un viaggio a tutti gli effetti in tanti paesi del"
+    },
+    {
+     "t": 465,
+     "text": "presentano i libri e questo Marco lo sa meglio di me che a volte Chi presenta il libro non l'ha letto che è un grande classico no siè letto la quarta di"
+    },
+    {
+     "t": 1098,
+     "text": "sensazione di capirci poco ma soprattutto di non sapere cosa cosa succederà questo libro intanto ci raccon le radici non è un libro dove Dove"
+    }
+   ]
+  },
+  {
+   "id": 213,
+   "youtubeId": "kenWqnVEc20",
+   "title": "Sotto la pelle del mondo",
+   "date": "2024-12-04",
+   "formats": [
+    "Incontro"
+   ],
+   "confidence": "alta",
+   "score": 19,
+   "kind": "fabbri",
+   "book": "Sotto la pelle del mondo",
+   "why": [
+    "suo libro (5 nei primi minuti, 6 dopo)",
+    "«Sotto la pelle del mondo» citato come libro e nel titolo",
+    "nei 4 mesi dopo l'uscita del libro"
+   ],
+   "evidence": [
+    {
+     "t": 63,
+     "text": "c'è quindi non devo concupire o sedurre rciano Canfora Sono molto contento che sia qui con me a parlare del mio libro e quindi un applauso al professore"
+    },
+    {
+     "t": 126,
+     "text": "l'intenzione che abbiamo di fare di quella che è la sensazione che questo libro sotto la pelle del mondo restituisce o Prova a restituire del"
+    },
+    {
+     "t": 148,
+     "text": "interpolazione o qualsiasi cosa vorrà perché l'assunto iniziale di questo libro è un assunto profondamente storico ma non nel senso storiografico nel"
+    }
+   ]
+  },
+  {
+   "id": 188,
+   "youtubeId": "_Z9xG2wQihU",
+   "title": "Il destino dei popoli",
+   "date": "2025-11-12",
+   "formats": [
+    "Incontro"
+   ],
+   "confidence": "alta",
+   "score": 17,
+   "kind": "fabbri",
+   "book": "Il destino dei popoli",
+   "why": [
+    "presentazione (0 nei primi minuti, 1 dopo)",
+    "suo libro (4 nei primi minuti, 3 dopo)",
+    "«Il destino dei popoli» citato come libro e nel titolo",
+    "nel mese dell'uscita del libro"
+   ],
+   "evidence": [
+    {
+     "t": 32,
+     "text": "questa riflessione, Dario Fabbri, per questo libro che sto finendo di leggere, come lui sa."
+    },
+    {
+     "t": 61,
+     "text": "innovative, dà anche degli spunti sempre nuovi. in particolar modo su questo libro si sofferma al di là che su un'analisi geopolitica,"
+    },
+    {
+     "t": 476,
+     "text": "passaggi principali del mio più o meno inutile lavoro e anche di questo libro. Nel presentare questo libro qualche qualche giorno fa, ormai ero in Rai,"
+    }
+   ]
+  },
+  {
+   "id": 267,
+   "youtubeId": "Owd210FQDTg",
+   "title": "SOTTO LA PELLE DEL MONDO (Feltrinelli)",
+   "date": "2025-07-06",
+   "formats": [
+    "Incontro"
+   ],
+   "confidence": "alta",
+   "score": 14.5,
+   "kind": "fabbri",
+   "book": "Sotto la pelle del mondo",
+   "why": [
+    "suo libro (0 nei primi minuti, 5 dopo)",
+    "firmacopie (0 nei primi minuti, 1 dopo)",
+    "«Sotto la pelle del mondo» citato come libro e nel titolo",
+    "entro un anno dall'uscita del libro"
+   ],
+   "evidence": [
+    {
+     "t": 508,
+     "text": "pubblicato da Feltreinelli che è della fine dell'anno scorso se non sbaglio sotto la pelle del mondo in cui Dario Fabbri inutile ovviamente che vi faccio"
+    },
+    {
+     "t": 1675,
+     "text": "Allora era chiarissimo questo, era chiarissimo. A noi un po' meno. Nel mio libro, il mio libro ce ne vorrebbero 5.000 per rimanere comunque"
+    },
+    {
+     "t": 3045,
+     "text": "hanno prodotto arte. Quella di Trump è arte? Non lo so. Lui lui la chiama, no? Il suo libro si chiama The Art of the Deo, l'arte dell'accordo, no? Quindi"
+    }
+   ]
+  },
+  {
+   "id": 514,
+   "youtubeId": "UFMNrdZ7i28",
+   "title": "Il diluvio dopo la fine degli USA",
+   "date": "2026-11-29",
+   "formats": [
+    "Incontro"
+   ],
+   "confidence": "media",
+   "score": 13,
+   "kind": "citato",
+   "book": "",
+   "why": [
+    "presentazione (1 nei primi minuti, 0 dopo)",
+    "suo libro (3 nei primi minuti, 3 dopo)",
+    "firmacopie (1 nei primi minuti, 0 dopo)",
+    "«L'impero e il diluvio» citato come libro",
+    "nel mese dell'uscita del libro",
+    "dice che non è una presentazione del libro"
+   ],
+   "evidence": [
+    {
+     "t": 121,
+     "text": "Mi metti in dieci punti come vincere la guerra con l'Iran? Perché è il fattore umano che è tutto ciò che conta ed è tutto ciò contro cui non si può vincere. Racconterò un po' i temi del mio ultimo libro, ma non sarà una presentazione del mio libro in quanto ta"
+    },
+    {
+     "t": 157,
+     "text": "Ad esempio, una parte proprio al centro del mio libro, perché gli americani se la prendono con noi, perché in questa fase sono così aggressivi nei nostri confronti, ma proverò anche a vedere se questo fenomeno di cui si parla molto, del ritorno del socialismo "
+    },
+    {
+     "t": 1497,
+     "text": "lo traduce in inglese negli Stati Uniti, quindi anche il concetto di fine della storia e quando insegnava Cornell entra in contatto con un altro intellettuale statunitense, un politologo in questo caso, Francis Fukuyama, che nel 1989, quindi in morte dell'Unio"
+    },
+    {
+     "t": 1707,
+     "text": "attualmente sono in piena crisi di identità, e chiedono anche aiuto a noi per quello che ho provato a spiegare prima. Che è il fulcro del mio libro, che allo stesso tempo, come dicevo, si interroga sulla possibilità o meno che noi possiamo rientrare nella stor"
+    }
+   ]
+  },
+  {
+   "id": 417,
+   "youtubeId": "bw6hJBqb-Jw",
+   "title": "il destino dei popoli",
+   "date": "2026-06-08",
+   "formats": [
+    "Intervista"
+   ],
+   "confidence": "media",
+   "score": 12,
+   "kind": "fabbri",
+   "book": "Il destino dei popoli",
+   "why": [
+    "suo libro (1 nei primi minuti, 0 dopo)",
+    "«Il destino dei popoli» citato come libro e nel titolo",
+    "entro un anno dall'uscita del libro"
+   ],
+   "evidence": [
+    {
+     "t": 24,
+     "text": "tutti. Allora, sì, io ho letto il libro di Diego Fabbri, il titolo è Il destino dei popolié Diego è il drammaturgo. >> Sì, hai ragione, scusami. Difatti"
+    },
+    {
+     "t": 234,
+     "text": "a a miscelare le due cose. Intanto devo dire la sintesi che tu hai fatto del mio libro è puntuta e accurata e questo mi fa molto piacere, ma al di là degli"
+    }
+   ]
+  },
+  {
+   "id": 513,
+   "youtubeId": "0BfNxJ2RQoY",
+   "title": "le illusioni dell’Occidente | Il confronto con Gabriele Segre",
+   "date": "2026-11-28",
+   "formats": [
+    "Incontro"
+   ],
+   "confidence": "media",
+   "score": 11,
+   "kind": "altro",
+   "book": "",
+   "why": [
+    "suo libro (5 nei primi minuti, 0 dopo)",
+    "dedicata al libro (1 nei primi minuti, 0 dopo)"
+   ],
+   "evidence": [
+    {
+     "t": 55,
+     "text": "Intanto, Simone, lasciami rinnovare il ringraziamento a Gabriele Segre che è stato così gentile nel volermi in questa presentazione e che considero un amico, col quale mi piace confrontarmi e capita non soltanto pubblicamente come questa sera, sebbene io da re"
+    },
+    {
+     "t": 76,
+     "text": "ma a volte quando ci incontriamo in un caffè a Torino oppure al telefono lo facciamo privatamente su molti temi e considero, non avrei motivo altrimenti di essere qui, per essere molto sincero considero un arricchimento dialogare con Gabriele, in questo caso a"
+    },
+    {
+     "t": 160,
+     "text": "l'inizio del libro è una domanda, è un quesito, come stiamo? Parte da questo e conclude quasi in forma circolare, permetto di dire rispondendo a questa stessa domanda, cioè dicendo come sto, parla di se stesso e quindi di tutti noi, dice io al termine ho una s"
+    },
+    {
+     "t": 195,
+     "text": "Una differenza, visto che siamo qui, lo facciamo spesso con Gabriele e anche con Simone per dibattere, differenza forse tra il mio pensiero e il suo, che io non riconosco un occidente unitario, non lo fa al 100% neanche Gabriele a dire la verità, però in quest"
+    }
+   ]
+  },
+  {
+   "id": 477,
+   "youtubeId": "JB6Qs39fWFM",
+   "title": "La storia non la fanno i leader, la fanno i popoli",
+   "date": "2026-07-01",
+   "formats": [
+    "Incontro"
+   ],
+   "confidence": "media",
+   "score": 10.5,
+   "kind": "fabbri",
+   "book": "Il destino dei popoli",
+   "why": [
+    "suo libro (2 nei primi minuti, 3 dopo)",
+    "«Il destino dei popoli» citato come libro",
+    "entro un anno dall'uscita del libro"
+   ],
+   "evidence": [
+    {
+     "t": 48,
+     "text": "Non sono i turchi provenienti dalle steppe della Mongolia, sono proprio gli stessi. Per il frattempo sono i turchi, i musulmani, non parlano più greco, sono più cristiani, ma sono proprio gli stessi, in larghissima parte, e detestano i greci. Allo stesso modo "
+    },
+    {
+     "t": 1535,
+     "text": "ma se avete di queste perversioni di questo masochismo lo trovate nel mio libro è quando in epoca ottomana"
+    },
+    {
+     "t": 3438,
+     "text": "in specie dopo il 1527 nel 1596 uno studente teutonico cioè germanico scrive al padre un epistola una lettera in cui scrive e la cito nel mio libro sono molto contento di stare a roma ad imparare il toscano cioè era già chiaro che la fine del 500 a roma si par"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "youtubeId": "WtyIAXxyRDw",
+   "title": "La vera storia delle guerre di religione",
+   "date": "2024-09-25",
+   "formats": [
+    "Incontro"
+   ],
+   "confidence": "media",
+   "score": 9,
+   "kind": "fabbri",
+   "book": "Sotto la pelle del mondo",
+   "why": [
+    "suo libro (1 nei primi minuti, 0 dopo)",
+    "«Sotto la pelle del mondo» citato come libro",
+    "nel mese dell'uscita del libro"
+   ],
+   "evidence": [
+    {
+     "t": 50,
+     "text": "questa ignobile Marchetta martedì è uscito questo libro sotto la pelle del mondo Edito da fetrinelli quindi l'ho detto tutto ho fatto benissimo la sennò"
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "youtubeId": "BwvOQ2OpDlk",
+   "title": "Dopo Sinwar finisce la guerra?",
+   "date": "2024-10-22",
+   "formats": [
+    "Il Grande Gioco"
+   ],
+   "confidence": "media",
+   "score": 9,
+   "kind": "fabbri",
+   "book": "Sotto la pelle del mondo",
+   "why": [
+    "suo libro (1 nei primi minuti, 0 dopo)",
+    "«Sotto la pelle del mondo» citato come libro",
+    "nei 2 mesi dopo l'uscita del libro"
+   ],
+   "evidence": [
+    {
+     "t": 102,
+     "text": "Gianmarco Buonasera a tutti grazie a voi E allora ricordiamo Dario anche il tuo ultimo libro sotto la pelle del mondo lo ricordiamo Non a caso perché Viè un"
+    }
+   ]
+  },
+  {
+   "id": 74,
+   "youtubeId": "bd45_D8hioM",
+   "title": "L'Errore dei Popoli Occidentali",
+   "date": "2025-7-16",
+   "formats": [
+    "Incontro"
+   ],
+   "confidence": "bassa",
+   "score": 8,
+   "kind": "fabbri",
+   "book": "Sotto la pelle del mondo",
+   "why": [
+    "«Sotto la pelle del mondo» citato come libro",
+    "entro un anno dall'uscita del libro"
+   ],
+   "evidence": [
+    {
+     "t": 3818,
+     "text": "Quindi già riconoscere sotto la pelle gli Quindi faccio un po' di marchetta a libro sotto la pelle del mondo, sotto la pelle degli Stati Uniti è molto"
+    }
+   ]
+  },
+  {
+   "id": 420,
+   "youtubeId": "jm68S7tZzJY",
+   "title": "Il destino dei popoli. Come l’umanità ha fatto storia e creato il nostro tempo",
+   "date": "2026-05-12",
+   "formats": [
+    "Incontro"
+   ],
+   "confidence": "bassa",
+   "score": 8,
+   "kind": "fabbri",
+   "book": "Il destino dei popoli",
+   "why": [
+    "suo libro (0 nei primi minuti, 2 dopo)",
+    "«Il destino dei popoli» citato come libro e nel titolo",
+    "entro un anno dall'uscita del libro"
+   ],
+   "evidence": [
+    {
+     "t": 10,
+     "text": "benvenuti al quintultimo appuntamento di Un Palazzo di Liberi e un appuntamento impegnativo col destino dei popoli e come di consueto cominciamo con la voce"
+    },
+    {
+     "t": 565,
+     "text": "ovviamente conosciuta soltanto dalla bella gente. Nel mio libro precedente Sotto la pelle del mondo ho provato a mostrare come i"
+    },
+    {
+     "t": 918,
+     "text": "merito, a mio modestissimo avviso, anche qualche limite evidente, per cui io e di questo tratta il mio libro, così come il primo libro che ho battezzato,"
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "youtubeId": "mv94ph-Xqmo",
+   "title": "Cina-USA, la sfida ultima",
+   "date": "2023-11-21",
+   "formats": [
+    "Il Grande Gioco"
+   ],
+   "confidence": "bassa",
+   "score": 7.5,
+   "kind": "fabbri",
+   "book": "Geopolitica umana",
+   "why": [
+    "suo libro (0 nei primi minuti, 1 dopo)",
+    "«Geopolitica umana» citato come libro",
+    "nei 3 mesi dopo l'uscita del libro"
+   ],
+   "evidence": [
+    {
+     "t": 1233,
+     "text": "appunto è uscito Edito da gribaudo è uno strumentario di questo filone della Geopolitica umana che è laterale alla Geopolitica classica e che dovrebbe"
+    }
+   ]
+  },
+  {
+   "id": 214,
+   "youtubeId": "3jvoN15Z1HA",
+   "title": "I leader e la colpa del mondo",
+   "date": "2024-04-14",
+   "formats": [
+    "Incontro"
+   ],
+   "confidence": "bassa",
+   "score": 7,
+   "kind": "fabbri",
+   "book": "Geopolitica umana",
+   "why": [
+    "suo libro (1 nei primi minuti, 0 dopo)",
+    "«Geopolitica umana» citato come libro",
+    "entro un anno dall'uscita del libro"
+   ],
+   "evidence": [
+    {
+     "t": 151,
+     "text": "proprio quello che è la sua tesi fondamentale che non vorrei sbagliarlo, è geopolitica umana, capire il mondo dalle civiltà antiche al mondo moderno."
+    },
+    {
+     "t": 342,
+     "text": "festa, quindi spiegandolo nel profondo. Prima è stato menzionato il mio libro che si intitola Geopolitica umana, come"
+    }
+   ]
+  },
+  {
+   "id": 245,
+   "youtubeId": "zLWjNNhxwL8",
+   "title": "Kilimangiaro",
+   "date": "2024-10-28",
+   "formats": [
+    "TV"
+   ],
+   "confidence": "bassa",
+   "score": 7,
+   "kind": "fabbri",
+   "book": "Geopolitica umana",
+   "why": [
+    "suo libro (1 nei primi minuti, 0 dopo)",
+    "«Geopolitica umana» citato come libro",
+    "entro un anno dall'uscita del libro"
+   ],
+   "evidence": [
+    {
+     "t": 21,
+     "text": "autore già di altri libri ma adesso sei venuto anche a presentare a parte a chiacchierare con noi il tuo nuovo libro che si intitola Eccolo qua sotto la"
+    },
+    {
+     "t": 64,
+     "text": "economici l'intenzione del mio primo libro che poi si riverbera in questo la Geopolitica umana è partire appunto dalle sensazioni popolari e gli"
+    }
+   ]
+  },
+  {
+   "id": 247,
+   "youtubeId": "9caPGOLBxjQ",
+   "title": "Impero USA, Russia e conflitti",
+   "date": "2024-04-17",
+   "formats": [
+    "Incontro"
+   ],
+   "confidence": "bassa",
+   "score": 7,
+   "kind": "fabbri",
+   "book": "Geopolitica umana",
+   "why": [
+    "suo libro (1 nei primi minuti, 0 dopo)",
+    "«Geopolitica umana» citato come libro",
+    "entro un anno dall'uscita del libro"
+   ],
+   "evidence": [
+    {
+     "t": 80,
+     "text": "scuola anche di domino e ha scritto questo libro, appunto, si chiama Geopolitica umana e in cui dà uno sguardo complessivo di quello che"
+    }
+   ]
+  },
+  {
+   "id": 507,
+   "youtubeId": "2TuDjy1hILo",
+   "title": "Dario Fabbri su Usa, Israele, Iran e Ucraina",
+   "date": "2026-11-13",
+   "formats": [
+    "TV"
+   ],
+   "confidence": "bassa",
+   "score": 7,
+   "kind": "fabbri",
+   "book": "L'impero e il diluvio",
+   "why": [
+    "«L'impero e il diluvio» citato come libro",
+    "nel mese dell'uscita del libro"
+   ],
+   "evidence": [
+    {
+     "t": 0,
+     "text": "Partiamo proprio dal titolo del libro, l'impero e il diluvio. La scelta di questo titolo da cosa deriva? Deriva dal provare a capire perché tutti gli imperi dopo di sé annunciano il diluvio, cioè annunciano mediamente quando sono all'apogeo che loro sono gli u"
+    }
+   ]
+  },
+  {
+   "id": 212,
+   "youtubeId": "iWa86q0tLLk",
+   "title": "la geopolitica dell’acqua",
+   "date": "2024-07-06",
+   "formats": [
+    "Incontro"
+   ],
+   "confidence": "bassa",
+   "score": 6.5,
+   "kind": "fabbri",
+   "book": "Geopolitica umana",
+   "why": [
+    "suo libro (0 nei primi minuti, 3 dopo)",
+    "«Geopolitica umana» citato come libro",
+    "entro un anno dall'uscita del libro"
+   ],
+   "evidence": [
+    {
+     "t": 654,
+     "text": "no prima un paio di signori sono venuti mi C ho scritto un libro con il mio libro quindi ci siamo commossi ci siamo abbracciati un momento catartico"
+    },
+    {
+     "t": 2361,
+     "text": "giocare l'equilibrio di Potenza fortunamente per voi non è una lezione Geopolitica umana però l'equilibrio di potenza è una tattica gli inglesi"
+    },
+    {
+     "t": 2772,
+     "text": "determinato la storia che conosciamo perché i tedeschi d'America a asterisco Ma chi ha letto il mio libro Geopolitica umana lo sa quindi va bene I"
+    }
+   ]
+  },
+  {
+   "id": 146,
+   "youtubeId": "opfO2kTKnqo",
+   "title": "L'isola che non c'è più, il Canale di Sicilia e altre storie",
+   "date": "2020-12-10",
+   "formats": [
+    "Mappa Mundi"
+   ],
+   "confidence": "bassa",
+   "score": 6,
+   "kind": "altro",
+   "book": "",
+   "why": [
+    "suo libro (2 nei primi minuti, 4 dopo)"
+   ],
+   "evidence": [
+    {
+     "t": 26,
+     "text": "graziano graziani ciao graziano oggi lui è un po il protagonista perché parleremo del suo libro parleremo dell'isola ferdinandea mani sull importante che"
+    },
+    {
+     "t": 190,
+     "text": "questa isola che poi scompare però ecco grazie alla raccontaci tu questo caso che appunto tracci nel tuo libro allora se si tratta di una disputa che"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "youtubeId": "By55p4oUKjs",
+   "title": "Alessandro Sallusti intervista Dario Fabbri a la Versalliana",
+   "date": "2025-08-22",
+   "formats": [
+    "Intervista"
+   ],
+   "confidence": "bassa",
+   "score": 5.5,
+   "kind": "fabbri",
+   "book": "Sotto la pelle del mondo",
+   "why": [
+    "suo libro (0 nei primi minuti, 1 dopo)",
+    "«Sotto la pelle del mondo» citato come libro",
+    "entro un anno dall'uscita del libro"
+   ],
+   "evidence": [
+    {
+     "t": 3589,
+     "text": "Qui in fondo trovate il suo ultimo libro che è uscito da pochi mesi sotto la pelle del mondo. Io non so se c'è anche il penultimo che con questo ci"
+    }
+   ]
+  },
+  {
+   "id": 246,
+   "youtubeId": "PuFalZAoZcU",
+   "title": "la nuova America di Trump- Kilimangiaro",
+   "date": "2025-01-20",
+   "formats": [
+    "TV"
+   ],
+   "confidence": "bassa",
+   "score": 5.5,
+   "kind": "fabbri",
+   "book": "Sotto la pelle del mondo",
+   "why": [
+    "suo libro (0 nei primi minuti, 1 dopo)",
+    "«Sotto la pelle del mondo» citato come libro",
+    "entro un anno dall'uscita del libro"
+   ],
+   "evidence": [
+    {
+     "t": 607,
+     "text": "d'altronde hai fatto con il tuo ultimo libro che rimane sotto la pelle del mondo Ti ringrazio molto e eco per noi sempre un punto di riferimento quando si"
+    }
+   ]
+  },
+  {
+   "id": 473,
+   "youtubeId": "VN3zGawlojI",
+   "title": "Incontro con Dario Fabbri - Capire il mondo che cambia",
+   "date": "2026-10-08",
+   "formats": [
+    "Incontro"
+   ],
+   "confidence": "bassa",
+   "score": 5.5,
+   "kind": "fabbri",
+   "book": "Il destino dei popoli",
+   "why": [
+    "suo libro (0 nei primi minuti, 1 dopo)",
+    "«Il destino dei popoli» citato come libro",
+    "entro un anno dall'uscita del libro"
+   ],
+   "evidence": [
+    {
+     "t": 533,
+     "text": "io darò dei temi che sono quelli che turbano un po' la vita di tutti e Dario ci darà qualche traiettoria su cui orientarsi. Se poi non fosse stato sufficiente quello che vi dirà stasera, vi ricordo che abbiamo una potenziale fonte di proseguimento di questo ca"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "youtubeId": "PtV_-uNupsU",
+   "title": "Potenza, Dei e Demoni",
+   "date": "2025-10-10",
+   "formats": [
+    "Incontro"
+   ],
+   "confidence": "bassa",
+   "score": 5,
+   "kind": "fabbri",
+   "book": "Geopolitica umana",
+   "why": [
+    "suo libro (1 nei primi minuti, 0 dopo)",
+    "«Geopolitica umana» citato come libro"
+   ],
+   "evidence": [
+    {
+     "t": 241,
+     "text": "il fondatore e il direttore della rivista Domino di geopolitica, geopolitica umana sottolineo, ma voglio dirvi solo che ha scritto tre eh libri,"
+    },
+    {
+     "t": 310,
+     "text": "che rimangono impressa e ci fanno capire tante cose. Ultima pubblicazione, l'ultimo libro 2024 sotto la pelle del mondo. Anche questo sono 12 casi di"
+    }
+   ]
+  },
+  {
+   "id": 73,
+   "youtubeId": "UxKwGSshiZo",
+   "title": "Geopolitica Umana: il Metodo di Dario Fabbri",
+   "date": "2025-2-16",
+   "formats": [
+    "Incontro"
+   ],
+   "confidence": "bassa",
+   "score": 5,
+   "kind": "fabbri",
+   "book": "Geopolitica umana",
+   "why": [
+    "«Geopolitica umana» citato come libro e nel titolo"
+   ],
+   "evidence": [
+    {
+     "t": 314,
+     "text": "1900 ad oggi partendo da questo rovesciamento dello sguardo Geopolitica umana il testo molto fortunato anche per mia sorpresa"
+    }
+   ]
+  },
+  {
+   "id": 501,
+   "youtubeId": "HRVVhdaDySE",
+   "title": "DOVE STA ANDANDO DAVVERO IL MONDO ??? DARIO FABBRI passa dal BSMT",
+   "date": "2026-11-09",
+   "formats": [
+    "Incontro"
+   ],
+   "confidence": "bassa",
+   "score": 5,
+   "kind": "altro",
+   "book": "",
+   "why": [
+    "suo libro (0 nei primi minuti, 2 dopo)",
+    "firmacopie (0 nei primi minuti, 2 dopo)"
+   ],
+   "evidence": [
+    {
+     "t": 745,
+     "text": "arrivato a fare quello che fa e li ha colpiti molto al trovare anche tutto quello troverete delle cose che erano state dette e che poi effettivamente sono sono accadute alcune di queste erano già ovviamente all'interno anche del tuo libro precedente le avete u"
+    },
+    {
+     "t": 765,
+     "text": "attività come direttore della rivista come divulgatore se si può dire questo per cui vanno insieme cioè nel momento stesso in cui scrivo per la rivista penso anche a qualcosa che può rientrare nel libro più o meno questo libro è durato sei sette mesi come dall"
+    }
+   ]
+  }
+ ]
+}

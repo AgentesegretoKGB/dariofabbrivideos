@@ -15,6 +15,8 @@ export interface CatalogVideo {
   formats: string[];
   topics: string[];
   category: Category;
+  /** libro presentato nel video, se confermato in Revisione */
+  book?: { libro: string; autore?: string };
   year: string;
   dateLabel: string;
   haystack: string;
@@ -67,6 +69,7 @@ export function toCatalogVideo(v: any): CatalogVideo {
   const d = v.date ? new Date(v.date) : null;
   const valid = !!d && !isNaN(d.getTime());
   const yt = youtubeId(v.url);
+  const book = v.presentazione && v.presentazione.libro ? { libro: String(v.presentazione.libro), ...(v.presentazione.autore ? { autore: String(v.presentazione.autore) } : {}) } : undefined;
   return {
     id: v.id,
     youtubeId: yt,
@@ -78,9 +81,10 @@ export function toCatalogVideo(v: any): CatalogVideo {
     formats,
     topics,
     category,
+    ...(book ? { book } : {}),
     year: valid ? String(d!.getFullYear()) : '',
     dateLabel: valid ? DATE_FMT.format(d!) : '',
-    haystack: norm([title, channel, ...formats, ...topics, CATEGORY_LABEL[category] || ''].join(' ')),
+    haystack: norm([title, channel, ...formats, ...topics, CATEGORY_LABEL[category] || '', book?.libro || '', book?.autore || ''].join(' ')),
     pending: !!v.pending,
   };
 }

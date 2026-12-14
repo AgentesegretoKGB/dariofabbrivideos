@@ -1,6 +1,8 @@
 // Vercel Serverless Function (Node.js)
 // POST /api/approve-video
 // body: { password, action: 'approve' | 'reject', video: {...} }
+//   oppure { password, action: 'book', video: { id }, book: { libro, autore } | null }
+//   per segnare un video come presentazione di un libro (book null = «non lo è»)
 //
 // Variabili d'ambiente richieste (Vercel > Settings > Environment Variables):
 // - REVIEW_PASSWORD          es. R3visione
@@ -37,7 +39,7 @@ export default async function handler(req, res) {
     return;
   }
 
-  if (action !== 'approve' && action !== 'reject') {
+  if (action !== 'approve' && action !== 'reject' && action !== 'book') {
     res.status(400).json({ message: 'Azione non valida' });
     return;
   }
@@ -102,7 +104,22 @@ export default async function handler(req, res) {
     const canon = (k, list) => [...new Set((list || []).map(t => String(t).trim()).filter(Boolean).map(t => known[k].get(t.toLowerCase()) || t))];
 
     let commitMessage;
-    if (action === 'reject') {
+    const BOOK_FORMAT = known.format.get('presentazione libro') || 'Presentazione libro';
+    if (action === 'book') {
+      const v = videosArray[idx], book = req.body.book;
+      const formats = (v.tags?.format || []).filter(f => String(f).toLowerCase() !== 'presentazione libro');
+      if (book && typeof book === 'object') {
+        const libro = String(book.libro || '').trim().slice(0, 200), autore = String(book.autore || '').trim().slice(0, 120);
+        if (!libro) { res.status(400).json({ message: 'Manca il titolo del libro' }); return; }
+        v.tags = { ...(v.tags || {}), format: [...formats, BOOK_FORMAT] };
+        v.presentazione = { libro, ...(autore ? { autore } : {}) };
+        commitMessage = `Revisione: video #${video.id} è la presentazione di «${libro}»`;
+      } else {
+        v.tags = { ...(v.tags || {}), format: formats };
+        v.presentazione = false;
+        commitMessage = `Revisione: video #${video.id} non è una presentazione di libro`;
+      }
+    } else if (action === 'reject') {
       videosArray.splice(idx, 1);
       commitMessage = `Revisione: rimosso video #${video.id}`;
     } else {
@@ -113,6 +130,8 @@ export default async function handler(req, res) {
         // il nome del canale non si modifica in revisione: si conserva quello già salvato
         ...((video.channel || videosArray[idx].channel) ? { channel: video.channel || videosArray[idx].channel } : {}),
         date: video.date,
+        // la presentazione di un libro, se già decisa, resta com'è
+        ...(videosArray[idx].presentazione !== undefined ? { presentazione: videosArray[idx].presentazione } : {}),
         tags: {
           format: canon('format', video.tags?.format),
           argomento: canon('argomento', video.tags?.argomento),
