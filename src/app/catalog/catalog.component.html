@@ -16,19 +16,19 @@
 
 <!-- Filtri -->
 <div class="fc-filter-row">
-  @for (f of ['categoria', 'formato', 'argomento', 'anno']; track f) {
+  @for (f of ['categoria', 'formato', 'canale', 'argomento', 'anno']; track f) {
     <div class="app-filter">
       <button type="button" class="fc-filter-btn" [class.is-active]="facetCount($any(f)) > 0"
               aria-haspopup="true" [attr.aria-expanded]="openMenu === f" [attr.aria-controls]="'menu-' + f"
               (click)="toggleMenu($any(f), $event)">
-        {{ f === 'categoria' ? 'Categoria' : f === 'formato' ? 'Formato' : f === 'argomento' ? 'Argomento' : 'Anno' }}
+        {{ facetLabel(f) }}
         @if (facetValue($any(f))) { <span class="fc-filter-btn__value">{{ facetValue($any(f)) }}</span> }
         @else if (facetCount($any(f)) > 1) { <span class="fc-filter-btn__count">{{ facetCount($any(f)) }}</span> }
         <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
 
       @if (openMenu === f) {
-        <div class="fc-filter-menu app-filter__menu" [id]="'menu-' + f" role="dialog" [attr.aria-label]="f">
+        <div class="fc-filter-menu app-filter__menu" [id]="'menu-' + f" role="dialog" [attr.aria-label]="facetLabel(f)">
           @if (f === 'argomento') {
             <div class="fc-filter-menu__head">
               <input type="search" [placeholder]="'Cerca tra ' + options.argomento.length + ' argomenti'" aria-label="Cerca argomento" [(ngModel)]="topicSearch" />
@@ -232,9 +232,9 @@
         </div>
       </div>
 
-      @for (f of ['formato', 'argomento', 'anno']; track f) {
+      @for (f of ['formato', 'canale', 'argomento', 'anno']; track f) {
         <div class="fc-sheet__section">
-          <div class="fc-filter-menu__group">{{ f === 'formato' ? 'Formato' : f === 'argomento' ? 'Argomento' : 'Anno' }}</div>
+          <div class="fc-filter-menu__group">{{ facetLabel(f) }}</div>
           @if (f === 'argomento' && sheetShowAll['argomento']) {
             <div class="app-sheet__search"><input type="search" [placeholder]="'Cerca tra ' + options.argomento.length + ' argomenti'" aria-label="Cerca argomento" [(ngModel)]="topicSearch" /></div>
           }
@@ -245,7 +245,7 @@
           </ul>
           @if (!sheetShowAll[f] && opts(f).length > 4) {
             <button type="button" class="fc-link-btn fc-sheet__more" (click)="sheetShowAll[f] = true">
-              Mostra {{ f === 'formato' ? 'tutti i ' + options.formato.length + ' formati' : f === 'argomento' ? 'tutti i ' + options.argomento.length + ' argomenti' : 'tutti gli anni' }}
+              Mostra {{ f === 'formato' ? 'tutti i ' + options.formato.length + ' formati' : f === 'canale' ? 'tutti i ' + options.canale.length + ' canali' : f === 'argomento' ? 'tutti i ' + options.argomento.length + ' argomenti' : 'tutti gli anni' }}
             </button>
           }
         </div>
