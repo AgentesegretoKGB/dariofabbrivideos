@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-14",
+ "generated": "2026-12-20",
  "books": [
   {
    "title": "Geopolitica umana",
@@ -32,7 +32,8 @@
    "title": "Presentazione del libro Il destino dei popoli",
    "date": "2026-07-17",
    "formats": [
-    "Intervista"
+    "Intervista",
+    "Presentazione libro"
    ],
    "confidence": "alta",
    "score": 27.5,
@@ -65,7 +66,8 @@
    "title": "SOTTO LA PELLE DEL MONDO con Dario Fabbri e Marco Damilano",
    "date": "2024-10-19",
    "formats": [
-    "Intervista"
+    "Intervista",
+    "Presentazione libro"
    ],
    "confidence": "alta",
    "score": 26,
@@ -102,7 +104,8 @@
    "title": "Sotto la pelle del mondo",
    "date": "2024-12-04",
    "formats": [
-    "Incontro"
+    "Incontro",
+    "Presentazione libro"
    ],
    "confidence": "alta",
    "score": 19,
@@ -134,7 +137,8 @@
    "title": "Il destino dei popoli",
    "date": "2025-11-12",
    "formats": [
-    "Incontro"
+    "Incontro",
+    "Presentazione libro"
    ],
    "confidence": "alta",
    "score": 17,
@@ -167,7 +171,8 @@
    "title": "SOTTO LA PELLE DEL MONDO (Feltrinelli)",
    "date": "2025-07-06",
    "formats": [
-    "Incontro"
+    "Incontro",
+    "Presentazione libro"
    ],
    "confidence": "alta",
    "score": 14.5,
@@ -200,7 +205,8 @@
    "title": "Il diluvio dopo la fine degli USA",
    "date": "2026-11-29",
    "formats": [
-    "Incontro"
+    "Incontro",
+    "Presentazione libro"
    ],
    "confidence": "media",
    "score": 13,
@@ -239,7 +245,8 @@
    "title": "il destino dei popoli",
    "date": "2026-06-08",
    "formats": [
-    "Intervista"
+    "Intervista",
+    "Presentazione libro"
    ],
    "confidence": "media",
    "score": 12,
@@ -267,7 +274,8 @@
    "title": "le illusioni dell’Occidente | Il confronto con Gabriele Segre",
    "date": "2026-11-28",
    "formats": [
-    "Incontro"
+    "Incontro",
+    "Presentazione libro"
    ],
    "confidence": "media",
    "score": 11,
@@ -302,7 +310,8 @@
    "title": "La storia non la fanno i leader, la fanno i popoli",
    "date": "2026-07-01",
    "formats": [
-    "Incontro"
+    "Incontro",
+    "Presentazione libro"
    ],
    "confidence": "media",
    "score": 10.5,
@@ -405,7 +414,8 @@
    "title": "Il destino dei popoli. Come l’umanità ha fatto storia e creato il nostro tempo",
    "date": "2026-05-12",
    "formats": [
-    "Incontro"
+    "Incontro",
+    "Presentazione libro"
    ],
    "confidence": "bassa",
    "score": 8,
