@@ -8529,5 +8529,37 @@
       "categoria": []
     },
     "pending": true
+  },
+  {
+    "id": 538,
+    "title": "Cuba, Dario Fabbri e l&#39;ambasciatore Vecchioni analizzano l&#39;attacco degli USA",
+    "url": "https://www.youtube.com/embed/ZXMWvay_wvk",
+    "channel": "Il mondo tra le righe",
+    "date": "2026-12-30",
+    "tags": {
+      "format": [
+        "Incontro"
+      ],
+      "argomento": [
+        "Cuba"
+      ],
+      "categoria": []
+    },
+    "pending": true
+  },
+  {
+    "id": 539,
+    "title": "Cosa decide davvero il destino delle guerre? Dario FABBRI",
+    "url": "https://www.youtube.com/embed/QN8g75FITug",
+    "channel": "Grandi Lezioni di Storia",
+    "date": "2026-12-30",
+    "tags": {
+      "format": [
+        "Incontro"
+      ],
+      "argomento": [],
+      "categoria": []
+    },
+    "pending": true
   }
 ]
